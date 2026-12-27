@@ -1,4 +1,4 @@
-print("Tarot Hub Script!") 
+print("Tarot Hub Script Loaded!")
 -- ============================================
 -- Manual Teleport Script
 -- Adjustable Y (10-100), Tween or Instant
