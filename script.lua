@@ -21,7 +21,7 @@ local currentY = DEFAULT_Y
 
 -- UI
 local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
-ScreenGui.Name = "TarotHub"
+ScreenGui.Name = "TarotHubUI"
 ScreenGui.ResetOnSpawn = false
 
 local MainFrame = Instance.new("Frame", ScreenGui)
