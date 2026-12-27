@@ -1,3 +1,4 @@
+print("Tarot Hub Script!") 
 -- ============================================
 -- Manual Teleport Script
 -- Adjustable Y (10-100), Tween or Instant
@@ -20,7 +21,7 @@ local currentY = DEFAULT_Y
 
 -- UI
 local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
-ScreenGui.Name = "ManualTPUI"
+ScreenGui.Name = "TarotHub"
 ScreenGui.ResetOnSpawn = false
 
 local MainFrame = Instance.new("Frame", ScreenGui)
@@ -36,7 +37,7 @@ Title.Size = UDim2.new(1, -20, 0, 30)
 Title.Position = UDim2.new(0, 10, 0, 5)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.Text = "Manual Teleport"
+Title.Text = "Tarot Hub"
 Title.Font = Enum.Font.GothamBold
 Title.TextScaled = true
 
