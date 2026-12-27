@@ -600,4 +600,317 @@ local function unloadHub()
     ScreenGui:Destroy()
 end
 
+RemoveBtn.MouseButton1Click:ConneInstance.new("TextLabel", MainPage)
+ReservedLabel.Size = UDim2.new(1, 0, 0, 24)
+ReservedLabel.Position = UDim2.new(0, 0, 0, 218)
+ReservedLabel.BackgroundTransparency = 1
+ReservedLabel.TextColor3 = Color3.fromRGB(255, 100, 160)
+ReservedLabel.Text = "Made by jimmiop • All Rights Reserved"
+ReservedLabel.Font = Enum.Font.GothamBold
+ReservedLabel.TextSize = 12
+
+-- ESP Page
+local EspPage = Instance.new("Frame", ContentFrame)
+EspPage.Size = UDim2.new(1, 0, 1, 0)
+EspPage.BackgroundTransparency = 1
+EspPage.Visible = false
+
+local EspBtn = Instance.new("TextButton", EspPage)
+EspBtn.Size = UDim2.new(1, 0, 0, 44)
+EspBtn.Position = UDim2.new(0, 0, 0, 10)
+EspBtn.BackgroundColor3 = Color3.fromRGB(85, 25, 110)
+EspBtn.TextColor3 = Color3.new(1,1,1)
+EspBtn.Text = "Cursed Items ESP: OFF"
+EspBtn.Font = Enum.Font.GothamBold
+EspBtn.TextSize = 16
+Instance.new("UICorner", EspBtn).CornerRadius = UDim.new(0, 8)
+
+local NVBtn = Instance.new("TextButton", EspPage)
+NVBtn.Size = UDim2.new(1, 0, 0, 44)
+NVBtn.Position = UDim2.new(0, 0, 0, 65)
+NVBtn.BackgroundColor3 = Color3.fromRGB(60, 30, 90)
+NVBtn.TextColor3 = Color3.new(1,1,1)
+NVBtn.Text = "Night Vision: OFF"
+NVBtn.Font = Enum.Font.GothamBold
+NVBtn.TextSize = 16
+Instance.new("UICorner", NVBtn).CornerRadius = UDim.new(0, 8)
+
+local EspNote = Instance.new("TextLabel", EspPage)
+EspNote.Size = UDim2.new(1, 0, 0, 40)
+EspNote.Position = UDim2.new(0, 0, 0, 120)
+EspNote.BackgroundTransparency = 1
+EspNote.TextColor3 = Color3.fromRGB(180, 160, 200)
+EspNote.Text = "Real map items only: Boo Boo Doll,\nGenerator, Spirit Board, Tarot Cards"
+EspNote.Font = Enum.Font.Gotham
+EspNote.TextSize = 13
+
+-- Tab switching
+local function showPage(page)
+    HomePage.Visible = (page == "Home")
+    MainPage.Visible = (page == "Main")
+    EspPage.Visible  = (page == "ESP")
+end
+
+HomeTabBtn.MouseButton1Click:Connect(function() showPage("Home") end)
+MainTabBtn.MouseButton1Click:Connect(function() showPage("Main") end)
+EspTabBtn.MouseButton1Click:Connect(function() showPage("ESP") end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+    ToggleBtn.Text = MainFrame.Visible and "-" or "+"
+end)
+
+-- ====== FIXED FLOAT / TP LOGIC ======
+local function getHRP()
+    local char = player.Character
+    if not char then return nil end
+    return char:FindFirstChild("HumanoidRootPart")
+end
+
+local function getYaw(hrp)
+    local _, y = hrp.CFrame:ToOrientation()
+    return y
+end
+
+local function moveToY(y)
+    local hrp = getHRP()
+    if not hrp then return end
+    local yaw = getYaw(hrp)
+    local target = CFrame.new(hrp.Position.X, y, hrp.Position.Z) * CFrame.Angles(0, yaw, 0)
+    if USE_TWEEN then
+        TweenService:Create(hrp, TweenInfo.new(TWEEN_TIME, Enum.EasingStyle.Linear), {CFrame = target}):Play()
+    else
+        hrp.CFrame = target
+    end
+end
+
+local function stopFloating()
+    isFloating = false
+    TPButton.Text = "Float: OFF"
+    TPButton.BackgroundColor3 = Color3.fromRGB(180, 35, 90)
+    if floatConnection then
+        floatConnection:Disconnect()
+        floatConnection = nil
+    end
+    local char = player.Character
+    if char then
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hum then hum.PlatformStand = false end
+        if hrp then hrp.AssemblyLinearVelocity = Vector3.zero end
+    end
+end
+
+local function startFloating()
+    isFloating = true
+    TPButton.Text = "Float: ON"
+    TPButton.BackgroundColor3 = Color3.fromRGB(40, 160, 110)
+    local char = player.Character
+    if char then
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.PlatformStand = true
+            hum:ChangeState(Enum.HumanoidStateType.Physics)
+        end
+    end
+    moveToY(currentY)
+
+    floatConnection = RunService.Heartbeat:Connect(function()
+        if not isFloating then return end
+        local hrp = getHRP()
+        if not hrp then return end
+        local yaw = getYaw(hrp)
+        local target = CFrame.new(hrp.Position.X, currentY, hrp.Position.Z) * CFrame.Angles(0, yaw, 0)
+        if math.abs(hrp.Position.Y - currentY) > 0.5 then
+            hrp.CFrame = target
+        end
+        hrp.AssemblyLinearVelocity = Vector3.zero
+    end)
+end
+
+MinusBtn.MouseButton1Click:Connect(function()
+    currentY = math.max(MIN_Y, currentY - 5)
+    YLabel.Text = "Target Height Y = " .. currentY
+    if isFloating then moveToY(currentY) end
+end)
+
+PlusBtn.MouseButton1Click:Connect(function()
+    currentY = math.min(MAX_Y, currentY + 5)
+    YLabel.Text = "Target Height Y = " .. currentY
+    if isFloating then moveToY(currentY) end
+end)
+
+ModeBtn.MouseButton1Click:Connect(function()
+    USE_TWEEN = not USE_TWEEN
+    ModeBtn.Text = USE_TWEEN and "Mode: Tween" or "Mode: Instant"
+end)
+
+TPButton.MouseButton1Click:Connect(function()
+    if isFloating then stopFloating() else startFloating() end
+end)
+
+ResetBtn.MouseButton1Click:Connect(function()
+    stopFloating()
+    currentY = DEFAULT_Y
+    YLabel.Text = "Target Height Y = " .. currentY
+    moveToY(currentY)
+end)
+
+SpeedBtn.MouseButton1Click:Connect(function()
+    speedBoostEnabled = not speedBoostEnabled
+    SpeedBtn.Text = speedBoostEnabled and "Speed Boost: ON" or "Speed Boost: OFF"
+    SpeedBtn.BackgroundColor3 = speedBoostEnabled and Color3.fromRGB(40, 160, 110) or Color3.fromRGB(70, 30, 100)
+    local char = player.Character
+    if char then
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum then hum.WalkSpeed = speedBoostEnabled and 32 or 16 end
+    end
+end)
+
+-- ====== TONED NIGHT VISION ======
+local function applyNightVision(on)
+    nightVisionEnabled = on
+    NVBtn.Text = on and "Night Vision: ON" or "Night Vision: OFF"
+    NVBtn.BackgroundColor3 = on and Color3.fromRGB(40, 160, 110) or Color3.fromRGB(60, 30, 90)
+
+    if on then
+        if not Lighting:FindFirstChild("TarotNV") then
+            local cc = Instance.new("ColorCorrectionEffect")
+            cc.Name = "TarotNV"
+            cc.Brightness = 0.12
+            cc.Contrast = 0.05
+            cc.Saturation = 0.0
+            cc.Parent = Lighting
+        end
+        Lighting.Brightness = 1.3
+        Lighting.Ambient = Color3.fromRGB(140, 140, 160)
+        Lighting.OutdoorAmbient = Color3.fromRGB(140, 140, 160)
+    else
+        local oldNV = Lighting:FindFirstChild("TarotNV")
+        if oldNV then oldNV:Destroy() end
+        Lighting.Brightness = 1
+        Lighting.Ambient = Color3.fromRGB(70, 70, 70)
+        Lighting.OutdoorAmbient = Color3.fromRGB(70, 70, 70)
+    end
+end
+
+NVBtn.MouseButton1Click:Connect(function()
+    applyNightVision(not nightVisionEnabled)
+end)
+
+-- ====== FIXED CURSED ITEM ESP ======
+local espObjects = {}
+local espTracked = {}
+local espLoopConn = nil
+
+local function clearESP()
+    for part, data in pairs(espObjects) do
+        if data.hl then data.hl:Destroy() end
+        if data.billboard then data.billboard:Destroy() end
+    end
+    espObjects = {}
+    espTracked = {}
+end
+
+local function createESPForPart(part, labelText)
+    if espTracked[part] then return end
+    espTracked[part] = true
+
+    local hl = Instance.new("Highlight")
+    hl.Name = "TarotESP"
+    hl.Adornee = part
+    hl.FillColor = Color3.fromRGB(255, 30, 80)
+    hl.OutlineColor = Color3.fromRGB(200, 60, 255)
+    hl.FillTransparency = 0.55
+    hl.OutlineTransparency = 0
+    hl.Parent = part
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "TarotESPLabel"
+    billboard.Adornee = part
+    billboard.Size = UDim2.new(0, 120, 0, 28)
+    billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = part
+
+    local text = Instance.new("TextLabel", billboard)
+    text.Size = UDim2.new(1, 0, 1, 0)
+    text.BackgroundTransparency = 1
+    text.TextColor3 = Color3.fromRGB(255, 80, 140)
+    text.TextStrokeTransparency = 0
+    text.Text = labelText
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 13
+
+    espObjects[part] = {hl = hl, billboard = billboard}
+end
+
+local function isRealMapItem(v)
+    -- Must be in workspace (not CoreGui/UI)
+    if not v:IsDescendantOf(workspace) then return false end
+    -- Must have 3D position
+    if v:IsA("BasePart") then
+        return v.Position.Magnitude > 0
+    end
+    if v:IsA("Model") then
+        local p = v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart", true)
+        return p ~= nil
+    end
+    return false
+end
+
+local function scanCursedItems()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if CURSED_NAMES[v.Name] and isRealMapItem(v) then
+            if v:IsA("BasePart") then
+                createESPForPart(v, v.Name)
+            elseif v:IsA("Model") then
+                local part = v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart", true)
+                if part then
+                    createESPForPart(part, v.Name)
+                end
+            end
+        end
+    end
+end
+
+local function setESP(on)
+    espEnabled = on
+    EspBtn.Text = on and "Cursed Items ESP: ON" or "Cursed Items ESP: OFF"
+    EspBtn.BackgroundColor3 = on and Color3.fromRGB(40, 160, 110) or Color3.fromRGB(85, 25, 110)
+
+    if on then
+        scanCursedItems()
+        espLoopConn = task.spawn(function()
+            while espEnabled do
+                task.wait(2)
+                if espEnabled then
+                    clearESP()
+                    scanCursedItems()
+                end
+            end
+        end)
+    else
+        clearESP()
+        if espLoopConn then
+            task.cancel(espLoopConn)
+            espLoopConn = nil
+        end
+    end
+end
+
+EspBtn.MouseButton1Click:Connect(function()
+    setESP(not espEnabled)
+end)
+
+-- ====== REMOVE / UNLOAD ======
+local function unloadHub()
+    stopFloating()
+    if espEnabled then setESP(false) end
+    if nightVisionEnabled then applyNightVision(false) end
+    if floatConnection then floatConnection:Disconnect() end
+    if espLoopConn then task.cancel(espLoopConn) end
+    ScreenGui:Destroy()
+end
+
 RemoveBtn.MouseButton1Click:Conne
