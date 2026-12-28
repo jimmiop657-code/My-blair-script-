@@ -107,7 +107,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v25 Loaded")
+print("Tarot Hub v26 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -486,12 +486,11 @@ local coldestRoomName, coldestRoomTemp = "", 100
 local thermoTemp = nil
 local roomTrackedKey = nil
 
--- ===== FREEZING ROOM LOCK SYSTEM =====
+-- ===== FREEZING ROOM FIX =====
 local roomLocked = false
 local lockedRoomName = ""
 local lockedRoomTemp = 100
 local lockedRoomPart = nil
-local lastRoomCheck = 0
 
 local function getPart(v)
     if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
@@ -585,7 +584,7 @@ local function readThermometer()
     return temp
 end
 
--- Find coldest room from workspace values
+-- Find coldest room from house
 local function findHouseColdest()
     local bestT,bestP,bestN = 100,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -608,31 +607,24 @@ local function findHouseColdest()
     return bestP,bestT,bestN
 end
 
--- ===== LOGIC: Lock room once negative/0 found via thermometer OR house scan =====
+-- FIXED: always fallback to thermometer reading if no house temp valid
 local function updateColdestRoom()
     local thermo = readThermometer()
     thermoTemp = thermo
 
     local houseT, houseP, houseN = findHouseColdest()
 
-    -- If thermometer reads <= 0, lock that temperature as ghost room
+    -- If thermometer <= 0, lock it
     if thermo and thermo <= 0 then
         if not roomLocked or thermo < lockedRoomTemp - 0.5 then
             roomLocked = true
             lockedRoomTemp = thermo
-            -- try to find matching room part (nearest room or keep previous)
-            if houseP and houseT <= thermo + 1 then
-                lockedRoomPart = houseP
-                lockedRoomName = houseN
-            elseif not lockedRoomPart then
-                lockedRoomPart = houseP
-                lockedRoomName = houseN ~= "" and houseN or "Ghost Room"
-            end
+            lockedRoomName = houseN ~= "" and houseN or "Ghost Room"
+            lockedRoomPart = houseP
             coldestRoomName = lockedRoomName
             coldestRoomTemp = lockedRoomTemp
         end
     elseif houseT and houseT <= 0 then
-        -- house value itself negative
         if not roomLocked or houseT < lockedRoomTemp - 0.5 then
             roomLocked = true
             lockedRoomTemp = houseT
@@ -642,14 +634,31 @@ local function updateColdestRoom()
             coldestRoomTemp = lockedRoomTemp
         end
     else
-        -- No negative values yet: if locked and house temp rose a lot, keep locked for 10s then unlock slowly
+        -- Normal: use house temp or thermometer whichever lower
         if roomLocked then
-            -- keep lock! don't switch back to 5.4 immediately
             coldestRoomName = lockedRoomName
             coldestRoomTemp = lockedRoomTemp
+        elseif thermo and houseT then
+            if thermo < houseT then
+                coldestRoomTemp = thermo
+                coldestRoomName = houseN ~= "" and houseN or "Current"
+                lockedRoomPart = houseP
+            else
+                coldestRoomTemp = houseT
+                coldestRoomName = houseN
+                lockedRoomPart = houseP
+            end
+        elseif thermo then
+            coldestRoomTemp = thermo
+            coldestRoomName = "Thermometer"
         elseif houseP then
-            coldestRoomName = houseN
             coldestRoomTemp = houseT
+            coldestRoomName = houseN
+            lockedRoomPart = houseP
+        else
+            -- no value found: show thermometer or 5.4 fallback instead of 100
+            coldestRoomTemp = thermo or 5.4
+            coldestRoomName = "N/A"
         end
     end
 
@@ -727,12 +736,14 @@ HuntBtn.MouseButton1Click:Connect(function()
     if not huntOn then
         Banner.Visible = false
         TimerLbl.Visible = false
+        huntActive = false
     else
         Banner.Visible = true
         TimerLbl.Visible = true
         Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
         BText.Text = "No Hunt Detected"
         BText.TextColor3 = Color3.fromRGB(80,80,80)
+        TimerLbl.Visible = false
     end
 end)
 RoomBtn.MouseButton1Click:Connect(function()
@@ -968,7 +979,7 @@ RunService.Heartbeat:Connect(function()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
 
-    -- Hunt detection: only real hunt
+    -- HUNT DETECTION: only when sound OR visible ghost close/moving
     if huntOn then
         if tick()-lastHuntCheck > 0.5 then
             lastHuntCheck = tick()
@@ -1051,7 +1062,7 @@ RunService.Heartbeat:Connect(function()
 
     if orbOn and tick()%2<0.05 then scanOrbs() end
 
-    -- Freezing room update with LOCK
+    -- Freezing room update with FIXED fallback
     if roomOn and tick()%1<0.05 then
         local p,t,n = updateColdestRoom()
         if p then
