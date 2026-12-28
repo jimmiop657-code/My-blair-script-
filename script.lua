@@ -43,7 +43,7 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- ===== LOADING 5 SECONDS =====
+-- LOADING 5s
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
@@ -57,7 +57,6 @@ local LSt = Instance.new("UIStroke", LF)
 LSt.Color = Color3.fromRGB(200,60,180)
 LSt.Thickness = 2
 LSt.Transparency = 0.2
-
 local LT = Instance.new("TextLabel", LF)
 LT.Size = UDim2.new(1,0,0,28)
 LT.Position = UDim2.new(0,0,0,8)
@@ -66,7 +65,6 @@ LT.TextColor3 = Color3.fromRGB(255,180,255)
 LT.Text = "Tarot Hub Loading..."
 LT.Font = Enum.Font.GothamBold
 LT.TextSize = 16
-
 local LBg = Instance.new("Frame", LF)
 LBg.Size = UDim2.new(0,220,0,10)
 LBg.Position = UDim2.new(0.5,-110,0,48)
@@ -79,9 +77,9 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(4.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(5.0)
 L:Destroy()
-print("Tarot Hub v12 Loaded")
+print("Tarot Hub v13 Loaded")
 
--- ===== BANNER =====
+-- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
 BG.ResetOnSpawn = false
@@ -108,7 +106,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- ===== 3D UI =====
+-- UI
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -130,8 +128,8 @@ TSt.Color = Color3.fromRGB(180,50,200)
 TSt.Thickness = 1.5
 
 local Main = Instance.new("Frame", Gui)
-Main.Size = UDim2.new(0,330,0,410)
-Main.Position = UDim2.new(0.5,-165,0.12,0)
+Main.Size = UDim2.new(0,350,0,430)
+Main.Position = UDim2.new(0.5,-175,0.1,0)
 Main.BackgroundColor3 = Color3.fromRGB(16,6,26)
 Main.BackgroundTransparency = 0.15
 Main.Active = true
@@ -158,7 +156,7 @@ St.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 Main.Size = UDim2.new(0,0,0,0)
 Main.BackgroundTransparency = 1
 local openInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-TweenService:Create(Main, openInfo, {Size = UDim2.new(0,330,0,410), BackgroundTransparency = 0.15}):Play()
+TweenService:Create(Main, openInfo, {Size = UDim2.new(0,350,0,430), BackgroundTransparency = 0.15}):Play()
 
 local Header = Instance.new("Frame", Main)
 Header.Size = UDim2.new(1,0,0,46)
@@ -187,42 +185,41 @@ Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.ZIndex = 4
 
 local TabBar = Instance.new("Frame", Main)
-TabBar.Size = UDim2.new(1,-20,0,32)
+TabBar.Size = UDim2.new(1,-20,0,30)
 TabBar.Position = UDim2.new(0,10,0,52)
 TabBar.BackgroundTransparency = 1
 TabBar.ZIndex = 3
 
 local function makeTab(txt,x)
     local b = Instance.new("TextButton", TabBar)
-    b.Size = UDim2.new(0,74,1,0)
+    b.Size = UDim2.new(0,64,1,0)
     b.Position = UDim2.new(0,x,0,0)
     b.BackgroundColor3 = Color3.fromRGB(50,18,72)
     b.BackgroundTransparency = 0.15
     b.TextColor3 = Color3.fromRGB(230,200,255)
     b.Text = txt
     b.Font = Enum.Font.GothamBold
-    b.TextSize = 12
+    b.TextSize = 11
     b.ZIndex = 4
     Instance.new("UICorner",b).CornerRadius = UDim.new(0,6)
     local stroke = Instance.new("UIStroke", b)
     stroke.Color = Color3.fromRGB(150,60,200)
     stroke.Thickness = 1
-    b.MouseEnter:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(80,30,120), BackgroundTransparency = 0.05}):Play()
-    end)
-    b.MouseLeave:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(50,18,72), BackgroundTransparency = 0.15}):Play()
-    end)
     return b
 end
-local HomeTab, MainTab, EspTab, EvTab = makeTab("Home",0), makeTab("Main",76), makeTab("ESP",152), makeTab("Evid",228)
+local HomeTab = makeTab("Home",0)
+local MainTab = makeTab("Main",66)
+local EspTab  = makeTab("ESP",132)
+local EvTab   = makeTab("Evid",198)
+local MoreTab = makeTab("More",264)
 
 local Content = Instance.new("Frame", Main)
-Content.Size = UDim2.new(1,-20,1,-88)
-Content.Position = UDim2.new(0,10,0,86)
+Content.Size = UDim2.new(1,-20,1,-86)
+Content.Position = UDim2.new(0,10,0,84)
 Content.BackgroundTransparency = 1
 Content.ZIndex = 3
 
+-- HOME
 local HomeP = Instance.new("Frame", Content)
 HomeP.Size = UDim2.new(1,0,1,0)
 HomeP.BackgroundTransparency = 1
@@ -236,7 +233,6 @@ HT.Text = "Welcome to Tarot Hub"
 HT.Font = Enum.Font.GothamBold
 HT.TextSize = 19
 HT.ZIndex = 4
-
 local RemoveBtn = Instance.new("TextButton", HomeP)
 RemoveBtn.Size = UDim2.new(1,0,0,36)
 RemoveBtn.Position = UDim2.new(0,0,0,120)
@@ -249,6 +245,7 @@ RemoveBtn.TextSize = 14
 RemoveBtn.ZIndex = 4
 Instance.new("UICorner",RemoveBtn).CornerRadius = UDim.new(0,8)
 
+-- MAIN
 local MainP = Instance.new("Frame", Content)
 MainP.Size = UDim2.new(1,0,1,0)
 MainP.BackgroundTransparency = 1
@@ -270,7 +267,6 @@ local function applySpeed()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if h then h.WalkSpeed = curSpeed end
 end
-
 local MinusS = Instance.new("TextButton", MainP)
 MinusS.Size = UDim2.new(0,90,0,34)
 MinusS.Position = UDim2.new(0,0,0,34)
@@ -282,7 +278,6 @@ MinusS.TextSize = 14
 MinusS.ZIndex = 4
 Instance.new("UICorner",MinusS).CornerRadius = UDim.new(0,6)
 MinusS.MouseButton1Click:Connect(function() curSpeed = math.max(10, curSpeed - 10) applySpeed() end)
-
 local PlusS = Instance.new("TextButton", MainP)
 PlusS.Size = UDim2.new(0,90,0,34)
 PlusS.Position = UDim2.new(0,100,0,34)
@@ -294,7 +289,6 @@ PlusS.TextSize = 14
 PlusS.ZIndex = 4
 Instance.new("UICorner",PlusS).CornerRadius = UDim.new(0,6)
 PlusS.MouseButton1Click:Connect(function() curSpeed = math.min(50, curSpeed + 10) applySpeed() end)
-
 local ResLbl = Instance.new("TextLabel", MainP)
 ResLbl.Size = UDim2.new(1,0,0,22)
 ResLbl.Position = UDim2.new(0,0,0,85)
@@ -305,6 +299,7 @@ ResLbl.Font = Enum.Font.GothamBold
 ResLbl.TextSize = 12
 ResLbl.ZIndex = 4
 
+-- ESP
 local EspP = Instance.new("Frame", Content)
 EspP.Size = UDim2.new(1,0,1,0)
 EspP.BackgroundTransparency = 1
@@ -325,12 +320,6 @@ local function makeEB(txt,y,col)
     local stroke = Instance.new("UIStroke", b)
     stroke.Color = Color3.fromRGB(150,60,200)
     stroke.Thickness = 1
-    b.MouseEnter:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundTransparency = 0}):Play()
-    end)
-    b.MouseLeave:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundTransparency = 0.1}):Play()
-    end)
     return b
 end
 local CursedBtn = makeEB("Cursed Items ESP: OFF",6,Color3.fromRGB(50,20,80))
@@ -340,6 +329,7 @@ local HuntBtn = makeEB("Hunt Detect: OFF",126,Color3.fromRGB(50,20,80))
 local RoomBtn = makeEB("Freezing Room ESP: OFF",166,Color3.fromRGB(45,20,75))
 local OrbBtn = makeEB("Ghost Orb ESP: OFF",206,Color3.fromRGB(45,20,75))
 
+-- EVIDENCE
 local EvP = Instance.new("Frame", Content)
 EvP.Size = UDim2.new(1,0,1,0)
 EvP.BackgroundTransparency = 1
@@ -356,27 +346,101 @@ EvidenceBtn.Font = Enum.Font.GothamBold
 EvidenceBtn.TextSize = 14
 EvidenceBtn.ZIndex = 4
 Instance.new("UICorner",EvidenceBtn).CornerRadius = UDim.new(0,8)
-local EvSt = Instance.new("UIStroke", EvidenceBtn)
-EvSt.Color = Color3.fromRGB(150,60,200)
-EvSt.Thickness = 1
+
+-- MORE TAB
+local MoreP = Instance.new("Frame", Content)
+MoreP.Size = UDim2.new(1,0,1,0)
+MoreP.BackgroundTransparency = 1
+MoreP.Visible = false
+MoreP.ZIndex = 3
+
+local DisturbedSaltLbl = Instance.new("TextLabel", MoreP)
+DisturbedSaltLbl.Size = UDim2.new(1,0,0,24)
+DisturbedSaltLbl.Position = UDim2.new(0,0,0,8)
+DisturbedSaltLbl.BackgroundTransparency = 1
+DisturbedSaltLbl.TextColor3 = Color3.fromRGB(230,200,255)
+DisturbedSaltLbl.Text = "Disturbed Salt: NO"
+DisturbedSaltLbl.Font = Enum.Font.GothamBold
+DisturbedSaltLbl.TextSize = 14
+DisturbedSaltLbl.ZIndex = 4
+
+local SaltBtn = Instance.new("TextButton", MoreP)
+SaltBtn.Size = UDim2.new(0,110,0,32)
+SaltBtn.Position = UDim2.new(0,0,0,36)
+SaltBtn.BackgroundColor3 = Color3.fromRGB(70,30,100)
+SaltBtn.TextColor3 = Color3.new(1,1,1)
+SaltBtn.Text = "Toggle Salt"
+SaltBtn.Font = Enum.Font.GothamBold
+SaltBtn.TextSize = 13
+SaltBtn.ZIndex = 4
+Instance.new("UICorner",SaltBtn).CornerRadius = UDim.new(0,6)
+
+local WaterLbl = Instance.new("TextLabel", MoreP)
+WaterLbl.Size = UDim2.new(1,0,0,24)
+WaterLbl.Position = UDim2.new(0,0,0,76)
+WaterLbl.BackgroundTransparency = 1
+WaterLbl.TextColor3 = Color3.fromRGB(230,200,255)
+WaterLbl.Text = "Water Sound: NO"
+WaterLbl.Font = Enum.Font.GothamBold
+WaterLbl.TextSize = 14
+WaterLbl.ZIndex = 4
+
+local WaterBtn = Instance.new("TextButton", MoreP)
+WaterBtn.Size = UDim2.new(0,110,0,32)
+WaterBtn.Position = UDim2.new(0,0,0,104)
+WaterBtn.BackgroundColor3 = Color3.fromRGB(70,30,100)
+WaterBtn.TextColor3 = Color3.new(1,1,1)
+WaterBtn.Text = "Toggle Water"
+WaterBtn.Font = Enum.Font.GothamBold
+WaterBtn.TextSize = 13
+WaterBtn.ZIndex = 4
+Instance.new("UICorner",WaterBtn).CornerRadius = UDim.new(0,6)
+
+local GuessLbl = Instance.new("TextLabel", MoreP)
+GuessLbl.Size = UDim2.new(1,0,0,80)
+GuessLbl.Position = UDim2.new(0,0,0,146)
+GuessLbl.BackgroundTransparency = 1
+GuessLbl.TextColor3 = Color3.fromRGB(255,120,200)
+GuessLbl.Text = "Ghost Guess: N/A"
+GuessLbl.Font = Enum.Font.GothamBold
+GuessLbl.TextSize = 16
+GuessLbl.TextWrapped = true
+GuessLbl.TextXAlignment = Enum.TextXAlignment.Left
+GuessLbl.ZIndex = 4
+
+local guessSalt = false
+local guessWater = false
+
+SaltBtn.MouseButton1Click:Connect(function()
+    guessSalt = not guessSalt
+    DisturbedSaltLbl.Text = "Disturbed Salt: " .. (guessSalt and "YES" or "NO")
+    SaltBtn.BackgroundColor3 = guessSalt and Color3.fromRGB(35,140,100) or Color3.fromRGB(70,30,100)
+end)
+WaterBtn.MouseButton1Click:Connect(function()
+    guessWater = not guessWater
+    WaterLbl.Text = "Water Sound: " .. (guessWater and "YES" or "NO")
+    WaterBtn.BackgroundColor3 = guessWater and Color3.fromRGB(35,140,100) or Color3.fromRGB(70,30,100)
+end)
 
 local function show(p)
     HomeP.Visible = p=="H"
     MainP.Visible = p=="M"
     EspP.Visible = p=="E"
     EvP.Visible = p=="V"
+    MoreP.Visible = p=="More"
 end
 HomeTab.MouseButton1Click:Connect(function() show("H") end)
 MainTab.MouseButton1Click:Connect(function() show("M") end)
 EspTab.MouseButton1Click:Connect(function() show("E") end)
 EvTab.MouseButton1Click:Connect(function() show("V") end)
+MoreTab.MouseButton1Click:Connect(function() show("More") end)
 Toggle.MouseButton1Click:Connect(function()
     Main.Visible = not Main.Visible
     Toggle.Text = Main.Visible and "-" or "+"
     if Main.Visible then
         Main.Size = UDim2.new(0,0,0,0)
         Main.BackgroundTransparency = 1
-        TweenService:Create(Main, openInfo, {Size = UDim2.new(0,330,0,410), BackgroundTransparency = 0.15}):Play()
+        TweenService:Create(Main, openInfo, {Size = UDim2.new(0,350,0,430), BackgroundTransparency = 0.15}):Play()
     end
 end)
 
@@ -384,6 +448,7 @@ local espOn, ghostOn, nvOn, roomOn, orbOn, huntOn = false, false, false, false, 
 local evidenceOn = false
 local tracked, EvGui = {}, nil
 local coldestRoomName, coldestRoomTemp = "", 0
+local roomTrackedKey = nil
 
 local function getPart(v)
     if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
@@ -394,7 +459,6 @@ local function getPart(v)
     return nil
 end
 
--- Full model ESP support
 local function addESP(part,label,kind,fullModel)
     local key = fullModel or part
     if tracked[key] or not part:IsDescendantOf(workspace) then return end
@@ -425,6 +489,17 @@ local function addESP(part,label,kind,fullModel)
     end)
 end
 
+local function clearRoomESP()
+    if roomTrackedKey and tracked[roomTrackedKey] then
+        pcall(function()
+            if tracked[roomTrackedKey].hl then tracked[roomTrackedKey].hl:Destroy() end
+            if tracked[roomTrackedKey].bb then tracked[roomTrackedKey].bb:Destroy() end
+        end)
+        tracked[roomTrackedKey] = nil
+        roomTrackedKey = nil
+    end
+end
+
 local function scanESP()
     if espOn then
         for _,v in ipairs(workspace:GetDescendants()) do
@@ -444,7 +519,6 @@ local function scanESP()
     end
 end
 
--- Freezing Room: scan down to -10°C, ignore Outside
 local function findColdest()
     local bestT,bestP,bestN = math.huge,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -524,11 +598,13 @@ RoomBtn.MouseButton1Click:Connect(function()
     roomOn = not roomOn
     RoomBtn.Text = roomOn and "Freezing Room ESP: ON" or "Freezing Room ESP: OFF"
     RoomBtn.BackgroundColor3 = roomOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(45,20,75)
+    clearRoomESP()
     if roomOn then
         local p,t,n = findColdest()
         if p then
             coldestRoomName, coldestRoomTemp = n, t
             addESP(p,string.format("%s | %.1f C",n,t),"room")
+            roomTrackedKey = p
         end
     end
 end)
@@ -539,12 +615,9 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
--- Evidence Panel with Spirit Box + live values
-local function updateEvidence()
-    if not evidenceOn or not EvGui then return end
-    local f = EvGui:FindFirstChild("Panel")
-    if not f then return end
-    local hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox = false,false,false,false,false
+-- Evidence detection
+local function detectEvidence()
+    local hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox, hasWater = false,false,false,false,false,false
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
         if nl:find("writingbook",1,true) or nl:find("writing book",1,true) then hasWriting = true end
@@ -553,6 +626,23 @@ local function updateEvidence()
         if nl=="ghostorb" or nl=="ghost orb" then hasOrb = true end
         if nl:find("spiritbox",1,true) or nl:find("spirit box",1,true) then hasSpiritBox = true end
     end
+    for _,s in ipairs(game:GetDescendants()) do
+        if s:IsA("Sound") and s.IsPlaying then
+            local sn = s.Name:lower()
+            if sn:find("water",1,true) or sn:find("sink",1,true) or sn:find("tap",1,true) or sn:find("faucet",1,true) then
+                hasWater = true
+                break
+            end
+        end
+    end
+    return hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox, hasWater
+end
+
+local function updateEvidence()
+    if not evidenceOn or not EvGui then return end
+    local f = EvGui:FindFirstChild("Panel")
+    if not f then return end
+    local hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox, hasWater = detectEvidence()
     local texts = {
         string.format("Freezing: %s | %.1f C", coldestRoomName ~= "" and coldestRoomName or "N/A", coldestRoomTemp),
         "Ghost Writing: " .. (hasWriting and "YES" or "NO"),
@@ -566,6 +656,57 @@ local function updateEvidence()
         local l = f:FindFirstChild("Line"..i)
         if l then l.Text = txt end
     end
+end
+
+local function updateGuess()
+    local hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox, hasWater = detectEvidence()
+    local salt = guessSalt
+    local water = guessWater or hasWater
+    if water then WaterLbl.Text = "Water Sound: YES"
+    else WaterLbl.Text = "Water Sound: NO" end
+
+    local guess = "Unknown"
+    local reasons = {}
+
+    if water then
+        guess = "Strigoi"
+        table.insert(reasons, "Water sound detected")
+    elseif not salt and hasWriting then
+        guess = "Wraith"
+        table.insert(reasons, "Disturbed Salt: NO + Ghost Writing")
+    elseif hasUV and hasWriting and hasSLS then
+        guess = "Cryptic Nun"
+        table.insert(reasons, "UV + Ghost Writing + SLS")
+    elseif hasSpiritBox and hasWriting then
+        guess = "Krampus"
+        table.insert(reasons, "Spirit Box + Ghost Writing")
+    elseif hasOrb and hasUV then
+        guess = "Smiley"
+        table.insert(reasons, "Ghost Orb + UV")
+    elseif hasSLS and hasSpiritBox then
+        guess = "Harold"
+        table.insert(reasons, "SLS + Spirit Box")
+    elseif hasUV then
+        guess = "Cryptic"
+        table.insert(reasons, "UV")
+    elseif hasWriting then
+        guess = "Hunchback"
+        table.insert(reasons, "Ghost Writing")
+    elseif hasSLS then
+        guess = "Scarecrow"
+        table.insert(reasons, "SLS")
+    elseif hasOrb then
+        guess = "Dreamlurker"
+        table.insert(reasons, "Ghost Orb")
+    elseif hasSpiritBox then
+        guess = "Ikiryo"
+        table.insert(reasons, "Spirit Box")
+    elseif salt then
+        guess = "Martyr"
+        table.insert(reasons, "Disturbed Salt: YES")
+    end
+
+    GuessLbl.Text = "Ghost Guess: " .. guess .. "\nReasons: " .. (#reasons > 0 and table.concat(reasons, ", ") or "Not enough evidence")
 end
 
 EvidenceBtn.MouseButton1Click:Connect(function()
@@ -680,10 +821,15 @@ RunService.Heartbeat:Connect(function()
         local p,t,n = findColdest()
         if p then
             coldestRoomName, coldestRoomTemp = n, t
-            addESP(p,string.format("%s | %.1f C",n,t),"room")
+            if roomTrackedKey ~= p then
+                clearRoomESP()
+                addESP(p,string.format("%s | %.1f C",n,t),"room")
+                roomTrackedKey = p
+            end
         end
     end
     if evidenceOn and tick()%1<0.05 then updateEvidence() end
+    if tick()%1<0.05 then updateGuess() end
 end)
 
 RemoveBtn.MouseButton1Click:Connect(function()
