@@ -6,7 +6,7 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
--- ===== BLAIR GHOST DATABASE (3 evidences each) =====
+-- ===== BLAIR GHOST DATABASE =====
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
     ["Demon"] = {"Freezing","Writing","SpiritBox"},
@@ -42,7 +42,6 @@ local evidenceState = {
     Water = false,
     Salt = false,
 }
-local manualEvidence = {}
 
 local GHOSTS = {
     "harbinger","clown","dreamlurker","ghost","martyr","cryptic",
@@ -115,7 +114,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(4.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(5.0)
 L:Destroy()
-print("Tarot Hub v17 Loaded")
+print("Tarot Hub v18 Loaded")
 
 -- ===== BANNER =====
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -431,31 +430,18 @@ for _, item in ipairs(evList) do
         evidenceState[key] = not cur
         btn.Text = label .. ": " .. (evidenceState[key] and "YES" or "NO")
         btn.BackgroundColor3 = evidenceState[key] and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
-        manualEvidence[key] = evidenceState[key]
     end)
 
     evButtons[key] = {btn=btn, label=label}
     yPos = yPos + 32
 end
 
-local GuessBtn = Instance.new("TextButton", moreScroll)
-GuessBtn.Size = UDim2.new(1,-8,0,34)
-GuessBtn.Position = UDim2.new(0,4,0,yPos)
-GuessBtn.BackgroundColor3 = Color3.fromRGB(120,30,90)
-GuessBtn.TextColor3 = Color3.new(1,1,1)
-GuessBtn.Text = "Guess Ghost"
-GuessBtn.Font = Enum.Font.GothamBold
-GuessBtn.TextSize = 14
-GuessBtn.ZIndex = 4
-Instance.new("UICorner",GuessBtn).CornerRadius = UDim.new(0,8)
-yPos = yPos + 40
-
 local GuessLbl = Instance.new("TextLabel", moreScroll)
-GuessLbl.Size = UDim2.new(1,-8,0,130)
+GuessLbl.Size = UDim2.new(1,-8,0,150)
 GuessLbl.Position = UDim2.new(0,4,0,yPos)
 GuessLbl.BackgroundTransparency = 1
 GuessLbl.TextColor3 = Color3.fromRGB(255,140,210)
-GuessLbl.Text = "Guess: N/A"
+GuessLbl.Text = "Auto Guess: Scanning..."
 GuessLbl.Font = Enum.Font.GothamBold
 GuessLbl.TextSize = 13
 GuessLbl.TextWrapped = true
@@ -489,6 +475,7 @@ local espOn, ghostOn, nvOn, roomOn, orbOn, huntOn = false, false, false, false, 
 local evidenceOn = false
 local tracked, EvGui = {}, nil
 local coldestRoomName, coldestRoomTemp = "", 0
+local thermoTemp = nil
 local roomTrackedKey = nil
 
 local function getPart(v)
@@ -583,7 +570,7 @@ local function readThermometer()
     return temp
 end
 
--- FIXED: find coldest room, down to -20, uses thermometer if available
+-- FIXED: scan all temp values down to -30, pick coldest; compare with thermometer
 local function findColdest()
     local bestT,bestP,bestN = math.huge,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -591,7 +578,7 @@ local function findColdest()
             local vn = v.Name:lower()
             if vn:find("temp") or vn:find("thermo") then
                 local val = tonumber(v.Value)
-                if val and val < bestT and val >= -20 then
+                if val and val < bestT and val >= -30 then
                     local par = v.Parent
                     local full = par and par:GetFullName() or ""
                     local low = full:lower()
@@ -603,10 +590,11 @@ local function findColdest()
             end
         end
     end
-    -- If thermometer reads lower than workspace value, use thermometer
     local thermo = readThermometer()
+    thermoTemp = thermo
+    -- If thermometer is lower than room value, use thermometer for freezing check
     if thermo and thermo < bestT then
-        return nil, thermo, "Thermometer"
+        return bestP, thermo, (bestN ~= "" and bestN or "Thermometer")
     end
     return bestP,bestT,bestN
 end
@@ -688,10 +676,10 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
--- STRICT EVIDENCE DETECTION (no false positives)
+-- STRICT AUTO EVIDENCE DETECTION
 local function detectEvidenceStrict()
-    local result = {Writing=false, UV=false, SLS=false, GhostOrbs=false, SpiritBox=false, Water=false}
-    -- Writing: only count if real GhostWriting object or player has writing book in journal
+    local result = {Writing=false, UV=false, SLS=false, GhostOrbs=false, SpiritBox=false, Water=false, Freezing=false}
+
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name
         if nl == "GhostWriting" or nl == "Writing" then result.Writing = true end
@@ -700,7 +688,7 @@ local function detectEvidenceStrict()
         if nl == "GhostOrb" or nl == "Orb" then result.GhostOrbs = true end
         if nl == "SpiritResponse" or nl == "SpiritBoxResponse" then result.SpiritBox = true end
     end
-    -- Water: sound check
+
     for _,s in ipairs(game:GetDescendants()) do
         if s:IsA("Sound") and s.IsPlaying then
             local sn = s.Name:lower()
@@ -709,9 +697,12 @@ local function detectEvidenceStrict()
             end
         end
     end
-    -- Freezing: coldest temp <= 0
-    local _,t = findColdest()
+
+    -- Freezing: check both room and thermometer; <= 0 counts
+    local _, t = findColdest()
     if t and t <= 0 then result.Freezing = true end
+    if thermoTemp and thermoTemp <= 0 then result.Freezing = true end
+
     return result
 end
 
@@ -720,7 +711,7 @@ local function updateEvidence()
     local f = EvGui:FindFirstChild("Panel")
     if not f then return end
     local det = detectEvidenceStrict()
-    -- Update state only for detected
+
     if det.Writing then evidenceState.Writing = true end
     if det.UV then evidenceState.UV = true end
     if det.SLS then evidenceState.SLS = true end
@@ -729,20 +720,15 @@ local function updateEvidence()
     if det.Water then evidenceState.Water = true end
     if det.Freezing then evidenceState.Freezing = true end
 
-    -- Limit to max 3 confirmed in display (Blair has 3 evidences per ghost)
-    local confirmed = {}
-    for k,v in pairs(evidenceState) do
-        if v then table.insert(confirmed, k) end
+    -- Update checkboxes in More tab too
+    for key, data in pairs(evButtons) do
+        local on = evidenceState[key] or false
+        data.btn.Text = data.label .. ": " .. (on and "YES" or "NO")
+        data.btn.BackgroundColor3 = on and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
     end
-    local display = {}
-    for i=1,math.min(3,#confirmed) do
-        table.insert(display, confirmed[i] .. ": YES")
-    end
-    while #display < 6 do
-        table.insert(display, "---: NO")
-    end
+
     local texts = {
-        string.format("Freezing: %.1f C", coldestRoomTemp),
+        string.format("Freezing: %.1f C", (thermoTemp and thermoTemp < coldestRoomTemp) and thermoTemp or coldestRoomTemp),
         "Writing: " .. (evidenceState.Writing and "YES" or "NO"),
         "SLS: " .. (evidenceState.SLS and "YES" or "NO"),
         "UV: " .. (evidenceState.UV and "YES" or "NO"),
@@ -755,16 +741,17 @@ local function updateEvidence()
     end
 end
 
+-- AUTO GUESSER (AI-STYLE SCAN)
 local function updateGuess()
     local confirmed = {}
     for k, v in pairs(evidenceState) do
         if v then table.insert(confirmed, k) end
     end
-    -- limit to 3 most relevant
-    if #confirmed > 3 then confirmed = {confirmed[1], confirmed[2], confirmed[3]} end
-
+    if #confirmed > 3 then
+        confirmed = {confirmed[1], confirmed[2], confirmed[3]}
+    end
     if #confirmed == 0 then
-        GuessLbl.Text = "Guess: N/A\n\nNo evidences confirmed yet."
+        GuessLbl.Text = "Auto Guess: Scanning...\n\nNo evidence found yet."
         return
     end
 
@@ -793,18 +780,12 @@ local function updateGuess()
 
     local best = scores[1]
     local second = scores[2]
-    local text = "Ghost Guess: " .. best.name .. "\n"
-    text = text .. "Matches: " .. best.match .. "/" .. best.total .. "\n"
+    local text = "Auto Guess: " .. best.name .. "\n"
+    text = text .. "Match: " .. best.match .. "/" .. best.total .. "\n"
     if second then text = text .. "2nd: " .. second.name .. " (" .. second.match .. "/" .. second.total .. ")\n" end
-    text = text .. "Confirmed: " .. table.concat(confirmed, ", ")
-    if evidenceState.Water then text = "Strigoi (Water)\n" .. text end
+    text = text .. "Found: " .. table.concat(confirmed, ", ")
     GuessLbl.Text = text
 end
-
--- More tab manual toggles + guess button
-GuessBtn.MouseButton1Click:Connect(function()
-    updateGuess()
-end)
 
 EvidenceBtn.MouseButton1Click:Connect(function()
     evidenceOn = not evidenceOn
@@ -877,7 +858,7 @@ RunService.Heartbeat:Connect(function()
                             local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
                             if myPos then
                                 local dist = (p.Position - myPos).Magnitude
-                                if dist < 30 and p.AssemblyLinearVelocity.Magnitude > 10 then
+                                if dist < 35 and p.AssemblyLinearVelocity.Magnitude > 8 then
                                     foundGhost = true break
                                 end
                             end
@@ -895,7 +876,7 @@ RunService.Heartbeat:Connect(function()
                     BText.TextColor3 = Color3.new(1,1,1)
                     TimerLbl.Visible = true
                 end
-            elseif huntActive and tick()-lastSeenHunt > 4 then
+            elseif huntActive and tick()-lastSeenHunt > 3 then
                 huntActive = false
                 Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
                 BText.Text = "No Hunt Detected"
@@ -940,7 +921,11 @@ RunService.Heartbeat:Connect(function()
             end
         end
     end
-    if evidenceOn and tick()%1<0.05 then updateEvidence() end
+
+    if tick()%1<0.05 then
+        updateEvidence()
+        updateGuess()
+    end
 end)
 
 RemoveBtn.MouseButton1Click:Connect(function()
