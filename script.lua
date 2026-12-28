@@ -80,7 +80,7 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- ===== LOADING =====
+-- LOADING
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
@@ -114,9 +114,9 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v19 Loaded")
+print("Tarot Hub v20 Loaded")
 
--- ===== BANNER =====
+-- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
 BG.ResetOnSpawn = false
@@ -143,7 +143,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- ===== MAIN UI =====
+-- UI
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -282,13 +282,12 @@ RemoveBtn.TextSize = 14
 RemoveBtn.ZIndex = 4
 Instance.new("UICorner",RemoveBtn).CornerRadius = UDim.new(0,8)
 
--- MAIN (Speed + Night Vision + Hunt + Freezing)
+-- MAIN
 local MainP = Instance.new("Frame", Content)
 MainP.Size = UDim2.new(1,0,1,0)
 MainP.BackgroundTransparency = 1
 MainP.Visible = false
 MainP.ZIndex = 3
-
 local SpeedLabel = Instance.new("TextLabel", MainP)
 SpeedLabel.Size = UDim2.new(1,0,0,22)
 SpeedLabel.Position = UDim2.new(0,0,0,2)
@@ -357,7 +356,7 @@ ResLbl.Font = Enum.Font.GothamBold
 ResLbl.TextSize = 11
 ResLbl.ZIndex = 4
 
--- ESP (Only ESP things)
+-- ESP
 local EspP = Instance.new("Frame", Content)
 EspP.Size = UDim2.new(1,0,1,0)
 EspP.BackgroundTransparency = 1
@@ -399,7 +398,7 @@ EvidenceBtn.TextSize = 14
 EvidenceBtn.ZIndex = 4
 Instance.new("UICorner",EvidenceBtn).CornerRadius = UDim.new(0,8)
 
--- MORE TAB
+-- MORE
 local MoreP = Instance.new("Frame", Content)
 MoreP.Size = UDim2.new(1,0,1,0)
 MoreP.BackgroundTransparency = 1
@@ -562,7 +561,6 @@ local function scanESP()
     end
 end
 
--- Thermometer readout reader (reads text in tool)
 local function readThermometer()
     local temp = nil
     local char = player.Character
@@ -585,7 +583,6 @@ local function readThermometer()
     return temp
 end
 
--- FIXED Freezing: negative down to -30, compare with thermometer
 local function findColdest()
     local bestT,bestP,bestN = 100,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -690,7 +687,7 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
--- STRICT EVIDENCE SCAN (FAST)
+-- STRICT EVIDENCE SCAN (RAIN FIX)
 local function detectEvidenceStrict()
     local result = {Writing=false, UV=false, SLS=false, GhostOrbs=false, SpiritBox=false, Water=false, Freezing=false}
 
@@ -703,18 +700,29 @@ local function detectEvidenceStrict()
         if nl == "SpiritResponse" or nl == "SpiritBoxResponse" then result.SpiritBox = true end
     end
 
+    -- FIX: Water only if inside house and not rain
+    local char = player.Character
+    local charPos = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position
     for _,s in ipairs(game:GetDescendants()) do
         if s:IsA("Sound") and s.IsPlaying then
             local sn = s.Name:lower()
-            if sn:find("water",1,true) or sn:find("sink",1,true) or sn:find("tap",1,true) or sn:find("faucet",1,true) then
+            if sn:find("sink",1,true) or sn:find("tap",1,true) or sn:find("faucet",1,true) then
                 result.Water = true break
+            elseif sn:find("water",1,true) and not sn:find("rain",1,true) and not sn:find("weather",1,true) and not sn:find("ambient",1,true) then
+                local part = s.Parent
+                if part and part:IsA("BasePart") and charPos then
+                    if (part.Position - charPos).Magnitude < 50 then
+                        result.Water = true break
+                    end
+                end
             end
         end
     end
 
     local _, t = findColdest()
-    if t and t <= 0 then result.Freezing = true end
-    if thermoTemp and thermoTemp <= 0 then result.Freezing = true end
+    if (t and t <= 0) or (thermoTemp and thermoTemp <= 0) then
+        result.Freezing = true
+    end
 
     return result
 end
@@ -743,7 +751,7 @@ local function updateEvidence()
         local f = EvGui:FindFirstChild("Panel")
         if f then
             local texts = {
-                string.format("Freezing: %.1f C", (thermoTemp and thermoTemp < coldestRoomTemp) and thermoTemp or coldestRoomTemp),
+                "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", (thermoTemp and thermoTemp < coldestRoomTemp) and thermoTemp or coldestRoomTemp),
                 "Writing: " .. (evidenceState.Writing and "YES" or "NO"),
                 "SLS: " .. (evidenceState.SLS and "YES" or "NO"),
                 "UV: " .. (evidenceState.UV and "YES" or "NO"),
@@ -758,7 +766,6 @@ local function updateEvidence()
     end
 end
 
--- SMART HELPER GUESSER (fast, reminder-based, not forcing guess)
 local function updateSmartHelper()
     local confirmed = {}
     for k, v in pairs(evidenceState) do
@@ -767,7 +774,6 @@ local function updateSmartHelper()
     if #confirmed > 3 then
         confirmed = {confirmed[1], confirmed[2], confirmed[3]}
     end
-
     if #confirmed == 0 then
         GuessLbl.Text = "Smart Helper: Scanning...\n\nNo evidences confirmed yet."
         return
@@ -796,7 +802,6 @@ local function updateSmartHelper()
         return a.mismatch < b.mismatch
     end)
 
-    -- Top matches (2/3 or 3/3)
     local topMatches = {}
     for i=1,math.min(4,#scores) do
         if scores[i].match >= 2 then
@@ -804,7 +809,6 @@ local function updateSmartHelper()
         end
     end
 
-    -- Missing evidence reminder: what evidences are common in top ghosts but not yet confirmed
     local reminderSet = {}
     for i=1,math.min(3,#scores) do
         local gname = scores[i].name
@@ -822,7 +826,6 @@ local function updateSmartHelper()
         table.insert(reminders, ev)
     end
 
-    -- Excluded ghosts: those with 0 matches out of 3
     local excluded = {}
     for i=1,#scores do
         if scores[i].match == 0 then
@@ -977,7 +980,6 @@ RunService.Heartbeat:Connect(function()
         end
     end
 
-    -- Fast update every 0.5s
     if tick()%0.5<0.05 then
         updateEvidence()
         updateSmartHelper()
