@@ -107,7 +107,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v27 Loaded")
+print("Tarot Hub v28 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -136,21 +136,21 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- UI (slightly smaller)
+-- UI
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
 Gui.DisplayOrder = 10
 
 local Toggle = Instance.new("TextButton", Gui)
-Toggle.Size = UDim2.new(0,40,0,40)
-Toggle.Position = UDim2.new(0,16,0,70)
+Toggle.Size = UDim2.new(0,44,0,44)
+Toggle.Position = UDim2.new(0,20,0,80)
 Toggle.BackgroundColor3 = Color3.fromRGB(30,10,45)
 Toggle.BackgroundTransparency = 0.08
 Toggle.TextColor3 = Color3.fromRGB(230,100,255)
 Toggle.Text = "-"
 Toggle.Font = Enum.Font.GothamBold
-Toggle.TextSize = 24
+Toggle.TextSize = 26
 Toggle.ZIndex = 5
 Instance.new("UICorner",Toggle).CornerRadius = UDim.new(1,0)
 local TSt = Instance.new("UIStroke", Toggle)
@@ -158,88 +158,94 @@ TSt.Color = Color3.fromRGB(180,50,200)
 TSt.Thickness = 1.5
 
 local Main = Instance.new("Frame", Gui)
-Main.Size = UDim2.new(0,340,0,440)
-Main.Position = UDim2.new(0.5,-170,0.1,0)
+Main.Size = UDim2.new(0,330,0,420)
+Main.Position = UDim2.new(0.5,-165,0.1,0)
 Main.BackgroundColor3 = Color3.fromRGB(16,6,26)
 Main.BackgroundTransparency = 0.15
 Main.Active = true
 Main.Draggable = true
 Main.ZIndex = 2
-Instance.new("UICorner",Main).CornerRadius = UDim.new(0,14)
+Main.ClipsDescendants = false
+Instance.new("UICorner",Main).CornerRadius = UDim.new(0,16)
 
 local Shadow = Instance.new("Frame", Main)
-Shadow.Size = UDim2.new(1,10,1,10)
-Shadow.Position = UDim2.new(0,5,0,7)
+Shadow.Size = UDim2.new(1,12,1,12)
+Shadow.Position = UDim2.new(0,6,0,8)
 Shadow.BackgroundColor3 = Color3.new(0,0,0)
 Shadow.BackgroundTransparency = 0.55
 Shadow.BorderSizePixel = 0
 Shadow.ZIndex = 1
-Instance.new("UICorner",Shadow).CornerRadius = UDim.new(0,14)
+Instance.new("UICorner",Shadow).CornerRadius = UDim.new(0,16)
 
 local St = Instance.new("UIStroke", Main)
 St.Color = Color3.fromRGB(200,50,150)
-St.Thickness = 2.2
+St.Thickness = 2.5
 St.Transparency = 0.1
+St.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
 Main.Size = UDim2.new(0,0,0,0)
+Main.BackgroundTransparency = 1
 local openInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-TweenService:Create(Main, openInfo, {Size = UDim2.new(0,340,0,440)}):Play()
+TweenService:Create(Main, openInfo, {Size = UDim2.new(0,330,0,420), BackgroundTransparency = 0.15}):Play()
 
 local Header = Instance.new("Frame", Main)
-Header.Size = UDim2.new(1,0,0,42)
+Header.Size = UDim2.new(1,0,0,46)
 Header.BackgroundColor3 = Color3.fromRGB(35,10,50)
 Header.BackgroundTransparency = 0.05
 Header.ZIndex = 3
-Instance.new("UICorner",Header).CornerRadius = UDim.new(0,14)
+Instance.new("UICorner",Header).CornerRadius = UDim.new(0,16)
 
 local Logo = Instance.new("ImageLabel", Header)
-Logo.Size = UDim2.new(0,30,0,30)
-Logo.Position = UDim2.new(0,10,0,6)
+Logo.Size = UDim2.new(0,32,0,32)
+Logo.Position = UDim2.new(0,10,0,7)
 Logo.BackgroundTransparency = 1
 Logo.Image = "rbxassetid://7733960981"
 Logo.ScaleType = Enum.ScaleType.Fit
 Logo.ZIndex = 4
 
 local Title = Instance.new("TextLabel", Header)
-Title.Size = UDim2.new(1,-55,1,0)
-Title.Position = UDim2.new(0,46,0,0)
+Title.Size = UDim2.new(1,-60,1,0)
+Title.Position = UDim2.new(0,50,0,0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(255,210,255)
 Title.Text = "Tarot Hub"
 Title.Font = Enum.Font.GothamBold
-Title.TextSize = 18
+Title.TextSize = 20
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.ZIndex = 4
 
 local TabBar = Instance.new("Frame", Main)
-TabBar.Size = UDim2.new(1,-16,0,28)
-TabBar.Position = UDim2.new(0,8,0,48)
+TabBar.Size = UDim2.new(1,-20,0,30)
+TabBar.Position = UDim2.new(0,10,0,52)
 TabBar.BackgroundTransparency = 1
 TabBar.ZIndex = 3
 
 local function makeTab(txt,x)
     local b = Instance.new("TextButton", TabBar)
-    b.Size = UDim2.new(0,62,1,0)
+    b.Size = UDim2.new(0,66,1,0)
     b.Position = UDim2.new(0,x,0,0)
     b.BackgroundColor3 = Color3.fromRGB(50,18,72)
     b.BackgroundTransparency = 0.15
     b.TextColor3 = Color3.fromRGB(230,200,255)
     b.Text = txt
     b.Font = Enum.Font.GothamBold
-    b.TextSize = 10
+    b.TextSize = 11
     b.ZIndex = 4
     Instance.new("UICorner",b).CornerRadius = UDim.new(0,6)
+    local stroke = Instance.new("UIStroke", b)
+    stroke.Color = Color3.fromRGB(150,60,200)
+    stroke.Thickness = 1
     return b
 end
 local HomeTab = makeTab("Home",0)
-local MainTab = makeTab("Main",64)
-local EspTab  = makeTab("ESP",128)
-local EvTab   = makeTab("Evid",192)
-local MoreTab = makeTab("More",256)
+local MainTab = makeTab("Main",68)
+local EspTab  = makeTab("ESP",136)
+local EvTab   = makeTab("Evid",204)
+local MoreTab = makeTab("More",272)
 
 local Content = Instance.new("Frame", Main)
-Content.Size = UDim2.new(1,-16,1,-80)
-Content.Position = UDim2.new(0,8,0,78)
+Content.Size = UDim2.new(1,-20,1,-86)
+Content.Position = UDim2.new(0,10,0,84)
 Content.BackgroundTransparency = 1
 Content.ZIndex = 3
 
@@ -247,22 +253,26 @@ Content.ZIndex = 3
 local HomeP = Instance.new("Frame", Content)
 HomeP.Size = UDim2.new(1,0,1,0)
 HomeP.BackgroundTransparency = 1
+HomeP.ZIndex = 3
 local HT = Instance.new("TextLabel", HomeP)
-HT.Size = UDim2.new(1,0,0,40)
-HT.Position = UDim2.new(0,0,0,16)
+HT.Size = UDim2.new(1,0,0,45)
+HT.Position = UDim2.new(0,0,0,20)
 HT.BackgroundTransparency = 1
 HT.TextColor3 = Color3.fromRGB(255,80,140)
 HT.Text = "Welcome to Tarot Hub"
 HT.Font = Enum.Font.GothamBold
-HT.TextSize = 17
+HT.TextSize = 19
+HT.ZIndex = 4
 local RemoveBtn = Instance.new("TextButton", HomeP)
-RemoveBtn.Size = UDim2.new(1,0,0,34)
-RemoveBtn.Position = UDim2.new(0,0,0,105)
+RemoveBtn.Size = UDim2.new(1,0,0,36)
+RemoveBtn.Position = UDim2.new(0,0,0,120)
 RemoveBtn.BackgroundColor3 = Color3.fromRGB(140,30,50)
+RemoveBtn.BackgroundTransparency = 0.1
 RemoveBtn.TextColor3 = Color3.new(1,1,1)
 RemoveBtn.Text = "Remove / Unload Tarot Hub"
 RemoveBtn.Font = Enum.Font.GothamBold
-RemoveBtn.TextSize = 13
+RemoveBtn.TextSize = 14
+RemoveBtn.ZIndex = 4
 Instance.new("UICorner",RemoveBtn).CornerRadius = UDim.new(0,8)
 
 -- MAIN
@@ -270,14 +280,16 @@ local MainP = Instance.new("Frame", Content)
 MainP.Size = UDim2.new(1,0,1,0)
 MainP.BackgroundTransparency = 1
 MainP.Visible = false
+MainP.ZIndex = 3
 local SpeedLabel = Instance.new("TextLabel", MainP)
-SpeedLabel.Size = UDim2.new(1,0,0,20)
+SpeedLabel.Size = UDim2.new(1,0,0,22)
 SpeedLabel.Position = UDim2.new(0,0,0,2)
 SpeedLabel.BackgroundTransparency = 1
 SpeedLabel.TextColor3 = Color3.fromRGB(230,200,255)
 SpeedLabel.Text = "Speed: 16"
 SpeedLabel.Font = Enum.Font.GothamBold
-SpeedLabel.TextSize = 13
+SpeedLabel.TextSize = 14
+SpeedLabel.ZIndex = 4
 
 local curSpeed = 16
 local function applySpeed()
@@ -286,84 +298,97 @@ local function applySpeed()
     if h then h.WalkSpeed = curSpeed end
 end
 local MinusS = Instance.new("TextButton", MainP)
-MinusS.Size = UDim2.new(0,85,0,30)
-MinusS.Position = UDim2.new(0,0,0,26)
+MinusS.Size = UDim2.new(0,90,0,32)
+MinusS.Position = UDim2.new(0,0,0,28)
 MinusS.BackgroundColor3 = Color3.fromRGB(80,25,110)
 MinusS.TextColor3 = Color3.new(1,1,1)
 MinusS.Text = "-10"
 MinusS.Font = Enum.Font.GothamBold
-MinusS.TextSize = 13
+MinusS.TextSize = 14
+MinusS.ZIndex = 4
 Instance.new("UICorner",MinusS).CornerRadius = UDim.new(0,6)
 MinusS.MouseButton1Click:Connect(function() curSpeed = math.max(10, curSpeed - 10) applySpeed() end)
 local PlusS = Instance.new("TextButton", MainP)
-PlusS.Size = UDim2.new(0,85,0,30)
-PlusS.Position = UDim2.new(0,95,0,26)
+PlusS.Size = UDim2.new(0,90,0,32)
+PlusS.Position = UDim2.new(0,100,0,28)
 PlusS.BackgroundColor3 = Color3.fromRGB(80,25,110)
 PlusS.TextColor3 = Color3.new(1,1,1)
 PlusS.Text = "+10"
 PlusS.Font = Enum.Font.GothamBold
-PlusS.TextSize = 13
+PlusS.TextSize = 14
+PlusS.ZIndex = 4
 Instance.new("UICorner",PlusS).CornerRadius = UDim.new(0,6)
 PlusS.MouseButton1Click:Connect(function() curSpeed = math.min(50, curSpeed + 10) applySpeed() end)
 
 local function makeMainBtn(txt,y,col)
     local b = Instance.new("TextButton", MainP)
-    b.Size = UDim2.new(1,0,0,32)
+    b.Size = UDim2.new(1,0,0,34)
     b.Position = UDim2.new(0,0,0,y)
     b.BackgroundColor3 = col
+    b.BackgroundTransparency = 0.1
     b.TextColor3 = Color3.new(1,1,1)
     b.Text = txt
     b.Font = Enum.Font.GothamBold
-    b.TextSize = 12
+    b.TextSize = 13
+    b.ZIndex = 4
     Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
     return b
 end
-local NVBtn = makeMainBtn("Night Vision: OFF", 62, Color3.fromRGB(45,20,75))
-local HuntBtn = makeMainBtn("Hunt Detect: OFF", 98, Color3.fromRGB(50,20,80))
-local RoomBtn = makeMainBtn("Freezing Room ESP: OFF", 134, Color3.fromRGB(45,20,75))
+
+local NVBtn = makeMainBtn("Night Vision: OFF", 68, Color3.fromRGB(45,20,75))
+local HuntBtn = makeMainBtn("Hunt Detect: OFF", 106, Color3.fromRGB(50,20,80))
+local RoomBtn = makeMainBtn("Freezing Room ESP: OFF", 144, Color3.fromRGB(45,20,75))
+
 local ResLbl = Instance.new("TextLabel", MainP)
-ResLbl.Size = UDim2.new(1,0,0,18)
-ResLbl.Position = UDim2.new(0,0,0,172)
+ResLbl.Size = UDim2.new(1,0,0,20)
+ResLbl.Position = UDim2.new(0,0,0,185)
 ResLbl.BackgroundTransparency = 1
 ResLbl.TextColor3 = Color3.fromRGB(255,100,160)
 ResLbl.Text = "Made by jimmiop - All Rights Reserved"
 ResLbl.Font = Enum.Font.GothamBold
-ResLbl.TextSize = 10
+ResLbl.TextSize = 11
+ResLbl.ZIndex = 4
 
 -- ESP
 local EspP = Instance.new("Frame", Content)
 EspP.Size = UDim2.new(1,0,1,0)
 EspP.BackgroundTransparency = 1
 EspP.Visible = false
+EspP.ZIndex = 3
 local function makeEB(txt,y,col)
     local b = Instance.new("TextButton", EspP)
-    b.Size = UDim2.new(1,0,0,34)
+    b.Size = UDim2.new(1,0,0,36)
     b.Position = UDim2.new(0,0,0,y)
     b.BackgroundColor3 = col
+    b.BackgroundTransparency = 0.1
     b.TextColor3 = Color3.new(1,1,1)
     b.Text = txt
     b.Font = Enum.Font.GothamBold
-    b.TextSize = 13
+    b.TextSize = 14
+    b.ZIndex = 4
     Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
     return b
 end
-local CursedBtn = makeEB("Cursed Items ESP: OFF",4,Color3.fromRGB(50,20,80))
-local GhostBtn = makeEB("Ghost ESP: OFF",42,Color3.fromRGB(100,20,30))
-local OrbBtn = makeEB("Ghost Orb ESP: OFF",80,Color3.fromRGB(45,20,75))
+local CursedBtn = makeEB("Cursed Items ESP: OFF",6,Color3.fromRGB(50,20,80))
+local GhostBtn = makeEB("Ghost ESP: OFF",46,Color3.fromRGB(100,20,30))
+local OrbBtn = makeEB("Ghost Orb ESP: OFF",86,Color3.fromRGB(45,20,75))
 
 -- EVIDENCE
 local EvP = Instance.new("Frame", Content)
 EvP.Size = UDim2.new(1,0,1,0)
 EvP.BackgroundTransparency = 1
 EvP.Visible = false
+EvP.ZIndex = 3
 local EvidenceBtn = Instance.new("TextButton", EvP)
-EvidenceBtn.Size = UDim2.new(1,0,0,38)
-EvidenceBtn.Position = UDim2.new(0,0,0,8)
+EvidenceBtn.Size = UDim2.new(1,0,0,40)
+EvidenceBtn.Position = UDim2.new(0,0,0,10)
 EvidenceBtn.BackgroundColor3 = Color3.fromRGB(55,18,85)
+EvidenceBtn.BackgroundTransparency = 0.1
 EvidenceBtn.TextColor3 = Color3.new(1,1,1)
 EvidenceBtn.Text = "Evidence Panel: OFF"
 EvidenceBtn.Font = Enum.Font.GothamBold
-EvidenceBtn.TextSize = 13
+EvidenceBtn.TextSize = 14
+EvidenceBtn.ZIndex = 4
 Instance.new("UICorner",EvidenceBtn).CornerRadius = UDim.new(0,8)
 
 -- MORE
@@ -371,50 +396,66 @@ local MoreP = Instance.new("Frame", Content)
 MoreP.Size = UDim2.new(1,0,1,0)
 MoreP.BackgroundTransparency = 1
 MoreP.Visible = false
+MoreP.ZIndex = 3
+
 local moreScroll = Instance.new("ScrollingFrame", MoreP)
 moreScroll.Size = UDim2.new(1,0,1,0)
 moreScroll.BackgroundTransparency = 1
-moreScroll.ScrollBarThickness = 3
-moreScroll.CanvasSize = UDim2.new(0,0,0,560)
+moreScroll.ScrollBarThickness = 4
+moreScroll.CanvasSize = UDim2.new(0,0,0,640)
+moreScroll.ZIndex = 3
 
 local evList = {
-    {"EMF5","EMF 5"},{"Writing","Ghost Writing"},{"UV","UV"},
-    {"SLS","SLS/Anomaly"},{"GhostOrbs","Ghost Orb"},{"SpiritBox","Spirit Box"},
-    {"Freezing","Freezing"},{"Salt","Disturbed Salt"},{"Water","Water"},
+    {"EMF5","EMF 5"},
+    {"Writing","Ghost Writing"},
+    {"UV","UV"},
+    {"SLS","SLS/Anomaly"},
+    {"GhostOrbs","Ghost Orb"},
+    {"SpiritBox","Spirit Box"},
+    {"Freezing","Freezing"},
+    {"Salt","Disturbed Salt"},
+    {"Water","Water"},
 }
+
 local evButtons = {}
 local yPos = 4
 for _, item in ipairs(evList) do
     local key, label = item[1], item[2]
     local btn = Instance.new("TextButton", moreScroll)
-    btn.Size = UDim2.new(1,-8,0,26)
+    btn.Size = UDim2.new(1,-8,0,28)
     btn.Position = UDim2.new(0,4,0,yPos)
     btn.BackgroundColor3 = Color3.fromRGB(50,20,80)
+    btn.BackgroundTransparency = 0.1
     btn.TextColor3 = Color3.new(1,1,1)
     btn.Text = label .. ": NO"
     btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 11
+    btn.TextSize = 12
+    btn.ZIndex = 4
     Instance.new("UICorner",btn).CornerRadius = UDim.new(0,6)
+
     btn.MouseButton1Click:Connect(function()
-        evidenceState[key] = not (evidenceState[key] or false)
+        local cur = evidenceState[key] or false
+        evidenceState[key] = not cur
         btn.Text = label .. ": " .. (evidenceState[key] and "YES" or "NO")
         btn.BackgroundColor3 = evidenceState[key] and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
     end)
+
     evButtons[key] = {btn=btn, label=label}
-    yPos = yPos + 30
+    yPos = yPos + 32
 end
 
 local GuessLbl = Instance.new("TextLabel", moreScroll)
-GuessLbl.Size = UDim2.new(1,-8,0,160)
+GuessLbl.Size = UDim2.new(1,-8,0,200)
 GuessLbl.Position = UDim2.new(0,4,0,yPos)
 GuessLbl.BackgroundTransparency = 1
-GuessLbl.TextColor3 = Color3.fromRGB(255,170,220)
+GuessLbl.TextColor3 = Color3.fromRGB(255,180,230)
 GuessLbl.Text = "Smart Helper: Scanning..."
 GuessLbl.Font = Enum.Font.GothamBold
 GuessLbl.TextSize = 11
 GuessLbl.TextWrapped = true
 GuessLbl.TextXAlignment = Enum.TextXAlignment.Left
 GuessLbl.TextYAlignment = Enum.TextYAlignment.Top
+GuessLbl.ZIndex = 4
 
 local function show(p)
     HomeP.Visible = p=="H"
@@ -431,6 +472,11 @@ MoreTab.MouseButton1Click:Connect(function() show("More") end)
 Toggle.MouseButton1Click:Connect(function()
     Main.Visible = not Main.Visible
     Toggle.Text = Main.Visible and "-" or "+"
+    if Main.Visible then
+        Main.Size = UDim2.new(0,0,0,0)
+        Main.BackgroundTransparency = 1
+        TweenService:Create(Main, openInfo, {Size = UDim2.new(0,330,0,420), BackgroundTransparency = 0.15}):Play()
+    end
 end)
 
 local espOn, ghostOn, nvOn, roomOn, orbOn, huntOn = false, false, false, false, false, false
@@ -466,8 +512,8 @@ local function addESP(part,label,kind,fullModel)
         hl.Parent = part
         local bb = Instance.new("BillboardGui")
         bb.Adornee = part
-        bb.Size = UDim2.new(0,170,0,26)
-        bb.StudsOffset = Vector3.new(0,2.3,0)
+        bb.Size = UDim2.new(0,180,0,28)
+        bb.StudsOffset = Vector3.new(0,2.5,0)
         bb.AlwaysOnTop = true
         bb.Parent = part
         local t = Instance.new("TextLabel", bb)
@@ -477,7 +523,7 @@ local function addESP(part,label,kind,fullModel)
         t.TextStrokeTransparency = 0
         t.Text = label
         t.Font = Enum.Font.GothamBold
-        t.TextSize = 11
+        t.TextSize = 12
         tracked[key] = {hl=hl,bb=bb,part=part,label=t}
     end)
 end
@@ -522,7 +568,8 @@ local function readThermometer()
                 if tn:find("thermo",1,true) then
                     for _,d in ipairs(tool:GetDescendants()) do
                         if d:IsA("TextLabel") then
-                            local num = tonumber(d.Text:match("[-+]?%d+%.?%d*"))
+                            local txt = d.Text
+                            local num = tonumber(txt:match("[-+]?%d+%.?%d*"))
                             if num then temp = num break end
                         end
                     end
@@ -561,33 +608,46 @@ local function updateColdestRoom()
     local houseT, houseP, houseN = findHouseColdest()
     if thermo and thermo <= 0 then
         if not roomLocked or thermo < lockedRoomTemp - 0.5 then
-            roomLocked = true; lockedRoomTemp = thermo
+            roomLocked = true
+            lockedRoomTemp = thermo
             lockedRoomName = houseN ~= "" and houseN or "Ghost Room"
             lockedRoomPart = houseP
-            coldestRoomName = lockedRoomName; coldestRoomTemp = lockedRoomTemp
+            coldestRoomName = lockedRoomName
+            coldestRoomTemp = lockedRoomTemp
         end
     elseif houseT and houseT <= 0 then
         if not roomLocked or houseT < lockedRoomTemp - 0.5 then
-            roomLocked = true; lockedRoomTemp = houseT
-            lockedRoomPart = houseP; lockedRoomName = houseN
-            coldestRoomName = lockedRoomName; coldestRoomTemp = lockedRoomTemp
+            roomLocked = true
+            lockedRoomTemp = houseT
+            lockedRoomPart = houseP
+            lockedRoomName = houseN
+            coldestRoomName = lockedRoomName
+            coldestRoomTemp = lockedRoomTemp
         end
     else
         if roomLocked then
-            coldestRoomName = lockedRoomName; coldestRoomTemp = lockedRoomTemp
+            coldestRoomName = lockedRoomName
+            coldestRoomTemp = lockedRoomTemp
         elseif thermo and houseT then
             if thermo < houseT then
-                coldestRoomTemp = thermo; coldestRoomName = houseN ~= "" and houseN or "Current"
+                coldestRoomTemp = thermo
+                coldestRoomName = houseN ~= "" and houseN or "Current"
                 lockedRoomPart = houseP
             else
-                coldestRoomTemp = houseT; coldestRoomName = houseN; lockedRoomPart = houseP
+                coldestRoomTemp = houseT
+                coldestRoomName = houseN
+                lockedRoomPart = houseP
             end
         elseif thermo then
-            coldestRoomTemp = thermo; coldestRoomName = "Thermometer"
+            coldestRoomTemp = thermo
+            coldestRoomName = "Thermometer"
         elseif houseP then
-            coldestRoomTemp = houseT; coldestRoomName = houseN; lockedRoomPart = houseP
+            coldestRoomTemp = houseT
+            coldestRoomName = houseN
+            lockedRoomPart = houseP
         else
-            coldestRoomTemp = thermo or 5.4; coldestRoomName = "N/A"
+            coldestRoomTemp = thermo or 5.4
+            coldestRoomName = "N/A"
         end
     end
     return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
@@ -600,13 +660,18 @@ local function scanEMF()
             local vn = v.Name:lower()
             if vn:find("emf") then
                 local val = tonumber(v.Value) or 0
-                if val > bestVal then bestVal = val; bestPart = v.Parent and getPart(v.Parent); bestRoom = v.Parent and v.Parent.Name or "N/A" end
+                if val > bestVal then
+                    bestVal = val
+                    bestPart = v.Parent and getPart(v.Parent)
+                    bestRoom = v.Parent and v.Parent.Name or "N/A"
+                end
             end
         end
     end
     if bestVal >= 5 then
-        evidenceState.EMF5 = true; emfPartName = bestRoom
-        if bestPart then addESP(bestPart, "EMF 5 | "..bestRoom, "emf") end
+        evidenceState.EMF5 = true
+        emfPartName = bestRoom
+        if bestPart then addESP(bestPart, "EMF 5 | " .. bestRoom, "emf") end
     end
     return bestVal, bestRoom
 end
@@ -621,28 +686,23 @@ local function scanOrbs()
     end
 end
 
--- ===== FIXED GHOST WRITING DETECTION =====
+-- FIXED GHOST WRITING: scan inside book for ink/text
 local function hasWritingEvidence()
-    local found = false
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
-        local isBook = nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwritingbook",1,true) or nl == "ghostwriting" or nl == "writing"
-        if isBook then
-            -- Check inside the book for text/ink (TextLabel, SurfaceGui, Decal, or Attribute/StringValue with text)
+        if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwritingbook",1,true) or nl=="ghostwriting" or nl=="writing" then
             for _,d in ipairs(v:GetDescendants()) do
                 if d:IsA("TextLabel") or d:IsA("TextButton") then
-                    if #d.Text > 0 and d.Text:match("%a") then found = true break end
+                    if #d.Text > 0 and d.Text:match("%a") then return true end
                 elseif d:IsA("StringValue") then
-                    if #d.Value > 0 and d.Value:match("%a") then found = true break end
+                    if #d.Value > 0 and d.Value:match("%a") then return true end
                 elseif d:IsA("Decal") or d:IsA("Texture") then
-                    -- black ink written texture present
-                    found = true break
+                    return true
                 end
             end
-            if found then break end
         end
     end
-    return found
+    return false
 end
 
 CursedBtn.MouseButton1Click:Connect(function()
@@ -665,7 +725,8 @@ NVBtn.MouseButton1Click:Connect(function()
     if old then old:Destroy() end
     if nvOn then
         local cc = Instance.new("ColorCorrectionEffect", Lighting)
-        cc.Name = "TarotNV"; cc.Brightness = 0.12
+        cc.Name = "TarotNV"
+        cc.Brightness = 0.12
         Lighting.Brightness = 1.25
         Lighting.Ambient = Color3.fromRGB(140,140,160)
         Lighting.OutdoorAmbient = Color3.fromRGB(140,140,160)
@@ -680,21 +741,30 @@ HuntBtn.MouseButton1Click:Connect(function()
     HuntBtn.Text = huntOn and "Hunt Detect: ON" or "Hunt Detect: OFF"
     HuntBtn.BackgroundColor3 = huntOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
     if not huntOn then
-        Banner.Visible = false; TimerLbl.Visible = false; huntActive = false
+        Banner.Visible = false
+        TimerLbl.Visible = false
+        huntActive = false
     else
-        Banner.Visible = true; TimerLbl.Visible = false
+        Banner.Visible = true
+        TimerLbl.Visible = false
         Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
-        BText.Text = "No Hunt Detected"; BText.TextColor3 = Color3.fromRGB(80,80,80)
+        BText.Text = "No Hunt Detected"
+        BText.TextColor3 = Color3.fromRGB(80,80,80)
     end
 end)
 RoomBtn.MouseButton1Click:Connect(function()
     roomOn = not roomOn
     RoomBtn.Text = roomOn and "Freezing Room ESP: ON" or "Freezing Room ESP: OFF"
     RoomBtn.BackgroundColor3 = roomOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(45,20,75)
-    clearRoomESP(); roomLocked = false; lockedRoomPart = nil
+    clearRoomESP()
+    roomLocked = false
+    lockedRoomPart = nil
     if roomOn then
         local p,t,n = updateColdestRoom()
-        if p then addESP(p, string.format("%s | %.1f C", n, t), "room"); roomTrackedKey = p end
+        if p then
+            addESP(p, string.format("%s | %.1f C", n, t), "room")
+            roomTrackedKey = p
+        end
     end
 end)
 OrbBtn.MouseButton1Click:Connect(function()
@@ -714,7 +784,8 @@ local function detectEvidenceStrict()
         if nl == "GhostOrb" or nl == "Orb" then result.GhostOrbs = true end
         if nl == "SpiritResponse" or nl == "SpiritBoxResponse" then result.SpiritBox = true end
     end
-    local emfVal = scanEMF(); if emfVal >= 5 then result.EMF5 = true end
+    local emfVal = scanEMF()
+    if emfVal >= 5 then result.EMF5 = true end
     if roomLocked or (thermoTemp and thermoTemp <= 0) or coldestRoomTemp <= 0 then result.Freezing = true end
     return result
 end
@@ -741,16 +812,17 @@ local function updateEvidence()
         local f = EvGui:FindFirstChild("Panel")
         if f then
             local texts = {
-                "Freezing: "..(evidenceState.Freezing and "YES" or "NO")..string.format(" (%.1f C)", coldestRoomTemp),
-                "EMF 5: "..(evidenceState.EMF5 and "YES" or "NO").." | "..emfPartName,
-                "Writing: "..(evidenceState.Writing and "YES" or "NO"),
-                "SLS: "..(evidenceState.SLS and "YES" or "NO"),
-                "UV: "..(evidenceState.UV and "YES" or "NO"),
-                "Orbs: "..(evidenceState.GhostOrbs and "YES" or "NO"),
-                "Spirit: "..(evidenceState.SpiritBox and "YES" or "NO"),
+                "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", coldestRoomTemp),
+                "EMF 5: " .. (evidenceState.EMF5 and "YES" or "NO") .. " | " .. emfPartName,
+                "Writing: " .. (evidenceState.Writing and "YES" or "NO"),
+                "SLS: " .. (evidenceState.SLS and "YES" or "NO"),
+                "UV: " .. (evidenceState.UV and "YES" or "NO"),
+                "Orbs: " .. (evidenceState.GhostOrbs and "YES" or "NO"),
+                "Spirit: " .. (evidenceState.SpiritBox and "YES" or "NO"),
             }
             for i, txt in ipairs(texts) do
-                local l = f:FindFirstChild("Line"..i); if l then l.Text = txt end
+                local l = f:FindFirstChild("Line"..i)
+                if l then l.Text = txt end
             end
         end
     end
@@ -758,8 +830,17 @@ end
 
 local function updateSmartHelper()
     local confirmed = {}
-    for k, v in pairs(evidenceState) do if v then table.insert(confirmed, k) end end
-    if #confirmed == 0 then GuessLbl.Text = "Smart Helper: Scanning...\nNo evidences confirmed yet." return end
+    for k, v in pairs(evidenceState) do
+        if v then table.insert(confirmed, k) end
+    end
+    if #confirmed > 3 then
+        confirmed = {confirmed[1], confirmed[2], confirmed[3]}
+    end
+    if #confirmed == 0 then
+        GuessLbl.Text = "Smart Helper: Scanning...\n\nNo evidences confirmed yet."
+        return
+    end
+
     local scores = {}
     for ghostName, ghostEvidences in pairs(GHOST_DATA) do
         local matchCount, mismatchCount = 0, 0
@@ -769,21 +850,61 @@ local function updateSmartHelper()
         for ev, isOn in pairs(evidenceState) do
             if isOn then
                 local found = false
-                for _, gev in ipairs(ghostEvidences) do if gev == ev then found = true break end end
+                for _, gev in ipairs(ghostEvidences) do
+                    if gev == ev then found = true break end
+                end
                 if not found then mismatchCount = mismatchCount + 1 end
             end
         end
         table.insert(scores, {name=ghostName, match=matchCount, mismatch=mismatchCount, total=#ghostEvidences})
     end
+
     table.sort(scores, function(a,b)
         if a.match ~= b.match then return a.match > b.match end
         return a.mismatch < b.mismatch
     end)
-    local top = {}
-    for i=1,math.min(3,#scores) do
-        if scores[i].match >= 2 then table.insert(top, scores[i].name.." ("..scores[i].match.."/"..scores[i].total..")") end
+
+    local topMatches = {}
+    for i=1,math.min(4,#scores) do
+        if scores[i].match >= 2 then
+            table.insert(topMatches, scores[i].name .. " (" .. scores[i].match .. "/" .. scores[i].total .. ")")
+        end
     end
-    local text = "Confirmed: "..table.concat(confirmed, ", ").."\nEMF Part: "..emfPartName.."\nPossible: "..(#top>0 and table.concat(top,", ") or "None yet").."\nYou decide the final ghost."
+
+    local reminderSet = {}
+    for i=1,math.min(3,#scores) do
+        local gname = scores[i].name
+        local evs = GHOST_DATA[gname]
+        if evs then
+            for _, ev in ipairs(evs) do
+                if not evidenceState[ev] then
+                    reminderSet[ev] = (reminderSet[ev] or 0) + 1
+                end
+            end
+        end
+    end
+    local reminders = {}
+    for ev, count in pairs(reminderSet) do
+        table.insert(reminders, ev)
+    end
+
+    local excluded = {}
+    for i=1,#scores do
+        if scores[i].match == 0 then
+            table.insert(excluded, scores[i].name)
+        end
+    end
+
+    local text = "Confirmed: " .. table.concat(confirmed, ", ") .. "\n"
+    text = text .. "EMF Part: " .. emfPartName .. "\n"
+    text = text .. "Possible: " .. (#topMatches > 0 and table.concat(topMatches, ", ") or "None yet") .. "\n"
+    if #reminders > 0 then
+        text = text .. "Check next: " .. table.concat(reminders, ", ") .. "\n"
+    end
+    if #excluded > 0 then
+        text = text .. "Excluded: " .. table.concat(excluded, ", ") .. "\n"
+    end
+    text = text .. "You decide the final ghost."
     GuessLbl.Text = text
 end
 
@@ -796,33 +917,35 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         EvGui = Instance.new("ScreenGui", game.CoreGui)
         EvGui.Name = "TarotEvidence"
         EvGui.ResetOnSpawn = false
-        -- Smaller compact panel
         local f = Instance.new("Frame", EvGui)
         f.Name = "Panel"
-        f.Size = UDim2.new(0,220,0,230)
-        f.Position = UDim2.new(0.5,-110,0.5,-115)
+        f.Size = UDim2.new(0,210,0,220)
+        f.Position = UDim2.new(0.5,-105,0.5,-110)
         f.BackgroundColor3 = Color3.fromRGB(18,6,28)
-        f.BackgroundTransparency = 0.08
-        f.Active = true; f.Draggable = true
+        f.BackgroundTransparency = 0.05
+        f.Active = true
+        f.Draggable = true
         Instance.new("UICorner",f).CornerRadius = UDim.new(0,10)
         local tt = Instance.new("TextLabel", f)
-        tt.Size = UDim2.new(1,0,0,22)
-        tt.Position = UDim2.new(0,0,0,5)
+        tt.Size = UDim2.new(1,0,0,20)
+        tt.Position = UDim2.new(0,0,0,4)
         tt.BackgroundTransparency = 1
         tt.TextColor3 = Color3.fromRGB(255,150,255)
         tt.Text = "Evidence Panel"
         tt.Font = Enum.Font.GothamBold
-        tt.TextSize = 14
+        tt.TextSize = 13
+        local y = 26
         for i=1,7 do
             local l = Instance.new("TextLabel", f)
             l.Name = "Line"..i
-            l.Size = UDim2.new(1,-14,0,20)
-            l.Position = UDim2.new(0,7,0,28+(i-1)*24)
+            l.Size = UDim2.new(1,-12,0,18)
+            l.Position = UDim2.new(0,6,0,y)
             l.BackgroundTransparency = 1
-            l.TextColor3 = Color3.fromRGB(210,190,230)
+            l.TextColor3 = Color3.fromRGB(215,195,235)
             l.TextXAlignment = Enum.TextXAlignment.Left
             l.Font = Enum.Font.Gotham
-            l.TextSize = 12
+            l.TextSize = 11
+            y = y + 23
         end
         updateEvidence()
     else
@@ -841,7 +964,7 @@ RunService.Heartbeat:Connect(function()
             lastHuntCheck = tick()
             local soundHunt = false
             for _,v in ipairs(game:GetDescendants()) do
-                if v:IsA("Sound") and v.IsPlaying then
+                if v:IsA("Sound") and v:IsPlaying then
                     local nl = v.Name:lower()
                     if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then soundHunt = true break end
                 end
@@ -867,7 +990,8 @@ RunService.Heartbeat:Connect(function()
             if soundHunt or activeGhost then
                 lastSeenHunt = tick()
                 if not huntActive then
-                    huntActive = true; huntStart = tick()
+                    huntActive = true
+                    huntStart = tick()
                     Banner.BackgroundColor3 = Color3.fromRGB(180,10,30)
                     BText.Text = "GHOST IS HUNTING"
                     BText.TextColor3 = Color3.new(1,1,1)
@@ -878,7 +1002,8 @@ RunService.Heartbeat:Connect(function()
                 Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
                 BText.Text = "No Hunt Detected"
                 BText.TextColor3 = Color3.fromRGB(80,80,80)
-                TimerLbl.Visible = false; TimerLbl.Text = ""
+                TimerLbl.Visible = false
+                TimerLbl.Text = ""
             end
         end
         if huntActive then TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart) end
@@ -909,14 +1034,23 @@ RunService.Heartbeat:Connect(function()
                 addESP(p,string.format("%s | %.1f C",n,t),"room")
                 roomTrackedKey = p
             else
-                if tracked[p] and tracked[p].label then tracked[p].label.Text = string.format("%s | %.1f C", n, t) end
+                if tracked[p] and tracked[p].label then
+                    tracked[p].label.Text = string.format("%s | %.1f C", n, t)
+                end
             end
         end
     end
-    if tick()%0.5<0.05 then updateEvidence(); updateSmartHelper() end
+    if tick()%0.5<0.05 then
+        updateEvidence()
+        updateSmartHelper()
+    end
 end)
 
 RemoveBtn.MouseButton1Click:Connect(function()
-    for _,d in pairs(tracked) do pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end) end
-    BG:Destroy(); if EvGui then EvGui:Destroy() end; Gui:Destroy()
+    for _,d in pairs(tracked) do
+        pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end)
+    end
+    BG:Destroy()
+    if EvGui then EvGui:Destroy() end
+    Gui:Destroy()
 end)
