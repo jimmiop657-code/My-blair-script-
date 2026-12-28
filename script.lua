@@ -6,7 +6,6 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
--- ===== BLAIR GHOST DATABASE =====
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
     ["Demon"] = {"Freezing","Writing","SpiritBox"},
@@ -32,15 +31,8 @@ local GHOST_DATA = {
 }
 
 local evidenceState = {
-    EMF5 = false,
-    Freezing = false,
-    Writing = false,
-    UV = false,
-    GhostOrbs = false,
-    SpiritBox = false,
-    SLS = false,
-    Water = false,
-    Salt = false,
+    EMF5 = false, Freezing = false, Writing = false, UV = false,
+    GhostOrbs = false, SpiritBox = false, SLS = false, Water = false, Salt = false,
 }
 
 local GHOSTS = {
@@ -114,7 +106,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v20 Loaded")
+print("Tarot Hub v22 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -542,6 +534,7 @@ local function clearRoomESP()
     end
 end
 
+-- ESP: No distance limit, shows all ghosts including invisible/events
 local function scanESP()
     if espOn then
         for _,v in ipairs(workspace:GetDescendants()) do
@@ -583,6 +576,7 @@ local function readThermometer()
     return temp
 end
 
+-- Always scan whole house for coldest room, compare thermometer as fallback
 local function findColdest()
     local bestT,bestP,bestN = 100,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -687,7 +681,7 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
--- STRICT EVIDENCE SCAN (RAIN FIX)
+-- Evidence scan (rain-proof water)
 local function detectEvidenceStrict()
     local result = {Writing=false, UV=false, SLS=false, GhostOrbs=false, SpiritBox=false, Water=false, Freezing=false}
 
@@ -700,7 +694,6 @@ local function detectEvidenceStrict()
         if nl == "SpiritResponse" or nl == "SpiritBoxResponse" then result.SpiritBox = true end
     end
 
-    -- FIX: Water only if inside house and not rain
     local char = player.Character
     local charPos = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position
     for _,s in ipairs(game:GetDescendants()) do
@@ -723,7 +716,6 @@ local function detectEvidenceStrict()
     if (t and t <= 0) or (thermoTemp and thermoTemp <= 0) then
         result.Freezing = true
     end
-
     return result
 end
 
@@ -896,10 +888,11 @@ RunService.Heartbeat:Connect(function()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
 
+    -- HUNT DETECTION: only real hunt, not invisible/event ghosts
     if huntOn then
         if tick()-lastHuntCheck > 0.5 then
             lastHuntCheck = tick()
-            local soundHunt, foundGhost = false, false
+            local soundHunt = false
             for _,v in ipairs(game:GetDescendants()) do
                 if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
@@ -908,23 +901,37 @@ RunService.Heartbeat:Connect(function()
                     end
                 end
             end
-            if not soundHunt then
-                for _,v in ipairs(workspace:GetDescendants()) do
-                    if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
-                        local p = getPart(v)
-                        if p then
+
+            local activeGhost = false
+            for _,v in ipairs(workspace:GetDescendants()) do
+                if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
+                    local p = getPart(v)
+                    if p then
+                        local isVisible = true
+                        if v:IsA("Model") then
+                            for _,d in ipairs(v:GetDescendants()) do
+                                if d:IsA("BasePart") and d.Transparency >= 0.9 then
+                                    isVisible = false
+                                end
+                            end
+                        elseif v:IsA("BasePart") and v.Transparency >= 0.9 then
+                            isVisible = false
+                        end
+                        if isVisible then
                             local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
                             if myPos then
                                 local dist = (p.Position - myPos).Magnitude
-                                if dist < 35 and p.AssemblyLinearVelocity.Magnitude > 8 then
-                                    foundGhost = true break
+                                if dist < 40 and p.AssemblyLinearVelocity.Magnitude > 6 then
+                                    activeGhost = true
+                                    break
                                 end
                             end
                         end
                     end
                 end
             end
-            if soundHunt or foundGhost then
+
+            if soundHunt or activeGhost then
                 lastSeenHunt = tick()
                 if not huntActive then
                     huntActive = true
@@ -946,6 +953,7 @@ RunService.Heartbeat:Connect(function()
         if huntActive then TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart) end
     end
 
+    -- ESP update (NO distance limit)
     if (espOn or ghostOn) and tick()%1<0.05 then
         for key,d in pairs(tracked) do
             if not d.part or not d.part.Parent then
@@ -962,8 +970,10 @@ RunService.Heartbeat:Connect(function()
         end
         scanESP()
     end
+
     if orbOn and tick()%2<0.05 then scanOrbs() end
 
+    -- Freezing room update (whole house scan)
     if roomOn and tick()%1.5<0.05 then
         local p,t,n = findColdest()
         if p then
