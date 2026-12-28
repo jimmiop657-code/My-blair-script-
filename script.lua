@@ -6,7 +6,6 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
--- ===== BLAIR GHOST DATABASE =====
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
     ["Demon"] = {"Freezing","Writing","SpiritBox"},
@@ -32,8 +31,8 @@ local GHOST_DATA = {
 }
 
 local evidenceState = {
-    EMF5 = false, Freezing = false, Writing = false, UV = false,
-    GhostOrbs = false, SpiritBox = false, SLS = false, Water = false, Salt = false,
+    EMF5=false, Freezing=false, Writing=false, UV=false,
+    GhostOrbs=false, SpiritBox=false, SLS=false, Water=false, Salt=false,
 }
 local emfPartName = "N/A"
 
@@ -108,7 +107,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v23 Loaded")
+print("Tarot Hub v25 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -487,6 +486,13 @@ local coldestRoomName, coldestRoomTemp = "", 100
 local thermoTemp = nil
 local roomTrackedKey = nil
 
+-- ===== FREEZING ROOM LOCK SYSTEM =====
+local roomLocked = false
+local lockedRoomName = ""
+local lockedRoomTemp = 100
+local lockedRoomPart = nil
+local lastRoomCheck = 0
+
 local function getPart(v)
     if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
     if v:IsA("Model") then
@@ -579,8 +585,8 @@ local function readThermometer()
     return temp
 end
 
--- Whole house coldest scan + thermometer
-local function findColdest()
+-- Find coldest room from workspace values
+local function findHouseColdest()
     local bestT,bestP,bestN = 100,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
         if v:IsA("NumberValue") or v:IsA("IntValue") then
@@ -599,15 +605,57 @@ local function findColdest()
             end
         end
     end
-    local thermo = readThermometer()
-    thermoTemp = thermo
-    if thermo and thermo < bestT then
-        return bestP, thermo, (bestN ~= "" and bestN or "Thermometer")
-    end
     return bestP,bestT,bestN
 end
 
--- EMF scan: finds highest EMF and its part/room
+-- ===== LOGIC: Lock room once negative/0 found via thermometer OR house scan =====
+local function updateColdestRoom()
+    local thermo = readThermometer()
+    thermoTemp = thermo
+
+    local houseT, houseP, houseN = findHouseColdest()
+
+    -- If thermometer reads <= 0, lock that temperature as ghost room
+    if thermo and thermo <= 0 then
+        if not roomLocked or thermo < lockedRoomTemp - 0.5 then
+            roomLocked = true
+            lockedRoomTemp = thermo
+            -- try to find matching room part (nearest room or keep previous)
+            if houseP and houseT <= thermo + 1 then
+                lockedRoomPart = houseP
+                lockedRoomName = houseN
+            elseif not lockedRoomPart then
+                lockedRoomPart = houseP
+                lockedRoomName = houseN ~= "" and houseN or "Ghost Room"
+            end
+            coldestRoomName = lockedRoomName
+            coldestRoomTemp = lockedRoomTemp
+        end
+    elseif houseT and houseT <= 0 then
+        -- house value itself negative
+        if not roomLocked or houseT < lockedRoomTemp - 0.5 then
+            roomLocked = true
+            lockedRoomTemp = houseT
+            lockedRoomPart = houseP
+            lockedRoomName = houseN
+            coldestRoomName = lockedRoomName
+            coldestRoomTemp = lockedRoomTemp
+        end
+    else
+        -- No negative values yet: if locked and house temp rose a lot, keep locked for 10s then unlock slowly
+        if roomLocked then
+            -- keep lock! don't switch back to 5.4 immediately
+            coldestRoomName = lockedRoomName
+            coldestRoomTemp = lockedRoomTemp
+        elseif houseP then
+            coldestRoomName = houseN
+            coldestRoomTemp = houseT
+        end
+    end
+
+    return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
+end
+
 local function scanEMF()
     local bestVal, bestPart, bestRoom = 0, nil, "N/A"
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -621,15 +669,6 @@ local function scanEMF()
                     bestRoom = v.Parent and v.Parent.Name or "N/A"
                 end
             end
-        end
-    end
-    for _,v in ipairs(workspace:GetDescendants()) do
-        local nl = v.Name:lower()
-        if (nl == "emf5" or nl == "emflevel5" or nl == "emf_5") then
-            bestVal = 5
-            bestPart = getPart(v)
-            bestRoom = v.Parent and v.Parent.Name or "N/A"
-            break
         end
     end
     if bestVal >= 5 then
@@ -701,11 +740,12 @@ RoomBtn.MouseButton1Click:Connect(function()
     RoomBtn.Text = roomOn and "Freezing Room ESP: ON" or "Freezing Room ESP: OFF"
     RoomBtn.BackgroundColor3 = roomOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(45,20,75)
     clearRoomESP()
+    roomLocked = false
+    lockedRoomPart = nil
     if roomOn then
-        local p,t,n = findColdest()
+        local p,t,n = updateColdestRoom()
         if p then
-            coldestRoomName, coldestRoomTemp = n, t
-            addESP(p,string.format("%s | %.1f C",n,t),"room")
+            addESP(p, string.format("%s | %.1f C", n, t), "room")
             roomTrackedKey = p
         end
     end
@@ -717,7 +757,6 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
--- Evidence detection
 local function detectEvidenceStrict()
     local result = {EMF5=false, Writing=false, UV=false, SLS=false, GhostOrbs=false, SpiritBox=false, Water=false, Freezing=false}
 
@@ -751,8 +790,7 @@ local function detectEvidenceStrict()
         end
     end
 
-    local _, t = findColdest()
-    if (t and t <= 0) or (thermoTemp and thermoTemp <= 0) then
+    if roomLocked or (thermoTemp and thermoTemp <= 0) or coldestRoomTemp <= 0 then
         result.Freezing = true
     end
     return result
@@ -783,7 +821,7 @@ local function updateEvidence()
         local f = EvGui:FindFirstChild("Panel")
         if f then
             local texts = {
-                "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", (thermoTemp and thermoTemp < coldestRoomTemp) and thermoTemp or coldestRoomTemp),
+                "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", coldestRoomTemp),
                 "EMF 5: " .. (evidenceState.EMF5 and "YES" or "NO") .. " | " .. emfPartName,
                 "Writing: " .. (evidenceState.Writing and "YES" or "NO"),
                 "SLS: " .. (evidenceState.SLS and "YES" or "NO"),
@@ -906,7 +944,7 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         tt.Font = Enum.Font.GothamBold
         tt.TextSize = 16
         local y = 38
-        for i=1,8 do
+        for i=1,7 do
             local l = Instance.new("TextLabel", f)
             l.Name = "Line"..i
             l.Size = UDim2.new(1,-16,0,22)
@@ -930,7 +968,7 @@ RunService.Heartbeat:Connect(function()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
 
-    -- HUNT DETECTION FIXED: visible ghost within 60 studs OR fast ghost within 80 OR sound
+    -- Hunt detection: only real hunt
     if huntOn then
         if tick()-lastHuntCheck > 0.5 then
             lastHuntCheck = tick()
@@ -963,7 +1001,7 @@ RunService.Heartbeat:Connect(function()
                         if isVisible then
                             local dist = (p.Position - myPos).Magnitude
                             local vel = p.AssemblyLinearVelocity.Magnitude
-                            if dist < 60 or (dist < 80 and vel > 6) then
+                            if dist < 45 or (dist < 70 and vel > 6) then
                                 activeGhost = true
                                 break
                             end
@@ -1013,10 +1051,10 @@ RunService.Heartbeat:Connect(function()
 
     if orbOn and tick()%2<0.05 then scanOrbs() end
 
-    if roomOn and tick()%1.5<0.05 then
-        local p,t,n = findColdest()
+    -- Freezing room update with LOCK
+    if roomOn and tick()%1<0.05 then
+        local p,t,n = updateColdestRoom()
         if p then
-            coldestRoomName, coldestRoomTemp = n, t
             if roomTrackedKey ~= p then
                 clearRoomESP()
                 addESP(p,string.format("%s | %.1f C",n,t),"room")
