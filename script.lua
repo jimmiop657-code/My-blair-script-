@@ -1,17 +1,25 @@
-print("Tarot Hub v4 Loaded")
+print("Tarot Hub v5 Loaded")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local player = Players.LocalPlayer
 
 local espOn, ghostOn, nvOn, speedOn, roomOn, orbOn, huntOn = false, false, false, false, false, false, false
-local staminaOn, sanityOn, camOn = false, false, false
 
+-- असল Ghost নাম (কেস-ইনসেনসিটিভ ম্যাচ)
 local GHOSTS = {"harbinger","clown","dreamlurker","ghost","martyr","cryptic","nun","smiley","harold","ikiryo","krasue","hunchback","gunch","scarecrow","skull trooper","headless","evil santa","krampus","huntress"}
 
-local CURSED = {BooBooDoll=true,["Boo Boo Doll"]=true,BooBoo=true,FuseBox=true,["Fuse Box"]=true,Generator=true,Breaker=true,SpiritBoard=true,["Spirit Board"]=true,TarotCard=true,TarotCards=true,["Tarot Card"]=true,["Tarot Cards"]=true,SummoningCircle=true,["Summoning Circle"]=true,Altar=true}
+-- কার্সড আইটেম (Writing Book বাদ)
+local CURSED = {
+    BooBooDoll=true, ["Boo Boo Doll"]=true, BooBoo=true,
+    FuseBox=true, ["Fuse Box"]=true, Generator=true, Breaker=true, ElectricalBox=true,
+    SpiritBoard=true, ["Spirit Board"]=true, OuijaBoard=true,
+    TarotCard=true, TarotCards=true, ["Tarot Card"]=true, ["Tarot Cards"]=true,
+    SummoningCircle=true, ["Summoning Circle"]=true, Altar=true
+}
 
 local function isGhost(n)
     n = n:lower()
@@ -21,21 +29,23 @@ local function isGhost(n)
     return false
 end
 
+-- পুরনো UI ক্লিন
 for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner"}) do
     local o = game.CoreGui:FindFirstChild(n)
     if o then o:Destroy() end
 end
 
--- LOADING
+-- ===== LOADING SCREEN + SOUND =====
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
 local LF = Instance.new("Frame", L)
-LF.Size = UDim2.new(0,250,0,75)
-LF.Position = UDim2.new(0.5,-125,0.5,-38)
+LF.Size = UDim2.new(0,250,0,78)
+LF.Position = UDim2.new(0.5,-125,0.5,-39)
 LF.BackgroundColor3 = Color3.fromRGB(22,8,32)
 LF.BackgroundTransparency = 0.1
 Instance.new("UICorner",LF).CornerRadius = UDim.new(0,12)
+
 local LT = Instance.new("TextLabel", LF)
 LT.Size = UDim2.new(1,0,0,28)
 LT.Position = UDim2.new(0,0,0,8)
@@ -44,20 +54,29 @@ LT.TextColor3 = Color3.fromRGB(255,180,255)
 LT.Text = "Tarot Hub Loading..."
 LT.Font = Enum.Font.GothamBold
 LT.TextSize = 16
+
 local LBg = Instance.new("Frame", LF)
 LBg.Size = UDim2.new(0,210,0,10)
 LBg.Position = UDim2.new(0.5,-105,0,48)
 LBg.BackgroundColor3 = Color3.fromRGB(55,20,70)
 Instance.new("UICorner",LBg).CornerRadius = UDim.new(1,0)
+
 local LFill = Instance.new("Frame", LBg)
 LFill.Size = UDim2.new(0,0,1,0)
 LFill.BackgroundColor3 = Color3.fromRGB(220,60,140)
 Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(2), {Size = UDim2.new(1,0,1,0)}):Play()
+
+-- Loading sound
+local snd = Instance.new("Sound", SoundService)
+snd.SoundId = "rbxassetid://6895079853" -- soft notification
+snd.Volume = 0.4
+snd:Play()
+
 task.wait(2.2)
 L:Destroy()
 
--- BANNER
+-- ===== HUNT BANNER =====
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
 BG.ResetOnSpawn = false
@@ -82,7 +101,7 @@ TimerLbl.TextColor3 = Color3.new(1,1,1)
 TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 
--- MAIN UI
+-- ===== MAIN UI =====
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -98,7 +117,7 @@ Toggle.TextSize = 26
 Instance.new("UICorner",Toggle).CornerRadius = UDim.new(1,0)
 
 local Main = Instance.new("Frame", Gui)
-Main.Size = UDim2.new(0,320,0,410)
+Main.Size = UDim2.new(0,320,0,340)
 Main.Position = UDim2.new(0.5,-160,0.12,0)
 Main.BackgroundColor3 = Color3.fromRGB(18,8,28)
 Main.BackgroundTransparency = 0.12
@@ -154,6 +173,7 @@ Content.Size = UDim2.new(1,-20,1,-92)
 Content.Position = UDim2.new(0,10,0,88)
 Content.BackgroundTransparency = 1
 
+-- HOME
 local HomeP = Instance.new("Frame", Content)
 HomeP.Size = UDim2.new(1,0,1,0)
 HomeP.BackgroundTransparency = 1
@@ -183,41 +203,34 @@ RemoveBtn.Font = Enum.Font.GothamBold
 RemoveBtn.TextSize = 14
 Instance.new("UICorner",RemoveBtn).CornerRadius = UDim.new(0,8)
 
+-- MAIN (শুধু Speed Boost)
 local MainP = Instance.new("Frame", Content)
 MainP.Size = UDim2.new(1,0,1,0)
 MainP.BackgroundTransparency = 1
 MainP.Visible = false
-
-local function makeMB(txt,y,col)
-    local b = Instance.new("TextButton", MainP)
-    b.Size = UDim2.new(1,0,0,38)
-    b.Position = UDim2.new(0,0,0,y)
-    b.BackgroundColor3 = col
-    b.TextColor3 = Color3.new(1,1,1)
-    b.Text = txt
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 14
-    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
-    return b
-end
-local SpeedBtn = makeMB("Speed Boost: OFF",8,Color3.fromRGB(85,25,110))
-local StaminaBtn = makeMB("2x Stamina: OFF",52,Color3.fromRGB(85,25,110))
-local SanityBtn = makeMB("Sanity Tracking: OFF",96,Color3.fromRGB(85,25,110))
-local CamBtn = makeMB("All Cameras Access: OFF",140,Color3.fromRGB(85,25,110))
+local SpeedBtn = Instance.new("TextButton", MainP)
+SpeedBtn.Size = UDim2.new(1,0,0,42)
+SpeedBtn.Position = UDim2.new(0,0,0,20)
+SpeedBtn.BackgroundColor3 = Color3.fromRGB(85,25,110)
+SpeedBtn.TextColor3 = Color3.new(1,1,1)
+SpeedBtn.Text = "Speed Boost: OFF"
+SpeedBtn.Font = Enum.Font.GothamBold
+SpeedBtn.TextSize = 15
+Instance.new("UICorner",SpeedBtn).CornerRadius = UDim.new(0,8)
 local ResLbl = Instance.new("TextLabel", MainP)
 ResLbl.Size = UDim2.new(1,0,0,24)
-ResLbl.Position = UDim2.new(0,0,0,195)
+ResLbl.Position = UDim2.new(0,0,0,85)
 ResLbl.BackgroundTransparency = 1
 ResLbl.TextColor3 = Color3.fromRGB(255,100,160)
 ResLbl.Text = "Made by jimmiop - All Rights Reserved"
 ResLbl.Font = Enum.Font.GothamBold
 ResLbl.TextSize = 12
 
+-- ESP
 local EspP = Instance.new("Frame", Content)
 EspP.Size = UDim2.new(1,0,1,0)
 EspP.BackgroundTransparency = 1
 EspP.Visible = false
-
 local function makeEB(txt,y,col)
     local b = Instance.new("TextButton", EspP)
     b.Size = UDim2.new(1,0,0,36)
@@ -250,6 +263,7 @@ Toggle.MouseButton1Click:Connect(function()
     Toggle.Text = Main.Visible and "-" or "+"
 end)
 
+-- Speed Boost fix
 SpeedBtn.MouseButton1Click:Connect(function()
     speedOn = not speedOn
     SpeedBtn.Text = speedOn and "Speed Boost: ON" or "Speed Boost: OFF"
@@ -258,24 +272,7 @@ SpeedBtn.MouseButton1Click:Connect(function()
     if h then h.WalkSpeed = speedOn and 24 or 16 end
 end)
 
-StaminaBtn.MouseButton1Click:Connect(function()
-    staminaOn = not staminaOn
-    StaminaBtn.Text = staminaOn and "2x Stamina: ON" or "2x Stamina: OFF"
-    StaminaBtn.BackgroundColor3 = staminaOn and Color3.fromRGB(40,160,110) or Color3.fromRGB(85,25,110)
-end)
-
-SanityBtn.MouseButton1Click:Connect(function()
-    sanityOn = not sanityOn
-    SanityBtn.Text = sanityOn and "Sanity Tracking: ON" or "Sanity Tracking: OFF"
-    SanityBtn.BackgroundColor3 = sanityOn and Color3.fromRGB(40,160,110) or Color3.fromRGB(85,25,110)
-end)
-
-CamBtn.MouseButton1Click:Connect(function()
-    camOn = not camOn
-    CamBtn.Text = camOn and "All Cameras Access: ON" or "All Cameras Access: OFF"
-    CamBtn.BackgroundColor3 = camOn and Color3.fromRGB(40,160,110) or Color3.fromRGB(85,25,110)
-end)
-
+-- Night Vision
 local function setNV(on)
     nvOn = on
     NVBtn.Text = on and "Night Vision: ON" or "Night Vision: OFF"
@@ -299,6 +296,7 @@ local function setNV(on)
 end
 NVBtn.MouseButton1Click:Connect(function() setNV(not nvOn) end)
 
+-- ESP Core
 local tracked = {}
 local function clearTracked()
     for p,d in pairs(tracked) do
@@ -370,6 +368,7 @@ GhostBtn.MouseButton1Click:Connect(function()
     scanESP()
 end)
 
+-- Freezing Room
 local function findColdest()
     local bestT,bestP,bestN = math.huge,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -397,6 +396,7 @@ RoomBtn.MouseButton1Click:Connect(function()
     end
 end)
 
+-- Orb (only real GhostOrb)
 local function scanOrbs()
     if not orbOn then return end
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -413,6 +413,7 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
+-- Hunt Detect
 local huntStart,huntActive,lastCheck = 0,false,0
 local function setHuntUI(on)
     if on then
