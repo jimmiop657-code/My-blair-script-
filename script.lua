@@ -1,4 +1,4 @@
-print("Tarot Hub v9 Loaded")
+print("Tarot Hub v10 Loaded")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -27,6 +27,7 @@ local function blacklisted(n)
     return n:find("barrier",1,true) or n:find("node",1,true) or n:find("writingbook",1,true)
         or n:find("writing book",1,true) or n:find("mesh",1,true) or n:find("spiritbox",1,true)
         or n:find("spirit box",1,true) or n:find("ghostwriting",1,true)
+        or n:find("porcelain",1,true)
 end
 
 local function isGhost(n)
@@ -42,7 +43,7 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- ===== LOADING =====
+-- LOADING
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
@@ -73,7 +74,7 @@ TweenService:Create(LFill, TweenInfo.new(1.8), {Size = UDim2.new(1,0,1,0)}):Play
 task.wait(2.2)
 L:Destroy()
 
--- ===== HUNT BANNER =====
+-- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
 BG.ResetOnSpawn = false
@@ -100,7 +101,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- ===== 3D PREMIUM UI =====
+-- 3D UI
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -244,24 +245,9 @@ PlusS.TextSize = 14
 Instance.new("UICorner",PlusS).CornerRadius = UDim.new(0,6)
 PlusS.MouseButton1Click:Connect(function() curSpeed = math.min(50, curSpeed + 10) applySpeed() end)
 
-local InfStamBtn = Instance.new("TextButton", MainP)
-InfStamBtn.Size = UDim2.new(1,0,0,36)
-InfStamBtn.Position = UDim2.new(0,0,0,76)
-InfStamBtn.BackgroundColor3 = Color3.fromRGB(50,20,80)
-InfStamBtn.TextColor3 = Color3.new(1,1,1)
-InfStamBtn.Text = "Infinite Stamina: OFF"
-InfStamBtn.Font = Enum.Font.GothamBold
-InfStamBtn.TextSize = 14
-Instance.new("UICorner",InfStamBtn).CornerRadius = UDim.new(0,8)
-InfStamBtn.MouseButton1Click:Connect(function()
-    infStamina = not infStamina
-    InfStamBtn.Text = infStamina and "Infinite Stamina: ON" or "Infinite Stamina: OFF"
-    InfStamBtn.BackgroundColor3 = infStamina and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
-end)
-
 local ResLbl = Instance.new("TextLabel", MainP)
 ResLbl.Size = UDim2.new(1,0,0,22)
-ResLbl.Position = UDim2.new(0,0,0,125)
+ResLbl.Position = UDim2.new(0,0,0,85)
 ResLbl.BackgroundTransparency = 1
 ResLbl.TextColor3 = Color3.fromRGB(255,100,160)
 ResLbl.Text = "Made by jimmiop - All Rights Reserved"
@@ -321,8 +307,9 @@ Toggle.MouseButton1Click:Connect(function()
 end)
 
 local espOn, ghostOn, nvOn, roomOn, orbOn, huntOn = false, false, false, false, false, false
-local infStamina, evidenceOn = false, false
+local evidenceOn = false
 local tracked, EvGui = {}, nil
+local coldestRoomName, coldestRoomTemp = "", 0
 
 local function getPart(v)
     if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
@@ -461,7 +448,10 @@ RoomBtn.MouseButton1Click:Connect(function()
     RoomBtn.BackgroundColor3 = roomOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(45,20,75)
     if roomOn then
         local p,t,n = findColdest()
-        if p then addESP(p,string.format("%s | %.1f C",n,t),"room") end
+        if p then
+            coldestRoomName, coldestRoomTemp = n, t
+            addESP(p,string.format("%s | %.1f C",n,t),"room")
+        end
     end
 end)
 OrbBtn.MouseButton1Click:Connect(function()
@@ -475,12 +465,23 @@ local function updateEvidence()
     if not evidenceOn or not EvGui then return end
     local f = EvGui:FindFirstChild("Panel")
     if not f then return end
+    local hasWriting = false
+    local hasSLS = false
+    local hasUV = false
+    local hasOrb = false
+    for _,v in ipairs(workspace:GetDescendants()) do
+        local nl = v.Name:lower()
+        if nl:find("writingbook",1,true) or nl:find("writing book",1,true) then hasWriting = true end
+        if nl:find("sls",1,true) or nl:find("anomaly",1,true) then hasSLS = true end
+        if nl:find("uv",1,true) then hasUV = true end
+        if nl=="ghostorb" or nl=="ghost orb" then hasOrb = true end
+    end
     local texts = {
-        "Freezing: " .. (roomOn and "ON" or "OFF"),
-        "Ghost Writing: " .. (ghostOn and "ON" or "OFF"),
-        "UV: " .. (espOn and "ON" or "OFF"),
-        "SLS/Anomaly: " .. (ghostOn and "ON" or "OFF"),
-        "Ghost Orb: " .. (orbOn and "ON" or "OFF"),
+        string.format("Freezing: %s | %.1f C", coldestRoomName ~= "" and coldestRoomName or "N/A", coldestRoomTemp),
+        "Ghost Writing: " .. (hasWriting and "YES" or "NO"),
+        "SLS/Anomaly: " .. (hasSLS and "YES" or "NO"),
+        "UV: " .. (hasUV and "YES" or "NO"),
+        "Ghost Orb: " .. (hasOrb and "YES" or "NO"),
         "Sanity: " .. tostring(player:GetAttribute("Sanity") or "N/A")
     }
     for i, txt in ipairs(texts) do
@@ -534,25 +535,16 @@ EvidenceBtn.MouseButton1Click:Connect(function()
     end
 end)
 
-local huntStart,huntActive,lastHuntCheck = 0,false,0
+local huntStart,huntActive,lastHuntCheck,lastSeenHunt = 0,false,0,0
 
 RunService.Heartbeat:Connect(function()
-    -- Infinite stamina + speed fallback
-    if infStamina then
-        pcall(function()
-            local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-            if h then h.WalkSpeed = curSpeed end
-            for _,v in ipairs(game:GetDescendants()) do
-                if (v:IsA("NumberValue") or v:IsA("IntValue")) and v.Name:lower():find("stamina") then
-                    if v.Value < 100 then v.Value = 100 end
-                end
-            end
-        end)
+    if curSpeed ~= 16 or speedOn ~= nil then
+        local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+        if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
     end
 
-    -- Hunt detection
     if huntOn then
-        if tick()-lastHuntCheck > 2 then
+        if tick()-lastHuntCheck > 1.5 then
             lastHuntCheck = tick()
             local foundGhost = false
             for _,v in ipairs(workspace:GetDescendants()) do
@@ -567,21 +559,23 @@ RunService.Heartbeat:Connect(function()
                     if nl:find("dub") or nl:find("heart") or nl:find("hunt") then soundHunt = true break end
                 end
             end
-            if (foundGhost or soundHunt) and not huntActive then
-                huntActive = true
-                huntStart = tick()
-                Banner.BackgroundColor3 = Color3.fromRGB(180,10,30)
-                BText.Text = "GHOST IS HUNTING"
-                BText.TextColor3 = Color3.new(1,1,1)
-                TimerLbl.Visible = true
-            elseif not foundGhost and not soundHunt and huntActive then
-                if tick()-huntStart > 4 then
-                    huntActive = false
-                    Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
-                    BText.Text = "No Hunt Detected"
-                    BText.TextColor3 = Color3.fromRGB(80,80,80)
-                    TimerLbl.Visible = false
+            if foundGhost or soundHunt then
+                lastSeenHunt = tick()
+                if not huntActive then
+                    huntActive = true
+                    huntStart = tick()
+                    Banner.BackgroundColor3 = Color3.fromRGB(180,10,30)
+                    BText.Text = "GHOST IS HUNTING"
+                    BText.TextColor3 = Color3.new(1,1,1)
+                    TimerLbl.Visible = true
                 end
+            elseif huntActive and tick()-lastSeenHunt > 3 then
+                huntActive = false
+                Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
+                BText.Text = "No Hunt Detected"
+                BText.TextColor3 = Color3.fromRGB(80,80,80)
+                TimerLbl.Visible = false
+                TimerLbl.Text = ""
             end
         end
         if huntActive then
@@ -589,7 +583,6 @@ RunService.Heartbeat:Connect(function()
         end
     end
 
-    -- Update ESP labels for ghost distance/speed
     if (espOn or ghostOn) and tick()%1<0.05 then
         for key,d in pairs(tracked) do
             if not d.part or not d.part.Parent then
@@ -609,7 +602,10 @@ RunService.Heartbeat:Connect(function()
     if orbOn and tick()%2<0.05 then scanOrbs() end
     if roomOn and tick()%3<0.05 then
         local p,t,n = findColdest()
-        if p then addESP(p,string.format("%s | %.1f C",n,t),"room") end
+        if p then
+            coldestRoomName, coldestRoomTemp = n, t
+            addESP(p,string.format("%s | %.1f C",n,t),"room")
+        end
     end
     if evidenceOn and tick()%1<0.05 then updateEvidence() end
 end)
