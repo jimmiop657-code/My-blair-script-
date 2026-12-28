@@ -2,21 +2,12 @@ print("Tarot Hub Script Loaded!")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local player = Players.LocalPlayer
 
-local MIN_Y = 10
-local MAX_Y = 100
-local DEFAULT_Y = 20
-local USE_TWEEN = true
-local TWEEN_TIME = 0.4
-
-local currentY = DEFAULT_Y
-local isFloating = false
-local floatConn = nil
 local espEnabled = false
 local nvEnabled = false
+local speedEnabled = false
 
 local CURSED = {
     BooBooDoll = true,
@@ -97,7 +88,7 @@ ToggleBtn.BorderSizePixel = 0
 Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
 
 local MainFrame = Instance.new("Frame", ScreenGui)
-MainFrame.Size = UDim2.new(0, 300, 0, 345)
+MainFrame.Size = UDim2.new(0, 300, 0, 330)
 MainFrame.Position = UDim2.new(0.5, -150, 0.15, 0)
 MainFrame.BackgroundColor3 = Color3.fromRGB(18, 8, 28)
 MainFrame.BackgroundTransparency = 0.12
@@ -110,13 +101,11 @@ local Stroke = Instance.new("UIStroke", MainFrame)
 Stroke.Color = Color3.fromRGB(170, 40, 130)
 Stroke.Thickness = 1.5
 
--- Pop animation
 MainFrame.Size = UDim2.new(0, 0, 0, 0)
 TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-    Size = UDim2.new(0, 300, 0, 345)
+    Size = UDim2.new(0, 300, 0, 330)
 }):Play()
 
--- Header
 local Header = Instance.new("Frame", MainFrame)
 Header.Size = UDim2.new(1, 0, 0, 44)
 Header.BackgroundColor3 = Color3.fromRGB(38, 12, 52)
@@ -141,7 +130,6 @@ Title.Font = Enum.Font.GothamBold
 Title.TextSize = 19
 Title.TextXAlignment = Enum.TextXAlignment.Left
 
--- Tabs
 local TabBar = Instance.new("Frame", MainFrame)
 TabBar.Size = UDim2.new(1, -20, 0, 32)
 TabBar.Position = UDim2.new(0, 10, 0, 50)
@@ -170,7 +158,7 @@ Content.Size = UDim2.new(1, -20, 1, -92)
 Content.Position = UDim2.new(0, 10, 0, 88)
 Content.BackgroundTransparency = 1
 
--- HOME
+-- HOME PAGE
 local HomePage = Instance.new("Frame", Content)
 HomePage.Size = UDim2.new(1, 0, 1, 0)
 HomePage.BackgroundTransparency = 1
@@ -203,74 +191,25 @@ RemoveBtn.Font = Enum.Font.GothamBold
 RemoveBtn.TextSize = 14
 Instance.new("UICorner", RemoveBtn).CornerRadius = UDim.new(0, 8)
 
--- MAIN
+-- MAIN PAGE (Speed Boost only)
 local MainPage = Instance.new("Frame", Content)
 MainPage.Size = UDim2.new(1, 0, 1, 0)
 MainPage.BackgroundTransparency = 1
 MainPage.Visible = false
 
-local YLabel = Instance.new("TextLabel", MainPage)
-YLabel.Size = UDim2.new(1, 0, 0, 26)
-YLabel.Position = UDim2.new(0, 0, 0, 0)
-YLabel.BackgroundTransparency = 1
-YLabel.TextColor3 = Color3.fromRGB(230, 200, 255)
-YLabel.Text = "Target Height Y = " .. currentY
-YLabel.Font = Enum.Font.GothamBold
-YLabel.TextSize = 15
-
-local MinusBtn = Instance.new("TextButton", MainPage)
-MinusBtn.Size = UDim2.new(0, 78, 0, 30)
-MinusBtn.Position = UDim2.new(0, 0, 0, 34)
-MinusBtn.BackgroundColor3 = Color3.fromRGB(85, 25, 110)
-MinusBtn.TextColor3 = Color3.new(1, 1, 1)
-MinusBtn.Text = "-5"
-MinusBtn.Font = Enum.Font.GothamBold
-MinusBtn.TextSize = 14
-Instance.new("UICorner", MinusBtn).CornerRadius = UDim.new(0, 6)
-
-local PlusBtn = Instance.new("TextButton", MainPage)
-PlusBtn.Size = UDim2.new(0, 78, 0, 30)
-PlusBtn.Position = UDim2.new(0, 86, 0, 34)
-PlusBtn.BackgroundColor3 = Color3.fromRGB(85, 25, 110)
-PlusBtn.TextColor3 = Color3.new(1, 1, 1)
-PlusBtn.Text = "+5"
-PlusBtn.Font = Enum.Font.GothamBold
-PlusBtn.TextSize = 14
-Instance.new("UICorner", PlusBtn).CornerRadius = UDim.new(0, 6)
-
-local ModeBtn = Instance.new("TextButton", MainPage)
-ModeBtn.Size = UDim2.new(0, 126, 0, 30)
-ModeBtn.Position = UDim2.new(0, 172, 0, 34)
-ModeBtn.BackgroundColor3 = Color3.fromRGB(120, 30, 90)
-ModeBtn.TextColor3 = Color3.new(1, 1, 1)
-ModeBtn.Text = "Mode: Tween"
-ModeBtn.Font = Enum.Font.GothamBold
-ModeBtn.TextSize = 12
-Instance.new("UICorner", ModeBtn).CornerRadius = UDim.new(0, 6)
-
-local TPButton = Instance.new("TextButton", MainPage)
-TPButton.Size = UDim2.new(1, 0, 0, 46)
-TPButton.Position = UDim2.new(0, 0, 0, 74)
-TPButton.BackgroundColor3 = Color3.fromRGB(180, 35, 90)
-TPButton.TextColor3 = Color3.new(1, 1, 1)
-TPButton.Text = "Float: OFF"
-TPButton.Font = Enum.Font.GothamBold
-TPButton.TextSize = 18
-Instance.new("UICorner", TPButton).CornerRadius = UDim.new(0, 8)
-
-local ResetBtn = Instance.new("TextButton", MainPage)
-ResetBtn.Size = UDim2.new(1, 0, 0, 32)
-ResetBtn.Position = UDim2.new(0, 0, 0, 128)
-ResetBtn.BackgroundColor3 = Color3.fromRGB(90, 30, 50)
-ResetBtn.TextColor3 = Color3.new(1, 1, 1)
-ResetBtn.Text = "Stop & Reset Y"
-ResetBtn.Font = Enum.Font.GothamBold
-ResetBtn.TextSize = 14
-Instance.new("UICorner", ResetBtn).CornerRadius = UDim.new(0, 6)
+local SpeedBtn = Instance.new("TextButton", MainPage)
+SpeedBtn.Size = UDim2.new(1, 0, 0, 46)
+SpeedBtn.Position = UDim2.new(0, 0, 0, 20)
+SpeedBtn.BackgroundColor3 = Color3.fromRGB(85, 25, 110)
+SpeedBtn.TextColor3 = Color3.new(1, 1, 1)
+SpeedBtn.Text = "Speed Boost: OFF"
+SpeedBtn.Font = Enum.Font.GothamBold
+SpeedBtn.TextSize = 16
+Instance.new("UICorner", SpeedBtn).CornerRadius = UDim.new(0, 8)
 
 local ResLabel = Instance.new("TextLabel", MainPage)
 ResLabel.Size = UDim2.new(1, 0, 0, 24)
-ResLabel.Position = UDim2.new(0, 0, 0, 175)
+ResLabel.Position = UDim2.new(0, 0, 0, 90)
 ResLabel.BackgroundTransparency = 1
 ResLabel.TextColor3 = Color3.fromRGB(255, 100, 160)
 ResLabel.Text = "Made by jimmiop • All Rights Reserved"
@@ -326,80 +265,21 @@ ToggleBtn.MouseButton1Click:Connect(function()
     ToggleBtn.Text = MainFrame.Visible and "-" or "+"
 end)
 
--- ===== FLOAT / TP (ANCHORED - NO VOID DEATH) =====
-local function getHRP()
-    local c = player.Character
-    return c and c:FindFirstChild("HumanoidRootPart")
-end
-
-local function setFloat(on)
-    local hrp = getHRP()
-    if not hrp then return end
-    isFloating = on
-    TPButton.Text = on and "Float: ON" or "Float: OFF"
-    TPButton.BackgroundColor3 = on and Color3.fromRGB(40, 160, 110) or Color3.fromRGB(180, 35, 90)
-
-    if floatConn then floatConn:Disconnect() floatConn = nil end
-
-    if on then
-        local _, yaw = hrp.CFrame:ToOrientation()
-        hrp.Anchored = true
-        hrp.CFrame = CFrame.new(hrp.Position.X, currentY, hrp.Position.Z) * CFrame.Angles(0, yaw, 0)
-        floatConn = RunService.Heartbeat:Connect(function()
-            if not isFloating then return end
-            local h = getHRP()
-            if not h then return end
-            local _, y2 = h.CFrame:ToOrientation()
-            h.Anchored = true
-            h.CFrame = CFrame.new(h.Position.X, currentY, h.Position.Z) * CFrame.Angles(0, y2, 0)
-        end)
-    else
-        hrp.Anchored = false
-    end
-end
-
-local function updateY()
-    YLabel.Text = "Target Height Y = " .. currentY
-    if isFloating then
-        local hrp = getHRP()
-        if hrp then
-            local _, yaw = hrp.CFrame:ToOrientation()
-            local target = CFrame.new(hrp.Position.X, currentY, hrp.Position.Z) * CFrame.Angles(0, yaw, 0)
-            if USE_TWEEN then
-                TweenService:Create(hrp, TweenInfo.new(TWEEN_TIME, Enum.EasingStyle.Linear), {CFrame = target}):Play()
-            else
-                hrp.CFrame = target
-            end
+-- SPEED BOOST
+SpeedBtn.MouseButton1Click:Connect(function()
+    speedEnabled = not speedEnabled
+    SpeedBtn.Text = speedEnabled and "Speed Boost: ON" or "Speed Boost: OFF"
+    SpeedBtn.BackgroundColor3 = speedEnabled and Color3.fromRGB(40, 160, 110) or Color3.fromRGB(85, 25, 110)
+    local char = player.Character
+    if char then
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.WalkSpeed = speedEnabled and 24 or 16
         end
     end
-end
-
-MinusBtn.MouseButton1Click:Connect(function()
-    currentY = math.max(MIN_Y, currentY - 5)
-    updateY()
-end)
-PlusBtn.MouseButton1Click:Connect(function()
-    currentY = math.min(MAX_Y, currentY + 5)
-    updateY()
-end)
-ModeBtn.MouseButton1Click:Connect(function()
-    USE_TWEEN = not USE_TWEEN
-    ModeBtn.Text = USE_TWEEN and "Mode: Tween" or "Mode: Instant"
-end)
-TPButton.MouseButton1Click:Connect(function()
-    setFloat(not isFloating)
-end)
-ResetBtn.MouseButton1Click:Connect(function()
-    setFloat(false)
-    currentY = DEFAULT_Y
-    updateY()
-    local hrp = getHRP()
-    if hrp then
-        hrp.CFrame = CFrame.new(hrp.Position.X, currentY, hrp.Position.Z)
-    end
 end)
 
--- ===== NIGHT VISION (SMOOTH) =====
+-- NIGHT VISION (SMOOTH)
 local function setNV(on)
     nvEnabled = on
     NVBtn.Text = on and "Night Vision: ON" or "Night Vision: OFF"
@@ -426,7 +306,7 @@ local function setNV(on)
 end
 NVBtn.MouseButton1Click:Connect(function() setNV(not nvEnabled) end)
 
--- ===== CURSED ESP (CLEAN, NO DUPLICATE) =====
+-- CURSED ESP
 local tracked = {}
 local espLoop = nil
 
@@ -504,18 +384,11 @@ local function setESP(on)
 end
 EspBtn.MouseButton1Click:Connect(function() setESP(not espEnabled) end)
 
--- ===== UNLOAD =====
+-- UNLOAD
 local function unload()
-    setFloat(false)
     if espEnabled then setESP(false) end
     if nvEnabled then setNV(false) end
-    if floatConn then floatConn:Disconnect() end
     if espLoop then task.cancel(espLoop) end
     ScreenGui:Destroy()
 end
 RemoveBtn.MouseButton1Click:Connect(unload)
-
-player.CharacterAdded:Connect(function()
-    task.wait(1)
-    setFloat(false)
-end)
