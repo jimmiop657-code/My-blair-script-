@@ -6,32 +6,32 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
--- ===== GHOST DATABASE (Strict Evidence Matching) =====
+-- ===== BLAIR GHOST DATABASE =====
 local GHOST_DATA = {
-    ["Banshee"] = {"EMF5", "Freezing", "SLS"},
-    ["Demon"] = {"Freezing", "Writing", "SpiritBox"},
-    ["Faejkur"] = {"EMF5", "Freezing", "Writing"},
-    ["Harrow"] = {"Writing", "GhostOrbs", "SLS"},
-    ["Lament"] = {"EMF5", "GhostOrbs", "SpiritBox"},
-    ["Mare"] = {"Freezing", "SpiritBox", "SLS"},
-    ["Nook"] = {"EMF5", "Freezing", "GhostOrbs"},
-    ["Poltergeist"] = {"UV", "GhostOrbs", "SpiritBox"},
-    ["Revenant"] = {"EMF5", "Writing", "UV"},
-    ["Shade"] = {"EMF5", "Writing", "SLS"},
-    ["Spirit"] = {"Writing", "UV", "SpiritBox"},
-    ["Strigoi"] = {"EMF5", "UV", "GhostOrbs"},
-    ["Vuult"] = {"EMF5", "GhostOrbs", "SLS"},
-    ["Wraith"] = {"Freezing", "GhostOrbs", "SLS"},
-    ["Yama"] = {"Writing", "SpiritBox", "SLS"},
-    ["Yurei"] = {"Freezing", "UV", "SpiritBox"},
-    ["ZoZo"] = {"EMF5", "UV", "SpiritBox"},
-    ["Jiangshi"] = {"Freezing", "UV", "SLS"},
-    ["Phantom"] = {"UV", "GhostOrbs", "SLS"},
-    ["Oni"] = {"Writing", "UV", "SLS"},
-    ["Krasue"] = {"EMF5", "Freezing", "UV"},
+    ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
+    ["Demon"] = {"Freezing","Writing","SpiritBox"},
+    ["Faejkur"] = {"Freezing","Writing","EMF5"},
+    ["Harrow"] = {"Writing","GhostOrbs","SLS"},
+    ["Lament"] = {"EMF5","GhostOrbs","SpiritBox"},
+    ["Mare"] = {"Freezing","SpiritBox","SLS"},
+    ["Nook"] = {"Freezing","GhostOrbs","EMF5"},
+    ["Poltergeist"] = {"UV","GhostOrbs","SpiritBox"},
+    ["Revenant"] = {"EMF5","Writing","UV"},
+    ["Shade"] = {"EMF5","Writing","SLS"},
+    ["Spirit"] = {"Writing","UV","SpiritBox"},
+    ["Strigoi"] = {"UV","GhostOrbs","Water"},
+    ["Vuult"] = {"EMF5","GhostOrbs","SLS"},
+    ["Wraith"] = {"Freezing","GhostOrbs","SLS"},
+    ["Yama"] = {"Writing","SpiritBox","SLS"},
+    ["Yurei"] = {"Freezing","UV","SpiritBox"},
+    ["ZoZo"] = {"EMF5","UV","SpiritBox"},
+    ["Jiangshi"] = {"Freezing","UV","SLS"},
+    ["Phantom"] = {"UV","GhostOrbs","SLS"},
+    ["Oni"] = {"Writing","UV","SLS"},
+    ["Krasue"] = {"Freezing","UV","EMF5"},
 }
 
--- ===== EVIDENCE STATE (manually toggled or auto-detected) =====
+-- Evidence state: manual + auto
 local evidenceState = {
     EMF5 = false,
     Freezing = false,
@@ -40,9 +40,10 @@ local evidenceState = {
     GhostOrbs = false,
     SpiritBox = false,
     SLS = false,
-    Salt = false,
     Water = false,
+    Salt = false,
 }
+local manualEvidence = {} -- toggled manually in More tab
 
 local GHOSTS = {
     "harbinger","clown","dreamlurker","ghost","martyr","cryptic",
@@ -81,7 +82,7 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- ===== LOADING 5s =====
+-- ===== LOADING =====
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
@@ -115,7 +116,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(4.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(5.0)
 L:Destroy()
-print("Tarot Hub v14 Loaded")
+print("Tarot Hub v16 Loaded")
 
 -- ===== HUNT BANNER =====
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -166,8 +167,8 @@ TSt.Color = Color3.fromRGB(180,50,200)
 TSt.Thickness = 1.5
 
 local Main = Instance.new("Frame", Gui)
-Main.Size = UDim2.new(0,350,0,430)
-Main.Position = UDim2.new(0.5,-175,0.1,0)
+Main.Size = UDim2.new(0,360,0,460)
+Main.Position = UDim2.new(0.5,-180,0.08,0)
 Main.BackgroundColor3 = Color3.fromRGB(16,6,26)
 Main.BackgroundTransparency = 0.15
 Main.Active = true
@@ -194,7 +195,7 @@ St.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 Main.Size = UDim2.new(0,0,0,0)
 Main.BackgroundTransparency = 1
 local openInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-TweenService:Create(Main, openInfo, {Size = UDim2.new(0,350,0,430), BackgroundTransparency = 0.15}):Play()
+TweenService:Create(Main, openInfo, {Size = UDim2.new(0,360,0,460), BackgroundTransparency = 0.15}):Play()
 
 local Header = Instance.new("Frame", Main)
 Header.Size = UDim2.new(1,0,0,46)
@@ -230,7 +231,7 @@ TabBar.ZIndex = 3
 
 local function makeTab(txt,x)
     local b = Instance.new("TextButton", TabBar)
-    b.Size = UDim2.new(0,64,1,0)
+    b.Size = UDim2.new(0,66,1,0)
     b.Position = UDim2.new(0,x,0,0)
     b.BackgroundColor3 = Color3.fromRGB(50,18,72)
     b.BackgroundTransparency = 0.15
@@ -246,10 +247,10 @@ local function makeTab(txt,x)
     return b
 end
 local HomeTab = makeTab("Home",0)
-local MainTab = makeTab("Main",66)
-local EspTab  = makeTab("ESP",132)
-local EvTab   = makeTab("Evid",198)
-local MoreTab = makeTab("More",264)
+local MainTab = makeTab("Main",68)
+local EspTab  = makeTab("ESP",136)
+local EvTab   = makeTab("Evid",204)
+local MoreTab = makeTab("More",272)
 
 local Content = Instance.new("Frame", Main)
 Content.Size = UDim2.new(1,-20,1,-86)
@@ -283,7 +284,7 @@ RemoveBtn.TextSize = 14
 RemoveBtn.ZIndex = 4
 Instance.new("UICorner",RemoveBtn).CornerRadius = UDim.new(0,8)
 
--- ===== MAIN (Speed) =====
+-- ===== MAIN =====
 local MainP = Instance.new("Frame", Content)
 MainP.Size = UDim2.new(1,0,1,0)
 MainP.BackgroundTransparency = 1
@@ -385,36 +386,83 @@ EvidenceBtn.TextSize = 14
 EvidenceBtn.ZIndex = 4
 Instance.new("UICorner",EvidenceBtn).CornerRadius = UDim.new(0,8)
 
--- ===== MORE TAB =====
+-- ===== MORE TAB (Manual + Auto Evidence Checker + Guesser) =====
 local MoreP = Instance.new("Frame", Content)
 MoreP.Size = UDim2.new(1,0,1,0)
 MoreP.BackgroundTransparency = 1
 MoreP.Visible = false
 MoreP.ZIndex = 3
 
-local GuessLbl = Instance.new("TextLabel", MoreP)
-GuessLbl.Size = UDim2.new(1,0,0,180)
-GuessLbl.Position = UDim2.new(0,0,0,10)
+local moreScroll = Instance.new("ScrollingFrame", MoreP)
+moreScroll.Size = UDim2.new(1,0,1,0)
+moreScroll.BackgroundTransparency = 1
+moreScroll.ScrollBarThickness = 4
+moreScroll.CanvasSize = UDim2.new(0,0,0,420)
+moreScroll.ZIndex = 3
+
+local evList = {
+    {"Writing","Ghost Writing"},
+    {"UV","UV"},
+    {"SLS","SLS/Anomaly"},
+    {"GhostOrbs","Ghost Orb"},
+    {"SpiritBox","Spirit Box"},
+    {"Freezing","Freezing"},
+    {"Salt","Disturbed Salt"},
+    {"Water","Water"},
+}
+
+local evButtons = {}
+local yPos = 4
+for _, item in ipairs(evList) do
+    local key, label = item[1], item[2]
+    local btn = Instance.new("TextButton", moreScroll)
+    btn.Size = UDim2.new(1,-8,0,28)
+    btn.Position = UDim2.new(0,4,0,yPos)
+    btn.BackgroundColor3 = Color3.fromRGB(50,20,80)
+    btn.BackgroundTransparency = 0.1
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Text = label .. ": NO"
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 12
+    btn.ZIndex = 4
+    Instance.new("UICorner",btn).CornerRadius = UDim.new(0,6)
+
+    btn.MouseButton1Click:Connect(function()
+        local cur = evidenceState[key] or false
+        evidenceState[key] = not cur
+        btn.Text = label .. ": " .. (evidenceState[key] and "YES" or "NO")
+        btn.BackgroundColor3 = evidenceState[key] and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
+        manualEvidence[key] = evidenceState[key]
+    end)
+
+    evButtons[key] = {btn=btn, label=label}
+    yPos = yPos + 32
+end
+
+local GuessBtn = Instance.new("TextButton", moreScroll)
+GuessBtn.Size = UDim2.new(1,-8,0,34)
+GuessBtn.Position = UDim2.new(0,4,0,yPos)
+GuessBtn.BackgroundColor3 = Color3.fromRGB(120,30,90)
+GuessBtn.TextColor3 = Color3.new(1,1,1)
+GuessBtn.Text = "Guess Ghost"
+GuessBtn.Font = Enum.Font.GothamBold
+GuessBtn.TextSize = 14
+GuessBtn.ZIndex = 4
+Instance.new("UICorner",GuessBtn).CornerRadius = UDim.new(0,8)
+yPos = yPos + 40
+
+local GuessLbl = Instance.new("TextLabel", moreScroll)
+GuessLbl.Size = UDim2.new(1,-8,0,110)
+GuessLbl.Position = UDim2.new(0,4,0,yPos)
 GuessLbl.BackgroundTransparency = 1
-GuessLbl.TextColor3 = Color3.fromRGB(255,120,200)
-GuessLbl.Text = "Ghost Guess: N/A\n\nToggle evidences in Evidence tab or let script auto-detect."
+GuessLbl.TextColor3 = Color3.fromRGB(255,140,210)
+GuessLbl.Text = "Guess: N/A"
 GuessLbl.Font = Enum.Font.GothamBold
-GuessLbl.TextSize = 14
+GuessLbl.TextSize = 13
 GuessLbl.TextWrapped = true
 GuessLbl.TextXAlignment = Enum.TextXAlignment.Left
 GuessLbl.TextYAlignment = Enum.TextYAlignment.Top
 GuessLbl.ZIndex = 4
-
-local RefreshGuessBtn = Instance.new("TextButton", MoreP)
-RefreshGuessBtn.Size = UDim2.new(1,0,0,36)
-RefreshGuessBtn.Position = UDim2.new(0,0,0,200)
-RefreshGuessBtn.BackgroundColor3 = Color3.fromRGB(55,18,85)
-RefreshGuessBtn.TextColor3 = Color3.new(1,1,1)
-RefreshGuessBtn.Text = "Refresh Guess"
-RefreshGuessBtn.Font = Enum.Font.GothamBold
-RefreshGuessBtn.TextSize = 14
-RefreshGuessBtn.ZIndex = 4
-Instance.new("UICorner",RefreshGuessBtn).CornerRadius = UDim.new(0,8)
 
 -- ===== SHOW/HIDE =====
 local function show(p)
@@ -435,7 +483,7 @@ Toggle.MouseButton1Click:Connect(function()
     if Main.Visible then
         Main.Size = UDim2.new(0,0,0,0)
         Main.BackgroundTransparency = 1
-        TweenService:Create(Main, openInfo, {Size = UDim2.new(0,350,0,430), BackgroundTransparency = 0.15}):Play()
+        TweenService:Create(Main, openInfo, {Size = UDim2.new(0,360,0,460), BackgroundTransparency = 0.15}):Play()
     end
 end)
 
@@ -514,19 +562,21 @@ local function scanESP()
     end
 end
 
--- FIXED: Freezing room scan, includes negative down to -10, ignores outside/van/lobby
 local function findColdest()
     local bestT,bestP,bestN = math.huge,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
-        if (v:IsA("NumberValue") or v:IsA("IntValue")) and v.Name:lower():find("temp") then
-            local val = tonumber(v.Value)
-            if val and val < bestT and val >= -10 then
-                local par = v.Parent
-                local full = par and par:GetFullName() or ""
-                local low = full:lower()
-                if not low:find("outside") and not low:find("van") and not low:find("lobby") then
-                    local p = par and getPart(par)
-                    if p then bestT,bestP,bestN = val,p,par.Name end
+        if v:IsA("NumberValue") or v:IsA("IntValue") then
+            local vn = v.Name:lower()
+            if vn:find("temp") or vn:find("thermo") then
+                local val = tonumber(v.Value)
+                if val and val < bestT and val >= -10 then
+                    local par = v.Parent
+                    local full = par and par:GetFullName() or ""
+                    local low = full:lower()
+                    if not low:find("outside") and not low:find("van") and not low:find("lobby") then
+                        local p = par and getPart(par)
+                        if p then bestT,bestP,bestN = val,p,par.Name end
+                    end
                 end
             end
         end
@@ -611,54 +661,118 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
--- ===== EVIDENCE AUTO-DETECT (FIXED) =====
--- Only detect actual evidence objects, not permanent map props
-local function detectEvidence()
-    local hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox, hasWater = false,false,false,false,false,false
+-- ===== EVIDENCE HOUSE SCAN =====
+local function scanHouseEvidence(evType)
+    local found = false
+    pcall(function()
+        local pg = player:FindFirstChild("PlayerGui")
+        if pg then
+            for _,v in ipairs(pg:GetDescendants()) do
+                local nl = v.Name:lower()
+                if evType=="Writing" and (nl:find("writing",1,true) or nl:find("ghostwrite",1,true)) then found = true end
+                if evType=="UV" and (nl:find("uv",1,true) or nl:find("fingerprint",1,true) or nl:find("handprint",1,true)) then found = true end
+                if evType=="SLS" and (nl:find("anomaly",1,true) or nl:find("sls",1,true)) then found = true end
+                if evType=="GhostOrbs" and nl:find("orb",1,true) then found = true end
+                if evType=="SpiritBox" and nl:find("spirit",1,true) then found = true end
+            end
+        end
+        for _,v in ipairs(workspace:GetDescendants()) do
+            local nl = v.Name:lower()
+            if evType=="Writing" and (nl=="ghostwriting" or nl=="writing" or nl:find("ghostwrite",1,true)) then found = true end
+            if evType=="UV" and (nl:find("uvprint",1,true) or nl:find("fingerprint",1,true) or nl:find("handprint",1,true) or nl:find("footprint",1,true)) then found = true end
+            if evType=="SLS" and (nl=="anomaly" or nl=="slsanomaly" or nl:find("sls",1,true)) then found = true end
+            if evType=="GhostOrbs" and (nl=="ghostorb" or nl=="orb") then found = true end
+            if evType=="SpiritBox" and (nl:find("spiritresponse",1,true) or nl:find("spiritboxresponse",1,true)) then found = true end
+        end
+        local char = player.Character
+        if char then
+            for _,tool in ipairs(char:GetChildren()) do
+                if tool:IsA("Tool") then
+                    local tn = tool.Name:lower()
+                    if evType=="Writing" and tn:find("writing",1,true) then found = true end
+                    if evType=="UV" and tn:find("uv",1,true) then found = true end
+                    if evType=="SpiritBox" and tn:find("spirit",1,true) then found = true end
+                end
+            end
+        end
+        if evType=="Water" then
+            for _,s in ipairs(game:GetDescendants()) do
+                if s:IsA("Sound") and s.IsPlaying then
+                    local sn = s.Name:lower()
+                    if sn:find("water",1,true) or sn:find("sink",1,true) or sn:find("tap",1,true) or sn:find("faucet",1,true) then found = true break end
+                end
+            end
+        end
+        if evType=="Freezing" then
+            local _,t = findColdest()
+            if t and t <= 0 then found = true end
+        end
+    end)
+    return found
+end
 
-    -- Writing: look for "Writing" object that is NOT a book prop
-    for _,v in ipairs(workspace:GetDescendants()) do
-        local nl = v.Name:lower()
-        -- Ghost Writing evidence appears as "Writing" or "GhostWriting" (not "WritingBook")
-        if nl == "writing" or nl == "ghostwriting" then hasWriting = true end
-        -- SLS Anomaly: "Anomaly" or "SLSAnomaly"
-        if nl == "anomaly" or nl == "slsanomaly" then hasSLS = true end
-        -- UV: "UVPrint", "Fingerprint", "Handprint", "Footprint"
-        if nl:find("uvprint",1,true) or nl:find("fingerprint",1,true) or nl:find("handprint",1,true) then hasUV = true end
-        -- Ghost Orb: "GhostOrb" or "Orb"
-        if nl == "ghostorb" or nl == "orb" then hasOrb = true end
-        -- Spirit Box: "SpiritBoxResponse" or "SpiritResponse"
-        if nl:find("spiritresponse",1,true) or nl:find("spiritboxresponse",1,true) then hasSpiritBox = true end
+-- ===== STRICT GUESSER =====
+local function updateGuess()
+    local confirmed = {}
+    for k, v in pairs(evidenceState) do
+        if v then table.insert(confirmed, k) end
     end
+    if #confirmed == 0 then
+        GuessLbl.Text = "Guess: N/A\n\nToggle evidences above or wait for scan."
+        return
+    end
+    local scores = {}
+    for ghostName, ghostEvidences in pairs(GHOST_DATA) do
+        local matchCount, mismatchCount = 0, 0
+        for _, ev in ipairs(ghostEvidences) do
+            if evidenceState[ev] then matchCount = matchCount + 1 else mismatchCount = mismatchCount + 1 end
+        end
+        for ev, isOn in pairs(evidenceState) do
+            if isOn then
+                local found = false
+                for _, gev in ipairs(ghostEvidences) do
+                    if gev == ev then found = true break end
+                end
+                if not found then mismatchCount = mismatchCount + 1 end
+            end
+        end
+        table.insert(scores, {name=ghostName, match=matchCount, mismatch=mismatchCount, total=#ghostEvidences})
+    end
+    table.sort(scores, function(a,b)
+        if a.match ~= b.match then return a.match > b.match end
+        return a.mismatch < b.mismatch
+    end)
+    local best = scores[1]
+    local second = scores[2]
+    local text = "Ghost Guess: " .. best.name .. "\n"
+    text = text .. "Matches: " .. best.match .. "/" .. best.total .. "\n"
+    if second then text = text .. "2nd: " .. second.name .. " (" .. second.match .. "/" .. second.total .. ")\n" end
+    text = text .. "Confirmed: " .. table.concat(confirmed, ", ")
+    if evidenceState.Water then text = "Strigoi (Water)\n" .. text end
+    GuessLbl.Text = text
+end
 
-    -- Water sound (Strigoi)
-    for _,s in ipairs(game:GetDescendants()) do
-        if s:IsA("Sound") and s.IsPlaying then
-            local sn = s.Name:lower()
-            if sn:find("water",1,true) or sn:find("sink",1,true) or sn:find("tap",1,true) or sn:find("faucet",1,true) then
-                hasWater = true
-                break
+GuessBtn.MouseButton1Click:Connect(function()
+    for _,item in ipairs(evList) do
+        local key = item[1]
+        if not manualEvidence[key] then
+            local found = scanHouseEvidence(key)
+            evidenceState[key] = found
+            local b = evButtons[key]
+            if b then
+                b.btn.Text = b.label .. ": " .. (found and "YES" or "NO")
+                b.btn.BackgroundColor3 = found and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
             end
         end
     end
+    updateGuess()
+end)
 
-    return hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox, hasWater
-end
-
+-- ===== EVIDENCE PANEL =====
 local function updateEvidence()
     if not evidenceOn or not EvGui then return end
     local f = EvGui:FindFirstChild("Panel")
     if not f then return end
-    local hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox, hasWater = detectEvidence()
-
-    -- Update auto-detected evidence state (only turn ON, never auto-turn OFF)
-    if hasWriting then evidenceState.Writing = true end
-    if hasSLS then evidenceState.SLS = true end
-    if hasUV then evidenceState.UV = true end
-    if hasOrb then evidenceState.GhostOrbs = true end
-    if hasSpiritBox then evidenceState.SpiritBox = true end
-    if hasWater then evidenceState.Water = true end
-
     local texts = {
         string.format("Freezing: %s | %.1f C", coldestRoomName ~= "" and coldestRoomName or "N/A", coldestRoomTemp),
         "Ghost Writing: " .. (evidenceState.Writing and "YES" or "NO"),
@@ -672,75 +786,6 @@ local function updateEvidence()
         local l = f:FindFirstChild("Line"..i)
         if l then l.Text = txt end
     end
-end
-
--- ===== STRICT GHOST GUESSER =====
-local function updateGuess()
-    -- Build list of confirmed evidences
-    local confirmed = {}
-    for k, v in pairs(evidenceState) do
-        if v then table.insert(confirmed, k) end
-    end
-
-    if #confirmed == 0 then
-        GuessLbl.Text = "Ghost Guess: N/A\n\nNo evidences confirmed yet."
-        return
-    end
-
-    -- Score each ghost by how many confirmed evidences match
-    local scores = {}
-    for ghostName, ghostEvidences in pairs(GHOST_DATA) do
-        local matchCount = 0
-        local mismatchCount = 0
-        for _, ev in ipairs(ghostEvidences) do
-            if evidenceState[ev] then
-                matchCount = matchCount + 1
-            else
-                mismatchCount = mismatchCount + 1
-            end
-        end
-        -- Also penalize confirmed evidences that are NOT in this ghost's list
-        for ev, isOn in pairs(evidenceState) do
-            if isOn then
-                local found = false
-                for _, gev in ipairs(ghostEvidences) do
-                    if gev == ev then found = true break end
-                end
-                if not found then mismatchCount = mismatchCount + 1 end
-            end
-        end
-        table.insert(scores, {name=ghostName, match=matchCount, mismatch=mismatchCount, total=#ghostEvidences})
-    end
-
-    -- Sort by match desc, mismatch asc
-    table.sort(scores, function(a,b)
-        if a.match ~= b.match then return a.match > b.match end
-        return a.mismatch < b.mismatch
-    end)
-
-    local best = scores[1]
-    local second = scores[2]
-
-    -- Build explanation
-    local reasonStr = "Confirmed: " .. table.concat(confirmed, ", ")
-    local guessText = "Ghost Guess: " .. best.name .. "\n"
-    guessText = guessText .. "Matches: " .. best.match .. "/" .. best.total .. "\n"
-    if second then
-        guessText = guessText .. "2nd: " .. second.name .. " (" .. second.match .. "/" .. second.total .. ")\n"
-    end
-    guessText = guessText .. "Evidences: " .. reasonStr
-
-    -- Special Strigoi override if water detected
-    if evidenceState.Water then
-        guessText = "Ghost Guess: Strigoi (Water detected)\n" .. guessText
-    end
-
-    -- Special Wraith override if no salt
-    if evidenceState.Salt == false and evidenceState.Freezing and evidenceState.GhostOrbs and evidenceState.SLS then
-        guessText = "Ghost Guess: Wraith (No salt + Freezing/Orbs/SLS)\n" .. guessText
-    end
-
-    GuessLbl.Text = guessText
 end
 
 EvidenceBtn.MouseButton1Click:Connect(function()
@@ -788,12 +833,6 @@ EvidenceBtn.MouseButton1Click:Connect(function()
     end
 end)
 
-RefreshGuessBtn.MouseButton1Click:Connect(function()
-    updateGuess()
-end)
-
--- ===== HUNT DETECTION (FIXED) =====
--- Hunt is detected ONLY by heartbeat/hunt sounds, NOT by ghost model presence
 local huntStart,huntActive,lastHuntCheck,lastSeenHunt = 0,false,0,0
 
 RunService.Heartbeat:Connect(function()
@@ -803,22 +842,15 @@ RunService.Heartbeat:Connect(function()
     if huntOn then
         if tick()-lastHuntCheck > 1.0 then
             lastHuntCheck = tick()
-            local soundHunt = false
-            local foundGhost = false
-
-            -- Check for hunt sounds (heartbeat, dub dub, hunt music)
+            local soundHunt, foundGhost = false, false
             for _,v in ipairs(game:GetDescendants()) do
                 if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
                     if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then
-                        soundHunt = true
-                        break
+                        soundHunt = true break
                     end
                 end
             end
-
-            -- Also check if a ghost model is actually moving fast (hunting behavior)
-            -- But only count as hunt if sound is playing OR ghost is very close to player
             if not soundHunt then
                 for _,v in ipairs(workspace:GetDescendants()) do
                     if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
@@ -827,17 +859,14 @@ RunService.Heartbeat:Connect(function()
                             local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
                             if myPos then
                                 local dist = (p.Position - myPos).Magnitude
-                                -- If ghost is within 30 studs AND moving fast, it's likely hunting
                                 if dist < 30 and p.AssemblyLinearVelocity.Magnitude > 10 then
-                                    foundGhost = true
-                                    break
+                                    foundGhost = true break
                                 end
                             end
                         end
                     end
                 end
             end
-
             if soundHunt or foundGhost then
                 lastSeenHunt = tick()
                 if not huntActive then
@@ -857,12 +886,9 @@ RunService.Heartbeat:Connect(function()
                 TimerLbl.Text = ""
             end
         end
-        if huntActive then
-            TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart)
-        end
+        if huntActive then TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart) end
     end
 
-    -- ESP cleanup & scan
     if (espOn or ghostOn) and tick()%1<0.05 then
         for key,d in pairs(tracked) do
             if not d.part or not d.part.Parent then
@@ -879,10 +905,8 @@ RunService.Heartbeat:Connect(function()
         end
         scanESP()
     end
-
     if orbOn and tick()%2<0.05 then scanOrbs() end
 
-    -- Freezing room refresh (always clear old and re-add if changed)
     if roomOn and tick()%2<0.05 then
         local p,t,n = findColdest()
         if p then
@@ -892,16 +916,13 @@ RunService.Heartbeat:Connect(function()
                 addESP(p,string.format("%s | %.1f C",n,t),"room")
                 roomTrackedKey = p
             else
-                -- Update label in case temperature changed
                 if tracked[p] and tracked[p].label then
                     tracked[p].label.Text = string.format("%s | %.1f C", n, t)
                 end
             end
         end
     end
-
     if evidenceOn and tick()%1<0.05 then updateEvidence() end
-    if tick()%1<0.05 then updateGuess() end
 end)
 
 RemoveBtn.MouseButton1Click:Connect(function()
