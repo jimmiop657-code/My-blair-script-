@@ -1,20 +1,25 @@
-print("Tarot Hub Loaded")
+print("Tarot Hub v9 Loaded")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local player = Players.LocalPlayer
 
-local GHOSTS = {"harbinger","clown","dreamlurker","ghost","martyr","cryptic","smiley","harold","ikiryo","krasue","hunchback","gunch","scarecrow","skull trooper","headless","evil santa","krampus","huntress"}
+local GHOSTS = {
+    "harbinger","clown","dreamlurker","ghost","martyr","cryptic",
+    "smiley","harold","ikiryo","krasue","hunchback","gunch",
+    "scarecrow","skull trooper","headless","evil santa",
+    "krampus","huntress"
+}
 
 local CURSED = {
     BooBooDoll=true, ["Boo Boo Doll"]=true, BooBoo=true,
     FuseBox=true, ["Fuse Box"]=true, Generator=true, Breaker=true, ElectricalBox=true,
     SpiritBoard=true, ["Spirit Board"]=true, OuijaBoard=true,
     TarotCard=true, TarotCards=true, ["Tarot Card"]=true, ["Tarot Cards"]=true,
-    SummoningCircle=true, ["Summoning Circle"]=true, Altar=true
+    SummoningCircle=true, ["Summoning Circle"]=true, Altar=true,
+    MusicBox=true, ["Music Box"]=true
 }
 
 local function blacklisted(n)
@@ -37,15 +42,15 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- Loading
+-- ===== LOADING =====
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
 local LF = Instance.new("Frame", L)
-LF.Size = UDim2.new(0,250,0,75)
-LF.Position = UDim2.new(0.5,-125,0.5,-38)
-LF.BackgroundColor3 = Color3.fromRGB(20,6,30)
-LF.BackgroundTransparency = 0.1
+LF.Size = UDim2.new(0,260,0,78)
+LF.Position = UDim2.new(0.5,-130,0.5,-39)
+LF.BackgroundColor3 = Color3.fromRGB(18,6,28)
+LF.BackgroundTransparency = 0.08
 Instance.new("UICorner",LF).CornerRadius = UDim.new(0,12)
 local LT = Instance.new("TextLabel", LF)
 LT.Size = UDim2.new(1,0,0,28)
@@ -56,8 +61,8 @@ LT.Text = "Tarot Hub Loading..."
 LT.Font = Enum.Font.GothamBold
 LT.TextSize = 16
 local LBg = Instance.new("Frame", LF)
-LBg.Size = UDim2.new(0,210,0,10)
-LBg.Position = UDim2.new(0.5,-105,0,48)
+LBg.Size = UDim2.new(0,220,0,10)
+LBg.Position = UDim2.new(0.5,-110,0,48)
 LBg.BackgroundColor3 = Color3.fromRGB(55,20,70)
 Instance.new("UICorner",LBg).CornerRadius = UDim.new(1,0)
 local LFill = Instance.new("Frame", LBg)
@@ -65,18 +70,18 @@ LFill.Size = UDim2.new(0,0,1,0)
 LFill.BackgroundColor3 = Color3.fromRGB(220,60,140)
 Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(1.8), {Size = UDim2.new(1,0,1,0)}):Play()
-task.wait(2)
+task.wait(2.2)
 L:Destroy()
 
--- Banner
+-- ===== HUNT BANNER =====
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
 BG.ResetOnSpawn = false
 local Banner = Instance.new("Frame", BG)
-Banner.Size = UDim2.new(0,320,0,42)
-Banner.Position = UDim2.new(0.5,-160,0,10)
+Banner.Size = UDim2.new(0,330,0,42)
+Banner.Position = UDim2.new(0.5,-165,0,10)
 Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
-Banner.BackgroundTransparency = 0.15
+Banner.BackgroundTransparency = 0.12
 Banner.Visible = false
 Instance.new("UICorner",Banner).CornerRadius = UDim.new(0,8)
 local BText = Instance.new("TextLabel", Banner)
@@ -95,7 +100,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- Main GUI
+-- ===== 3D PREMIUM UI =====
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -103,6 +108,7 @@ local Toggle = Instance.new("TextButton", Gui)
 Toggle.Size = UDim2.new(0,44,0,44)
 Toggle.Position = UDim2.new(0,20,0,80)
 Toggle.BackgroundColor3 = Color3.fromRGB(30,10,45)
+Toggle.BackgroundTransparency = 0.1
 Toggle.TextColor3 = Color3.fromRGB(230,100,255)
 Toggle.Text = "-"
 Toggle.Font = Enum.Font.GothamBold
@@ -110,24 +116,32 @@ Toggle.TextSize = 26
 Instance.new("UICorner",Toggle).CornerRadius = UDim.new(1,0)
 
 local Main = Instance.new("Frame", Gui)
-Main.Size = UDim2.new(0,320,0,380)
-Main.Position = UDim2.new(0.5,-160,0.12,0)
+Main.Size = UDim2.new(0,330,0,410)
+Main.Position = UDim2.new(0.5,-165,0.12,0)
 Main.BackgroundColor3 = Color3.fromRGB(16,6,26)
 Main.BackgroundTransparency = 0.12
 Main.Active = true
 Main.Draggable = true
-Instance.new("UICorner",Main).CornerRadius = UDim.new(0,14)
+Instance.new("UICorner",Main).CornerRadius = UDim.new(0,16)
 local St = Instance.new("UIStroke", Main)
-St.Color = Color3.fromRGB(170,40,130)
-St.Thickness = 1.5
+St.Color = Color3.fromRGB(180,40,140)
+St.Thickness = 2
+local Shadow = Instance.new("ImageLabel", Main)
+Shadow.Size = UDim2.new(1,20,1,20)
+Shadow.Position = UDim2.new(0,-10,0,-10)
+Shadow.BackgroundTransparency = 1
+Shadow.Image = "rbxassetid://5028857084"
+Shadow.ImageColor3 = Color3.new(0,0,0)
+Shadow.ImageTransparency = 0.5
+Shadow.ZIndex = 0
 
 Main.Size = UDim2.new(0,0,0,0)
-TweenService:Create(Main, TweenInfo.new(0.4, Enum.EasingStyle.Back), {Size = UDim2.new(0,320,0,380)}):Play()
+TweenService:Create(Main, TweenInfo.new(0.4, Enum.EasingStyle.Back), {Size = UDim2.new(0,330,0,410)}):Play()
 
 local Header = Instance.new("Frame", Main)
 Header.Size = UDim2.new(1,0,0,44)
 Header.BackgroundColor3 = Color3.fromRGB(35,10,50)
-Instance.new("UICorner",Header).CornerRadius = UDim.new(0,14)
+Instance.new("UICorner",Header).CornerRadius = UDim.new(0,16)
 local Logo = Instance.new("ImageLabel", Header)
 Logo.Size = UDim2.new(0,30,0,30)
 Logo.Position = UDim2.new(0,10,0,7)
@@ -141,7 +155,7 @@ Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(255,210,255)
 Title.Text = "Tarot Hub"
 Title.Font = Enum.Font.GothamBold
-Title.TextSize = 19
+Title.TextSize = 20
 Title.TextXAlignment = Enum.TextXAlignment.Left
 
 local TabBar = Instance.new("Frame", Main)
@@ -150,7 +164,7 @@ TabBar.Position = UDim2.new(0,10,0,50)
 TabBar.BackgroundTransparency = 1
 local function makeTab(txt,x)
     local b = Instance.new("TextButton", TabBar)
-    b.Size = UDim2.new(0,72,1,0)
+    b.Size = UDim2.new(0,74,1,0)
     b.Position = UDim2.new(0,x,0,0)
     b.BackgroundColor3 = Color3.fromRGB(50,18,72)
     b.TextColor3 = Color3.fromRGB(230,200,255)
@@ -160,7 +174,7 @@ local function makeTab(txt,x)
     Instance.new("UICorner",b).CornerRadius = UDim.new(0,6)
     return b
 end
-local HomeTab, MainTab, EspTab, EvTab = makeTab("Home",0), makeTab("Main",74), makeTab("ESP",148), makeTab("Evid",222)
+local HomeTab, MainTab, EspTab, EvTab = makeTab("Home",0), makeTab("Main",76), makeTab("ESP",152), makeTab("Evid",228)
 
 local Content = Instance.new("Frame", Main)
 Content.Size = UDim2.new(1,-20,1,-86)
@@ -319,11 +333,12 @@ local function getPart(v)
     return nil
 end
 
-local function addESP(part,label,kind)
-    if tracked[part] or not part:IsDescendantOf(workspace) then return end
+local function addESP(part,label,kind,fullModel)
+    local key = fullModel or part
+    if tracked[key] or not part:IsDescendantOf(workspace) then return end
     pcall(function()
         local hl = Instance.new("Highlight")
-        hl.Adornee = part
+        hl.Adornee = fullModel or part
         if kind=="ghost" then hl.FillColor=Color3.fromRGB(255,0,0) hl.OutlineColor=Color3.fromRGB(255,60,60)
         elseif kind=="room" then hl.FillColor=Color3.fromRGB(0,200,255) hl.OutlineColor=Color3.fromRGB(150,240,255)
         elseif kind=="orb" then hl.FillColor=Color3.fromRGB(0,255,150) hl.OutlineColor=Color3.new(1,1,1)
@@ -332,7 +347,7 @@ local function addESP(part,label,kind)
         hl.Parent = part
         local bb = Instance.new("BillboardGui")
         bb.Adornee = part
-        bb.Size = UDim2.new(0,160,0,26)
+        bb.Size = UDim2.new(0,180,0,28)
         bb.StudsOffset = Vector3.new(0,2.5,0)
         bb.AlwaysOnTop = true
         bb.Parent = part
@@ -344,7 +359,7 @@ local function addESP(part,label,kind)
         t.Text = label
         t.Font = Enum.Font.GothamBold
         t.TextSize = 12
-        tracked[part] = {hl=hl,bb=bb}
+        tracked[key] = {hl=hl,bb=bb,part=part,label=t}
     end)
 end
 
@@ -359,7 +374,8 @@ local function scanESP()
     if ghostOn then
         for _,v in ipairs(workspace:GetDescendants()) do
             if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
-                local p=getPart(v) if p then addESP(p,v.Name,"ghost") end
+                local p=getPart(v)
+                if p then addESP(p,v.Name,"ghost",v) end
             end
         end
     end
@@ -434,6 +450,9 @@ HuntBtn.MouseButton1Click:Connect(function()
     else
         Banner.Visible = true
         TimerLbl.Visible = true
+        Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
+        BText.Text = "No Hunt Detected"
+        BText.TextColor3 = Color3.fromRGB(80,80,80)
     end
 end)
 RoomBtn.MouseButton1Click:Connect(function()
@@ -452,6 +471,24 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
+local function updateEvidence()
+    if not evidenceOn or not EvGui then return end
+    local f = EvGui:FindFirstChild("Panel")
+    if not f then return end
+    local texts = {
+        "Freezing: " .. (roomOn and "ON" or "OFF"),
+        "Ghost Writing: " .. (ghostOn and "ON" or "OFF"),
+        "UV: " .. (espOn and "ON" or "OFF"),
+        "SLS/Anomaly: " .. (ghostOn and "ON" or "OFF"),
+        "Ghost Orb: " .. (orbOn and "ON" or "OFF"),
+        "Sanity: " .. tostring(player:GetAttribute("Sanity") or "N/A")
+    }
+    for i, txt in ipairs(texts) do
+        local l = f:FindFirstChild("Line"..i)
+        if l then l.Text = txt end
+    end
+end
+
 EvidenceBtn.MouseButton1Click:Connect(function()
     evidenceOn = not evidenceOn
     EvidenceBtn.Text = evidenceOn and "Evidence Panel: ON" or "Evidence Panel: OFF"
@@ -462,9 +499,11 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         EvGui.Name = "TarotEvidence"
         EvGui.ResetOnSpawn = false
         local f = Instance.new("Frame", EvGui)
-        f.Size = UDim2.new(0,240,0,250)
-        f.Position = UDim2.new(0.5,-120,0.5,-125)
+        f.Name = "Panel"
+        f.Size = UDim2.new(0,250,0,260)
+        f.Position = UDim2.new(0.5,-125,0.5,-130)
         f.BackgroundColor3 = Color3.fromRGB(18,6,28)
+        f.BackgroundTransparency = 0.1
         f.Active = true
         f.Draggable = true
         Instance.new("UICorner",f).CornerRadius = UDim.new(0,12)
@@ -475,38 +514,34 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         tt.TextColor3 = Color3.fromRGB(255,150,255)
         tt.Text = "Evidence Panel"
         tt.Font = Enum.Font.GothamBold
-        tt.TextSize = 15
+        tt.TextSize = 16
         local y = 38
-        local lines = {
-            "Freezing: " .. (roomOn and "ON" or "OFF"),
-            "Ghost Writing: " .. (ghostOn and "ON" or "OFF"),
-            "UV: " .. (espOn and "ON" or "OFF"),
-            "SLS/Anomaly: " .. (ghostOn and "ON" or "OFF"),
-            "Ghost Orb: " .. (orbOn and "ON" or "OFF"),
-            "Sanity: " .. tostring(player:GetAttribute("Sanity") or "N/A")
-        }
-        for _, txt in ipairs(lines) do
+        for i=1,6 do
             local l = Instance.new("TextLabel", f)
+            l.Name = "Line"..i
             l.Size = UDim2.new(1,-16,0,22)
             l.Position = UDim2.new(0,8,0,y)
             l.BackgroundTransparency = 1
             l.TextColor3 = Color3.fromRGB(210,190,230)
             l.TextXAlignment = Enum.TextXAlignment.Left
-            l.Text = txt
             l.Font = Enum.Font.Gotham
             l.TextSize = 13
             y = y + 26
         end
+        updateEvidence()
     else
         if EvGui then EvGui:Destroy() EvGui = nil end
     end
 end)
 
-local huntStart,huntActive,lastCheck = 0,false,0
+local huntStart,huntActive,lastHuntCheck = 0,false,0
 
 RunService.Heartbeat:Connect(function()
+    -- Infinite stamina + speed fallback
     if infStamina then
         pcall(function()
+            local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+            if h then h.WalkSpeed = curSpeed end
             for _,v in ipairs(game:GetDescendants()) do
                 if (v:IsA("NumberValue") or v:IsA("IntValue")) and v.Name:lower():find("stamina") then
                     if v.Value < 100 then v.Value = 100 end
@@ -514,44 +549,59 @@ RunService.Heartbeat:Connect(function()
             end
         end)
     end
+
+    -- Hunt detection
     if huntOn then
-        if huntActive then TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart) end
-        if tick()-lastCheck>3 then
-            lastCheck = tick()
+        if tick()-lastHuntCheck > 2 then
+            lastHuntCheck = tick()
+            local foundGhost = false
             for _,v in ipairs(workspace:GetDescendants()) do
                 if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
-                    if not huntActive then
-                        huntActive = true
-                        huntStart = tick()
-                        Banner.BackgroundColor3 = Color3.fromRGB(180,10,30)
-                        BText.Text = "GHOST IS HUNTING"
-                        BText.TextColor3 = Color3.new(1,1,1)
-                    end
-                    break
+                    foundGhost = true break
                 end
             end
+            local soundHunt = false
             for _,v in ipairs(game:GetDescendants()) do
                 if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
-                    if nl:find("dub") or nl:find("heart") or nl:find("hunt") then
-                        if not huntActive then
-                            huntActive = true
-                            huntStart = tick()
-                            Banner.BackgroundColor3 = Color3.fromRGB(180,10,30)
-                            BText.Text = "GHOST IS HUNTING"
-                            BText.TextColor3 = Color3.new(1,1,1)
-                        end
-                        break
-                    end
+                    if nl:find("dub") or nl:find("heart") or nl:find("hunt") then soundHunt = true break end
+                end
+            end
+            if (foundGhost or soundHunt) and not huntActive then
+                huntActive = true
+                huntStart = tick()
+                Banner.BackgroundColor3 = Color3.fromRGB(180,10,30)
+                BText.Text = "GHOST IS HUNTING"
+                BText.TextColor3 = Color3.new(1,1,1)
+                TimerLbl.Visible = true
+            elseif not foundGhost and not soundHunt and huntActive then
+                if tick()-huntStart > 4 then
+                    huntActive = false
+                    Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
+                    BText.Text = "No Hunt Detected"
+                    BText.TextColor3 = Color3.fromRGB(80,80,80)
+                    TimerLbl.Visible = false
                 end
             end
         end
+        if huntActive then
+            TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart)
+        end
     end
-    if (espOn or ghostOn) and tick()%2<0.05 then
-        for p,d in pairs(tracked) do
-            if not p or not p.Parent then
+
+    -- Update ESP labels for ghost distance/speed
+    if (espOn or ghostOn) and tick()%1<0.05 then
+        for key,d in pairs(tracked) do
+            if not d.part or not d.part.Parent then
                 pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end)
-                tracked[p] = nil
+                tracked[key] = nil
+            else
+                if d.label and isGhost(d.part.Name) then
+                    local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
+                    local dist = myPos and (d.part.Position - myPos).Magnitude or 0
+                    local vel = d.part.AssemblyLinearVelocity.Magnitude
+                    d.label.Text = string.format("%s | %d studs | Spd:%d", d.part.Name, dist, vel)
+                end
             end
         end
         scanESP()
@@ -561,6 +611,7 @@ RunService.Heartbeat:Connect(function()
         local p,t,n = findColdest()
         if p then addESP(p,string.format("%s | %.1f C",n,t),"room") end
     end
+    if evidenceOn and tick()%1<0.05 then updateEvidence() end
 end)
 
 RemoveBtn.MouseButton1Click:Connect(function()
