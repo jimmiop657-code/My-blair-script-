@@ -4,53 +4,73 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local player = Players.LocalPlayer
 
 local espEnabled = false
 local nvEnabled = false
 local speedEnabled = false
+local ghostEspEnabled = false
+local huntDetectEnabled = true
 
--- Blair Cursed Items + Fuse Box + Summoning Circle
+-- ===== GHOST NAMES (from Blair) =====
+local GHOST_NAMES = {
+    Harbinger = true,
+    Clown = true,
+    Dreamlurker = true,
+    Ghost = true,
+    Martyr = true,
+    Cryptic = true,
+    ["Cryptic Nun"] = true,
+    Smiley = true,
+    Harold = true,
+    Ikiryo = true,
+    ["The Krasue's Head Form"] = true,
+    ["Krasue's Head Form"] = true,
+    ["The Hunchback"] = true,
+    Hunchback = true,
+    ["The Gunch"] = true,
+    Gunch = true,
+    ["The Scarecrow"] = true,
+    Scarecrow = true,
+    ["Skull Trooper"] = true,
+    ["Headless Ghost"] = true,
+    ["Evil Santa"] = true,
+    Krampus = true,
+    ["The Huntress"] = true,
+    Huntress = true
+}
+
+-- ===== CURSED ITEMS =====
 local CURSED = {
-    -- Boo Boo Doll
     BooBooDoll = true,
     ["Boo Boo Doll"] = true,
     BooBoo = true,
-
-    -- Fuse Box / Generator
     FuseBox = true,
     ["Fuse Box"] = true,
     Generator = true,
     Breaker = true,
     ["Breaker Box"] = true,
     ElectricalBox = true,
-
-    -- Spirit Board / Ouija
     SpiritBoard = true,
     ["Spirit Board"] = true,
     OuijaBoard = true,
     Ouija = true,
-
-    -- Tarot Cards
     TarotCard = true,
     TarotCards = true,
     ["Tarot Card"] = true,
     ["Tarot Cards"] = true,
     CardDeck = true,
-
-    -- Summoning Circle
     SummoningCircle = true,
     ["Summoning Circle"] = true,
     Summoning = true,
     Altar = true,
-
-    -- Generic
     CursedItem = true,
     ["Cursed Item"] = true
 }
 
 -- Clean old UI
-for _, name in ipairs({"TarotHubUI", "TarotHubLoader"}) do
+for _, name in ipairs({"TarotHubUI", "TarotHubLoader", "TarotHuntBanner"}) do
     local old = game.CoreGui:FindFirstChild(name)
     if old then old:Destroy() end
 end
@@ -94,6 +114,39 @@ Instance.new("UICorner", LBarFill).CornerRadius = UDim.new(1, 0)
 TweenService:Create(LBarFill, TweenInfo.new(0.7, Enum.EasingStyle.Quad), {Size = UDim2.new(1, 0, 1, 0)}):Play()
 task.wait(0.75)
 LoaderGui:Destroy()
+
+-- ===== HUNT BANNER =====
+local BannerGui = Instance.new("ScreenGui")
+BannerGui.Name = "TarotHuntBanner"
+BannerGui.ResetOnSpawn = false
+BannerGui.Parent = game.CoreGui
+
+local Banner = Instance.new("Frame", BannerGui)
+Banner.Size = UDim2.new(0, 280, 0, 42)
+Banner.Position = UDim2.new(0.5, -140, 0, 10)
+Banner.BackgroundColor3 = Color3.fromRGB(140, 10, 30)
+Banner.BackgroundTransparency = 0.1
+Banner.BorderSizePixel = 0
+Banner.Visible = false
+Instance.new("UICorner", Banner).CornerRadius = UDim.new(0, 8)
+
+local BannerText = Instance.new("TextLabel", Banner)
+BannerText.Size = UDim2.new(1, 0, 1, 0)
+BannerText.BackgroundTransparency = 1
+BannerText.TextColor3 = Color3.new(1, 1, 1)
+BannerText.Text = "⚠ GHOST IS HUNTING ⚠"
+BannerText.Font = Enum.Font.GothamBold
+BannerText.TextSize = 16
+
+local HuntTimerLabel = Instance.new("TextLabel", BannerGui)
+HuntTimerLabel.Size = UDim2.new(0, 120, 0, 24)
+HuntTimerLabel.Position = UDim2.new(0.5, -60, 0, 54)
+HuntTimerLabel.BackgroundTransparency = 1
+HuntTimerLabel.TextColor3 = Color3.fromRGB(255, 180, 180)
+HuntTimerLabel.Text = ""
+HuntTimerLabel.Font = Enum.Font.GothamBold
+HuntTimerLabel.TextSize = 14
+HuntTimerLabel.Visible = false
 
 -- ===== MAIN UI =====
 local ScreenGui = Instance.new("ScreenGui")
@@ -184,7 +237,7 @@ Content.Size = UDim2.new(1, -20, 1, -92)
 Content.Position = UDim2.new(0, 10, 0, 88)
 Content.BackgroundTransparency = 1
 
--- HOME PAGE
+-- HOME
 local HomePage = Instance.new("Frame", Content)
 HomePage.Size = UDim2.new(1, 0, 1, 0)
 HomePage.BackgroundTransparency = 1
@@ -217,7 +270,7 @@ RemoveBtn.Font = Enum.Font.GothamBold
 RemoveBtn.TextSize = 14
 Instance.new("UICorner", RemoveBtn).CornerRadius = UDim.new(0, 8)
 
--- MAIN PAGE
+-- MAIN
 local MainPage = Instance.new("Frame", Content)
 MainPage.Size = UDim2.new(1, 0, 1, 0)
 MainPage.BackgroundTransparency = 1
@@ -249,33 +302,53 @@ EspPage.BackgroundTransparency = 1
 EspPage.Visible = false
 
 local EspBtn = Instance.new("TextButton", EspPage)
-EspBtn.Size = UDim2.new(1, 0, 0, 42)
-EspBtn.Position = UDim2.new(0, 0, 0, 10)
+EspBtn.Size = UDim2.new(1, 0, 0, 38)
+EspBtn.Position = UDim2.new(0, 0, 0, 8)
 EspBtn.BackgroundColor3 = Color3.fromRGB(85, 25, 110)
 EspBtn.TextColor3 = Color3.new(1, 1, 1)
 EspBtn.Text = "Cursed Items ESP: OFF"
 EspBtn.Font = Enum.Font.GothamBold
-EspBtn.TextSize = 15
+EspBtn.TextSize = 14
 Instance.new("UICorner", EspBtn).CornerRadius = UDim.new(0, 8)
 
+local GhostEspBtn = Instance.new("TextButton", EspPage)
+GhostEspBtn.Size = UDim2.new(1, 0, 0, 38)
+GhostEspBtn.Position = UDim2.new(0, 0, 0, 52)
+GhostEspBtn.BackgroundColor3 = Color3.fromRGB(120, 20, 40)
+GhostEspBtn.TextColor3 = Color3.new(1, 1, 1)
+GhostEspBtn.Text = "Ghost ESP: OFF"
+GhostEspBtn.Font = Enum.Font.GothamBold
+GhostEspBtn.TextSize = 14
+Instance.new("UICorner", GhostEspBtn).CornerRadius = UDim.new(0, 8)
+
 local NVBtn = Instance.new("TextButton", EspPage)
-NVBtn.Size = UDim2.new(1, 0, 0, 42)
-NVBtn.Position = UDim2.new(0, 0, 0, 62)
+NVBtn.Size = UDim2.new(1, 0, 0, 38)
+NVBtn.Position = UDim2.new(0, 0, 0, 96)
 NVBtn.BackgroundColor3 = Color3.fromRGB(60, 30, 90)
 NVBtn.TextColor3 = Color3.new(1, 1, 1)
 NVBtn.Text = "Night Vision: OFF"
 NVBtn.Font = Enum.Font.GothamBold
-NVBtn.TextSize = 15
+NVBtn.TextSize = 14
 Instance.new("UICorner", NVBtn).CornerRadius = UDim.new(0, 8)
 
+local HuntBtn = Instance.new("TextButton", EspPage)
+HuntBtn.Size = UDim2.new(1, 0, 0, 38)
+HuntBtn.Position = UDim2.new(0, 0, 0, 140)
+HuntBtn.BackgroundColor3 = Color3.fromRGB(85, 25, 110)
+HuntBtn.TextColor3 = Color3.new(1, 1, 1)
+HuntBtn.Text = "Hunt Detect: ON"
+HuntBtn.Font = Enum.Font.GothamBold
+HuntBtn.TextSize = 14
+Instance.new("UICorner", HuntBtn).CornerRadius = UDim.new(0, 8)
+
 local EspNote = Instance.new("TextLabel", EspPage)
-EspNote.Size = UDim2.new(1, 0, 0, 50)
-EspNote.Position = UDim2.new(0, 0, 0, 115)
+EspNote.Size = UDim2.new(1, 0, 0, 40)
+EspNote.Position = UDim2.new(0, 0, 0, 185)
 EspNote.BackgroundTransparency = 1
 EspNote.TextColor3 = Color3.fromRGB(180, 160, 200)
-EspNote.Text = "ESP: Boo Boo Doll, Fuse Box,\nSpirit Board, Tarot Cards, Summoning Circle"
+EspNote.Text = "ESP + Ghost ESP + Hunt Banner"
 EspNote.Font = Enum.Font.Gotham
-EspNote.TextSize = 11
+EspNote.TextSize = 12
 
 local function showPage(p)
     HomePage.Visible = (p == "Home")
@@ -332,7 +405,7 @@ local function setNV(on)
 end
 NVBtn.MouseButton1Click:Connect(function() setNV(not nvEnabled) end)
 
--- ===== FIXED CURSED ESP =====
+-- ===== ESP LOGIC (CURSED + GHOST) =====
 local tracked = {}
 local espConn = nil
 
@@ -359,21 +432,26 @@ local function getRealPart(v)
     return nil
 end
 
-local function addESP(part, label)
+local function addESP(part, label, isGhost)
     if tracked[part] then return end
     if not part:IsDescendantOf(workspace) then return end
 
     pcall(function()
         local hl = Instance.new("Highlight")
         hl.Adornee = part
-        hl.FillColor = Color3.fromRGB(255, 30, 80)
-        hl.OutlineColor = Color3.fromRGB(200, 60, 255)
+        if isGhost then
+            hl.FillColor = Color3.fromRGB(255, 0, 0)
+            hl.OutlineColor = Color3.fromRGB(255, 60, 60)
+        else
+            hl.FillColor = Color3.fromRGB(255, 30, 80)
+            hl.OutlineColor = Color3.fromRGB(200, 60, 255)
+        end
         hl.FillTransparency = 0.55
         hl.Parent = part
 
         local bb = Instance.new("BillboardGui")
         bb.Adornee = part
-        bb.Size = UDim2.new(0, 120, 0, 26)
+        bb.Size = UDim2.new(0, 130, 0, 26)
         bb.StudsOffset = Vector3.new(0, 2.5, 0)
         bb.AlwaysOnTop = true
         bb.Parent = part
@@ -381,7 +459,7 @@ local function addESP(part, label)
         local txt = Instance.new("TextLabel", bb)
         txt.Size = UDim2.new(1, 0, 1, 0)
         txt.BackgroundTransparency = 1
-        txt.TextColor3 = Color3.fromRGB(255, 80, 140)
+        txt.TextColor3 = isGhost and Color3.fromRGB(255, 60, 60) or Color3.fromRGB(255, 80, 140)
         txt.TextStrokeTransparency = 0
         txt.Text = label
         txt.Font = Enum.Font.GothamBold
@@ -392,11 +470,21 @@ local function addESP(part, label)
 end
 
 local function scanESP()
-    for _, v in ipairs(workspace:GetDescendants()) do
-        if CURSED[v.Name] then
-            local part = getRealPart(v)
-            if part then
-                addESP(part, v.Name)
+    -- Cursed items
+    if espEnabled then
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if CURSED[v.Name] then
+                local part = getRealPart(v)
+                if part then addESP(part, v.Name, false) end
+            end
+        end
+    end
+    -- Ghosts
+    if ghostEspEnabled then
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if GHOST_NAMES[v.Name] then
+                local part = getRealPart(v)
+                if part then addESP(part, v.Name, true) end
             end
         end
     end
@@ -406,39 +494,123 @@ local function setESP(on)
     espEnabled = on
     EspBtn.Text = on and "Cursed Items ESP: ON" or "Cursed Items ESP: OFF"
     EspBtn.BackgroundColor3 = on and Color3.fromRGB(40, 160, 110) or Color3.fromRGB(85, 25, 110)
+    scanESP()
+end
 
-    if on then
-        scanESP()
-        if espConn then espConn:Disconnect() end
-        espConn = RunService.Heartbeat:Connect(function()
-            if not espEnabled then return end
-            -- Clean up destroyed parts from tracked
-            for part, data in pairs(tracked) do
-                if not part or not part.Parent then
-                    pcall(function()
-                        if data.hl then data.hl:Destroy() end
-                        if data.bb then data.bb:Destroy() end
-                    end)
-                    tracked[part] = nil
-                end
+local function setGhostESP(on)
+    ghostEspEnabled = on
+    GhostEspBtn.Text = on and "Ghost ESP: ON" or "Ghost ESP: OFF"
+    GhostEspBtn.BackgroundColor3 = on and Color3.fromRGB(40, 160, 110) or Color3.fromRGB(120, 20, 40)
+    scanESP()
+end
+
+EspBtn.MouseButton1Click:Connect(function() setESP(not espEnabled) end)
+GhostEspBtn.MouseButton1Click:Connect(function() setGhostESP(not ghostEspEnabled) end)
+
+-- Hunt detect toggle
+HuntBtn.MouseButton1Click:Connect(function()
+    huntDetectEnabled = not huntDetectEnabled
+    HuntBtn.Text = huntDetectEnabled and "Hunt Detect: ON" or "Hunt Detect: OFF"
+    HuntBtn.BackgroundColor3 = huntDetectEnabled and Color3.fromRGB(85, 25, 110) or Color3.fromRGB(60, 30, 90)
+    if not huntDetectEnabled then
+        Banner.Visible = false
+        HuntTimerLabel.Visible = false
+    end
+end)
+
+-- ===== HUNT DETECTION (ghost + sound "dub dub") =====
+local huntStart = 0
+local huntActive = false
+
+local function startHunt()
+    if not huntDetectEnabled then return end
+    if huntActive then return end
+    huntActive = true
+    huntStart = tick()
+    Banner.Visible = true
+    HuntTimerLabel.Visible = true
+end
+
+local function stopHunt()
+    huntActive = false
+    Banner.Visible = false
+    HuntTimerLabel.Visible = false
+end
+
+local function checkHuntState()
+    if not huntDetectEnabled then return end
+    local foundGhost = false
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if GHOST_NAMES[v.Name] and v:IsDescendantOf(workspace) then
+            -- Ghost model exists in map
+            local p = getRealPart(v)
+            if p and p.Position.Magnitude > 0 then
+                foundGhost = true
+                break
             end
-            -- Rescan periodically without wiping everything
-            if tick() % 2 < 0.05 then
-                scanESP()
-            end
-        end)
-    else
-        if espConn then espConn:Disconnect() espConn = nil end
-        clearESP()
+        end
+    end
+    if foundGhost and not huntActive then
+        startHunt()
+    elseif not foundGhost and huntActive then
+        stopHunt()
     end
 end
-EspBtn.MouseButton1Click:Connect(function() setESP(not espEnabled) end)
+
+-- Also listen to sound "dub dub" (heartbeat)
+local function scanSoundsForHunt()
+    if not huntDetectEnabled then return end
+    for _, v in ipairs(game:GetDescendants()) do
+        if v:IsA("Sound") then
+            local n = v.Name:lower()
+            if n:find("dub") or n:find("heart") or n:find("hunt") then
+                if v.IsPlaying then
+                    startHunt()
+                    return
+                end
+            end
+        end
+    end
+end
+
+RunService.Heartbeat:Connect(function()
+    if not huntDetectEnabled then return end
+    -- update timer
+    if huntActive then
+        local elapsed = tick() - huntStart
+        HuntTimerLabel.Text = string.format("Hunting: %.0fs", elapsed)
+    end
+    -- periodic checks
+    if tick() % 1 < 0.05 then
+        checkHuntState()
+        scanSoundsForHunt()
+    end
+    -- ESP scan periodic
+    if espEnabled or ghostEspEnabled then
+        -- clean destroyed
+        for part, data in pairs(tracked) do
+            if not part or not part.Parent then
+                pcall(function()
+                    if data.hl then data.hl:Destroy() end
+                    if data.bb then data.bb:Destroy() end
+                end)
+                tracked[part] = nil
+            end
+        end
+        if tick() % 2 < 0.05 then
+            scanESP()
+        end
+    end
+end)
 
 -- UNLOAD
 local function unload()
-    if espEnabled then setESP(false) end
-    if nvEnabled then setNV(false) end
+    setESP(false)
+    setGhostESP(false)
+    setNV(false)
     if espConn then espConn:Disconnect() end
+    clearESP()
+    BannerGui:Destroy()
     ScreenGui:Destroy()
 end
 RemoveBtn.MouseButton1Click:Connect(unload)
