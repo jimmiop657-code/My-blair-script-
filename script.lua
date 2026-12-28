@@ -1,4 +1,4 @@
-print("Tarot Hub v10 Loaded")
+print("Tarot Hub v11 Loaded")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -43,7 +43,7 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- LOADING
+-- ===== LOADING WITH GLOW =====
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
@@ -53,6 +53,11 @@ LF.Position = UDim2.new(0.5,-130,0.5,-39)
 LF.BackgroundColor3 = Color3.fromRGB(18,6,28)
 LF.BackgroundTransparency = 0.08
 Instance.new("UICorner",LF).CornerRadius = UDim.new(0,12)
+local LSt = Instance.new("UIStroke", LF)
+LSt.Color = Color3.fromRGB(200,60,180)
+LSt.Thickness = 2
+LSt.Transparency = 0.2
+
 local LT = Instance.new("TextLabel", LF)
 LT.Size = UDim2.new(1,0,0,28)
 LT.Position = UDim2.new(0,0,0,8)
@@ -61,6 +66,7 @@ LT.TextColor3 = Color3.fromRGB(255,180,255)
 LT.Text = "Tarot Hub Loading..."
 LT.Font = Enum.Font.GothamBold
 LT.TextSize = 16
+
 local LBg = Instance.new("Frame", LF)
 LBg.Size = UDim2.new(0,220,0,10)
 LBg.Position = UDim2.new(0.5,-110,0,48)
@@ -74,7 +80,7 @@ TweenService:Create(LFill, TweenInfo.new(1.8), {Size = UDim2.new(1,0,1,0)}):Play
 task.wait(2.2)
 L:Destroy()
 
--- BANNER
+-- ===== BANNER =====
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
 BG.ResetOnSpawn = false
@@ -101,90 +107,129 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- 3D UI
+-- ===== 3D RAYFIELD STYLE UI =====
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
+Gui.DisplayOrder = 10
+
 local Toggle = Instance.new("TextButton", Gui)
 Toggle.Size = UDim2.new(0,44,0,44)
 Toggle.Position = UDim2.new(0,20,0,80)
 Toggle.BackgroundColor3 = Color3.fromRGB(30,10,45)
-Toggle.BackgroundTransparency = 0.1
+Toggle.BackgroundTransparency = 0.08
 Toggle.TextColor3 = Color3.fromRGB(230,100,255)
 Toggle.Text = "-"
 Toggle.Font = Enum.Font.GothamBold
 Toggle.TextSize = 26
+Toggle.ZIndex = 5
 Instance.new("UICorner",Toggle).CornerRadius = UDim.new(1,0)
+local TSt = Instance.new("UIStroke", Toggle)
+TSt.Color = Color3.fromRGB(180,50,200)
+TSt.Thickness = 1.5
 
 local Main = Instance.new("Frame", Gui)
 Main.Size = UDim2.new(0,330,0,410)
 Main.Position = UDim2.new(0.5,-165,0.12,0)
 Main.BackgroundColor3 = Color3.fromRGB(16,6,26)
-Main.BackgroundTransparency = 0.12
+Main.BackgroundTransparency = 0.15
 Main.Active = true
 Main.Draggable = true
+Main.ZIndex = 2
+Main.ClipsDescendants = false
 Instance.new("UICorner",Main).CornerRadius = UDim.new(0,16)
-local St = Instance.new("UIStroke", Main)
-St.Color = Color3.fromRGB(180,40,140)
-St.Thickness = 2
-local Shadow = Instance.new("ImageLabel", Main)
-Shadow.Size = UDim2.new(1,20,1,20)
-Shadow.Position = UDim2.new(0,-10,0,-10)
-Shadow.BackgroundTransparency = 1
-Shadow.Image = "rbxassetid://5028857084"
-Shadow.ImageColor3 = Color3.new(0,0,0)
-Shadow.ImageTransparency = 0.5
-Shadow.ZIndex = 0
 
+-- 3D Shadow behind
+local Shadow = Instance.new("Frame", Main)
+Shadow.Size = UDim2.new(1,12,1,12)
+Shadow.Position = UDim2.new(0,6,0,8)
+Shadow.BackgroundColor3 = Color3.new(0,0,0)
+Shadow.BackgroundTransparency = 0.55
+Shadow.BorderSizePixel = 0
+Shadow.ZIndex = 1
+Instance.new("UICorner",Shadow).CornerRadius = UDim.new(0,16)
+
+-- Glow Stroke
+local St = Instance.new("UIStroke", Main)
+St.Color = Color3.fromRGB(200,50,150)
+St.Thickness = 2.5
+St.Transparency = 0.1
+St.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Opening Rayfield-style animation
 Main.Size = UDim2.new(0,0,0,0)
-TweenService:Create(Main, TweenInfo.new(0.4, Enum.EasingStyle.Back), {Size = UDim2.new(0,330,0,410)}):Play()
+Main.BackgroundTransparency = 1
+local openInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+TweenService:Create(Main, openInfo, {Size = UDim2.new(0,330,0,410), BackgroundTransparency = 0.15}):Play()
 
 local Header = Instance.new("Frame", Main)
-Header.Size = UDim2.new(1,0,0,44)
+Header.Size = UDim2.new(1,0,0,46)
 Header.BackgroundColor3 = Color3.fromRGB(35,10,50)
+Header.BackgroundTransparency = 0.05
+Header.ZIndex = 3
 Instance.new("UICorner",Header).CornerRadius = UDim.new(0,16)
+
 local Logo = Instance.new("ImageLabel", Header)
-Logo.Size = UDim2.new(0,30,0,30)
+Logo.Size = UDim2.new(0,32,0,32)
 Logo.Position = UDim2.new(0,10,0,7)
 Logo.BackgroundTransparency = 1
 Logo.Image = "rbxassetid://7733960981"
 Logo.ScaleType = Enum.ScaleType.Fit
+Logo.ZIndex = 4
+
 local Title = Instance.new("TextLabel", Header)
-Title.Size = UDim2.new(1,-55,1,0)
-Title.Position = UDim2.new(0,48,0,0)
+Title.Size = UDim2.new(1,-60,1,0)
+Title.Position = UDim2.new(0,50,0,0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(255,210,255)
 Title.Text = "Tarot Hub"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 20
 Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.ZIndex = 4
 
 local TabBar = Instance.new("Frame", Main)
-TabBar.Size = UDim2.new(1,-20,0,30)
-TabBar.Position = UDim2.new(0,10,0,50)
+TabBar.Size = UDim2.new(1,-20,0,32)
+TabBar.Position = UDim2.new(0,10,0,52)
 TabBar.BackgroundTransparency = 1
+TabBar.ZIndex = 3
+
 local function makeTab(txt,x)
     local b = Instance.new("TextButton", TabBar)
     b.Size = UDim2.new(0,74,1,0)
     b.Position = UDim2.new(0,x,0,0)
     b.BackgroundColor3 = Color3.fromRGB(50,18,72)
+    b.BackgroundTransparency = 0.15
     b.TextColor3 = Color3.fromRGB(230,200,255)
     b.Text = txt
     b.Font = Enum.Font.GothamBold
     b.TextSize = 12
+    b.ZIndex = 4
     Instance.new("UICorner",b).CornerRadius = UDim.new(0,6)
+    local stroke = Instance.new("UIStroke", b)
+    stroke.Color = Color3.fromRGB(150,60,200)
+    stroke.Thickness = 1
+    -- hover/press effect
+    b.MouseEnter:Connect(function()
+        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(80,30,120), BackgroundTransparency = 0.05}):Play()
+    end)
+    b.MouseLeave:Connect(function()
+        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(50,18,72), BackgroundTransparency = 0.15}):Play()
+    end)
     return b
 end
 local HomeTab, MainTab, EspTab, EvTab = makeTab("Home",0), makeTab("Main",76), makeTab("ESP",152), makeTab("Evid",228)
 
 local Content = Instance.new("Frame", Main)
-Content.Size = UDim2.new(1,-20,1,-86)
-Content.Position = UDim2.new(0,10,0,84)
+Content.Size = UDim2.new(1,-20,1,-88)
+Content.Position = UDim2.new(0,10,0,86)
 Content.BackgroundTransparency = 1
+Content.ZIndex = 3
 
 local HomeP = Instance.new("Frame", Content)
 HomeP.Size = UDim2.new(1,0,1,0)
 HomeP.BackgroundTransparency = 1
+HomeP.ZIndex = 3
 local HT = Instance.new("TextLabel", HomeP)
 HT.Size = UDim2.new(1,0,0,45)
 HT.Position = UDim2.new(0,0,0,20)
@@ -193,20 +238,25 @@ HT.TextColor3 = Color3.fromRGB(255,80,140)
 HT.Text = "Welcome to Tarot Hub"
 HT.Font = Enum.Font.GothamBold
 HT.TextSize = 19
+HT.ZIndex = 4
+
 local RemoveBtn = Instance.new("TextButton", HomeP)
 RemoveBtn.Size = UDim2.new(1,0,0,36)
 RemoveBtn.Position = UDim2.new(0,0,0,120)
 RemoveBtn.BackgroundColor3 = Color3.fromRGB(140,30,50)
+RemoveBtn.BackgroundTransparency = 0.1
 RemoveBtn.TextColor3 = Color3.new(1,1,1)
 RemoveBtn.Text = "Remove / Unload Tarot Hub"
 RemoveBtn.Font = Enum.Font.GothamBold
 RemoveBtn.TextSize = 14
+RemoveBtn.ZIndex = 4
 Instance.new("UICorner",RemoveBtn).CornerRadius = UDim.new(0,8)
 
 local MainP = Instance.new("Frame", Content)
 MainP.Size = UDim2.new(1,0,1,0)
 MainP.BackgroundTransparency = 1
 MainP.Visible = false
+MainP.ZIndex = 3
 local SpeedLabel = Instance.new("TextLabel", MainP)
 SpeedLabel.Size = UDim2.new(1,0,0,26)
 SpeedLabel.Position = UDim2.new(0,0,0,4)
@@ -215,6 +265,7 @@ SpeedLabel.TextColor3 = Color3.fromRGB(230,200,255)
 SpeedLabel.Text = "Speed: 16"
 SpeedLabel.Font = Enum.Font.GothamBold
 SpeedLabel.TextSize = 15
+SpeedLabel.ZIndex = 4
 
 local curSpeed = 16
 local function applySpeed()
@@ -231,6 +282,7 @@ MinusS.TextColor3 = Color3.new(1,1,1)
 MinusS.Text = "-10"
 MinusS.Font = Enum.Font.GothamBold
 MinusS.TextSize = 14
+MinusS.ZIndex = 4
 Instance.new("UICorner",MinusS).CornerRadius = UDim.new(0,6)
 MinusS.MouseButton1Click:Connect(function() curSpeed = math.max(10, curSpeed - 10) applySpeed() end)
 
@@ -242,6 +294,7 @@ PlusS.TextColor3 = Color3.new(1,1,1)
 PlusS.Text = "+10"
 PlusS.Font = Enum.Font.GothamBold
 PlusS.TextSize = 14
+PlusS.ZIndex = 4
 Instance.new("UICorner",PlusS).CornerRadius = UDim.new(0,6)
 PlusS.MouseButton1Click:Connect(function() curSpeed = math.min(50, curSpeed + 10) applySpeed() end)
 
@@ -253,21 +306,34 @@ ResLbl.TextColor3 = Color3.fromRGB(255,100,160)
 ResLbl.Text = "Made by jimmiop - All Rights Reserved"
 ResLbl.Font = Enum.Font.GothamBold
 ResLbl.TextSize = 12
+ResLbl.ZIndex = 4
 
 local EspP = Instance.new("Frame", Content)
 EspP.Size = UDim2.new(1,0,1,0)
 EspP.BackgroundTransparency = 1
 EspP.Visible = false
+EspP.ZIndex = 3
 local function makeEB(txt,y,col)
     local b = Instance.new("TextButton", EspP)
     b.Size = UDim2.new(1,0,0,36)
     b.Position = UDim2.new(0,0,0,y)
     b.BackgroundColor3 = col
+    b.BackgroundTransparency = 0.1
     b.TextColor3 = Color3.new(1,1,1)
     b.Text = txt
     b.Font = Enum.Font.GothamBold
     b.TextSize = 14
+    b.ZIndex = 4
     Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
+    local stroke = Instance.new("UIStroke", b)
+    stroke.Color = Color3.fromRGB(150,60,200)
+    stroke.Thickness = 1
+    b.MouseEnter:Connect(function()
+        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundTransparency = 0}):Play()
+    end)
+    b.MouseLeave:Connect(function()
+        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundTransparency = 0.1}):Play()
+    end)
     return b
 end
 local CursedBtn = makeEB("Cursed Items ESP: OFF",6,Color3.fromRGB(50,20,80))
@@ -281,15 +347,21 @@ local EvP = Instance.new("Frame", Content)
 EvP.Size = UDim2.new(1,0,1,0)
 EvP.BackgroundTransparency = 1
 EvP.Visible = false
+EvP.ZIndex = 3
 local EvidenceBtn = Instance.new("TextButton", EvP)
 EvidenceBtn.Size = UDim2.new(1,0,0,40)
 EvidenceBtn.Position = UDim2.new(0,0,0,10)
 EvidenceBtn.BackgroundColor3 = Color3.fromRGB(55,18,85)
+EvidenceBtn.BackgroundTransparency = 0.1
 EvidenceBtn.TextColor3 = Color3.new(1,1,1)
 EvidenceBtn.Text = "Evidence Panel: OFF"
 EvidenceBtn.Font = Enum.Font.GothamBold
 EvidenceBtn.TextSize = 14
+EvidenceBtn.ZIndex = 4
 Instance.new("UICorner",EvidenceBtn).CornerRadius = UDim.new(0,8)
+local EvSt = Instance.new("UIStroke", EvidenceBtn)
+EvSt.Color = Color3.fromRGB(150,60,200)
+EvSt.Thickness = 1
 
 local function show(p)
     HomeP.Visible = p=="H"
@@ -304,6 +376,11 @@ EvTab.MouseButton1Click:Connect(function() show("V") end)
 Toggle.MouseButton1Click:Connect(function()
     Main.Visible = not Main.Visible
     Toggle.Text = Main.Visible and "-" or "+"
+    if Main.Visible then
+        Main.Size = UDim2.new(0,0,0,0)
+        Main.BackgroundTransparency = 1
+        TweenService:Create(Main, openInfo, {Size = UDim2.new(0,330,0,410), BackgroundTransparency = 0.15}):Play()
+    end
 end)
 
 local espOn, ghostOn, nvOn, roomOn, orbOn, huntOn = false, false, false, false, false, false
@@ -465,10 +542,7 @@ local function updateEvidence()
     if not evidenceOn or not EvGui then return end
     local f = EvGui:FindFirstChild("Panel")
     if not f then return end
-    local hasWriting = false
-    local hasSLS = false
-    local hasUV = false
-    local hasOrb = false
+    local hasWriting, hasSLS, hasUV, hasOrb = false,false,false,false
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
         if nl:find("writingbook",1,true) or nl:find("writing book",1,true) then hasWriting = true end
@@ -538,10 +612,8 @@ end)
 local huntStart,huntActive,lastHuntCheck,lastSeenHunt = 0,false,0,0
 
 RunService.Heartbeat:Connect(function()
-    if curSpeed ~= 16 or speedOn ~= nil then
-        local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-        if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
-    end
+    local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
 
     if huntOn then
         if tick()-lastHuntCheck > 1.5 then
