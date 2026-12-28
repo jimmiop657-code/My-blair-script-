@@ -3,24 +3,50 @@ print("Tarot Hub Script Loaded!")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
 local espEnabled = false
 local nvEnabled = false
 local speedEnabled = false
 
+-- Blair Cursed Items + Fuse Box + Summoning Circle
 local CURSED = {
+    -- Boo Boo Doll
     BooBooDoll = true,
     ["Boo Boo Doll"] = true,
     BooBoo = true,
+
+    -- Fuse Box / Generator
+    FuseBox = true,
+    ["Fuse Box"] = true,
     Generator = true,
+    Breaker = true,
+    ["Breaker Box"] = true,
+    ElectricalBox = true,
+
+    -- Spirit Board / Ouija
     SpiritBoard = true,
     ["Spirit Board"] = true,
     OuijaBoard = true,
+    Ouija = true,
+
+    -- Tarot Cards
     TarotCard = true,
     TarotCards = true,
     ["Tarot Card"] = true,
-    ["Tarot Cards"] = true
+    ["Tarot Cards"] = true,
+    CardDeck = true,
+
+    -- Summoning Circle
+    SummoningCircle = true,
+    ["Summoning Circle"] = true,
+    Summoning = true,
+    Altar = true,
+
+    -- Generic
+    CursedItem = true,
+    ["Cursed Item"] = true
 }
 
 -- Clean old UI
@@ -191,7 +217,7 @@ RemoveBtn.Font = Enum.Font.GothamBold
 RemoveBtn.TextSize = 14
 Instance.new("UICorner", RemoveBtn).CornerRadius = UDim.new(0, 8)
 
--- MAIN PAGE (Speed Boost only)
+-- MAIN PAGE
 local MainPage = Instance.new("Frame", Content)
 MainPage.Size = UDim2.new(1, 0, 1, 0)
 MainPage.BackgroundTransparency = 1
@@ -243,13 +269,13 @@ NVBtn.TextSize = 15
 Instance.new("UICorner", NVBtn).CornerRadius = UDim.new(0, 8)
 
 local EspNote = Instance.new("TextLabel", EspPage)
-EspNote.Size = UDim2.new(1, 0, 0, 40)
+EspNote.Size = UDim2.new(1, 0, 0, 50)
 EspNote.Position = UDim2.new(0, 0, 0, 115)
 EspNote.BackgroundTransparency = 1
 EspNote.TextColor3 = Color3.fromRGB(180, 160, 200)
-EspNote.Text = "ESP: Boo Boo Doll, Generator,\nSpirit Board, Tarot Cards"
+EspNote.Text = "ESP: Boo Boo Doll, Fuse Box,\nSpirit Board, Tarot Cards, Summoning Circle"
 EspNote.Font = Enum.Font.Gotham
-EspNote.TextSize = 12
+EspNote.TextSize = 11
 
 local function showPage(p)
     HomePage.Visible = (p == "Home")
@@ -279,7 +305,7 @@ SpeedBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- NIGHT VISION (SMOOTH)
+-- NIGHT VISION
 local function setNV(on)
     nvEnabled = on
     NVBtn.Text = on and "Night Vision: ON" or "Night Vision: OFF"
@@ -306,56 +332,71 @@ local function setNV(on)
 end
 NVBtn.MouseButton1Click:Connect(function() setNV(not nvEnabled) end)
 
--- CURSED ESP
+-- ===== FIXED CURSED ESP =====
 local tracked = {}
-local espLoop = nil
+local espConn = nil
 
 local function clearESP()
     for part, data in pairs(tracked) do
-        if data.hl then data.hl:Destroy() end
-        if data.bb then data.bb:Destroy() end
+        pcall(function()
+            if data.hl then data.hl:Destroy() end
+            if data.bb then data.bb:Destroy() end
+        end)
     end
     tracked = {}
+end
+
+local function getRealPart(v)
+    if v:IsA("BasePart") then
+        if v.Position.Magnitude > 0 then return v end
+    elseif v:IsA("Model") then
+        local p = v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart", true)
+        if p and p.Position.Magnitude > 0 then return p end
+    elseif v:IsA("Tool") or v:IsA("Folder") then
+        local p = v:FindFirstChildWhichIsA("BasePart", true)
+        if p and p.Position.Magnitude > 0 then return p end
+    end
+    return nil
 end
 
 local function addESP(part, label)
     if tracked[part] then return end
     if not part:IsDescendantOf(workspace) then return end
 
-    local hl = Instance.new("Highlight")
-    hl.Adornee = part
-    hl.FillColor = Color3.fromRGB(255, 30, 80)
-    hl.OutlineColor = Color3.fromRGB(200, 60, 255)
-    hl.FillTransparency = 0.55
-    hl.Parent = part
+    pcall(function()
+        local hl = Instance.new("Highlight")
+        hl.Adornee = part
+        hl.FillColor = Color3.fromRGB(255, 30, 80)
+        hl.OutlineColor = Color3.fromRGB(200, 60, 255)
+        hl.FillTransparency = 0.55
+        hl.Parent = part
 
-    local bb = Instance.new("BillboardGui")
-    bb.Adornee = part
-    bb.Size = UDim2.new(0, 110, 0, 26)
-    bb.StudsOffset = Vector3.new(0, 2.5, 0)
-    bb.AlwaysOnTop = true
-    bb.Parent = part
+        local bb = Instance.new("BillboardGui")
+        bb.Adornee = part
+        bb.Size = UDim2.new(0, 120, 0, 26)
+        bb.StudsOffset = Vector3.new(0, 2.5, 0)
+        bb.AlwaysOnTop = true
+        bb.Parent = part
 
-    local txt = Instance.new("TextLabel", bb)
-    txt.Size = UDim2.new(1, 0, 1, 0)
-    txt.BackgroundTransparency = 1
-    txt.TextColor3 = Color3.fromRGB(255, 80, 140)
-    txt.TextStrokeTransparency = 0
-    txt.Text = label
-    txt.Font = Enum.Font.GothamBold
-    txt.TextSize = 12
+        local txt = Instance.new("TextLabel", bb)
+        txt.Size = UDim2.new(1, 0, 1, 0)
+        txt.BackgroundTransparency = 1
+        txt.TextColor3 = Color3.fromRGB(255, 80, 140)
+        txt.TextStrokeTransparency = 0
+        txt.Text = label
+        txt.Font = Enum.Font.GothamBold
+        txt.TextSize = 12
 
-    tracked[part] = {hl = hl, bb = bb}
+        tracked[part] = {hl = hl, bb = bb}
+    end)
 end
 
 local function scanESP()
     for _, v in ipairs(workspace:GetDescendants()) do
         if CURSED[v.Name] then
-            if v:IsA("BasePart") and v.Position.Magnitude > 0 then
-                addESP(v, v.Name)
-            elseif v:IsA("Model") then
-                local p = v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart", true)
-                if p then addESP(p, v.Name) end
+            local part = getRealPart(v)
+            if part then
+                addESP(part, v.Name)
             end
         end
     end
@@ -368,18 +409,27 @@ local function setESP(on)
 
     if on then
         scanESP()
-        espLoop = task.spawn(function()
-            while espEnabled do
-                task.wait(2)
-                if espEnabled then
-                    clearESP()
-                    scanESP()
+        if espConn then espConn:Disconnect() end
+        espConn = RunService.Heartbeat:Connect(function()
+            if not espEnabled then return end
+            -- Clean up destroyed parts from tracked
+            for part, data in pairs(tracked) do
+                if not part or not part.Parent then
+                    pcall(function()
+                        if data.hl then data.hl:Destroy() end
+                        if data.bb then data.bb:Destroy() end
+                    end)
+                    tracked[part] = nil
                 end
+            end
+            -- Rescan periodically without wiping everything
+            if tick() % 2 < 0.05 then
+                scanESP()
             end
         end)
     else
+        if espConn then espConn:Disconnect() espConn = nil end
         clearESP()
-        if espLoop then task.cancel(espLoop) espLoop = nil end
     end
 end
 EspBtn.MouseButton1Click:Connect(function() setESP(not espEnabled) end)
@@ -388,7 +438,7 @@ EspBtn.MouseButton1Click:Connect(function() setESP(not espEnabled) end)
 local function unload()
     if espEnabled then setESP(false) end
     if nvEnabled then setNV(false) end
-    if espLoop then task.cancel(espLoop) end
+    if espConn then espConn:Disconnect() end
     ScreenGui:Destroy()
 end
 RemoveBtn.MouseButton1Click:Connect(unload)
