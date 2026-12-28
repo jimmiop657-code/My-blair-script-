@@ -1,4 +1,4 @@
-print("Tarot Hub v11 Loaded")
+print("Tarot Hub Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -43,13 +43,13 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- ===== LOADING WITH GLOW =====
+-- ===== LOADING 5 SECONDS =====
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
 local LF = Instance.new("Frame", L)
-LF.Size = UDim2.new(0,260,0,78)
-LF.Position = UDim2.new(0.5,-130,0.5,-39)
+LF.Size = UDim2.new(0,260,0,80)
+LF.Position = UDim2.new(0.5,-130,0.5,-40)
 LF.BackgroundColor3 = Color3.fromRGB(18,6,28)
 LF.BackgroundTransparency = 0.08
 Instance.new("UICorner",LF).CornerRadius = UDim.new(0,12)
@@ -76,9 +76,10 @@ local LFill = Instance.new("Frame", LBg)
 LFill.Size = UDim2.new(0,0,1,0)
 LFill.BackgroundColor3 = Color3.fromRGB(220,60,140)
 Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
-TweenService:Create(LFill, TweenInfo.new(1.8), {Size = UDim2.new(1,0,1,0)}):Play()
-task.wait(2.2)
+TweenService:Create(LFill, TweenInfo.new(4.5), {Size = UDim2.new(1,0,1,0)}):Play()
+task.wait(5.0)
 L:Destroy()
+print("Tarot Hub v12 Loaded")
 
 -- ===== BANNER =====
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -107,7 +108,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- ===== 3D RAYFIELD STYLE UI =====
+-- ===== 3D UI =====
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -139,7 +140,6 @@ Main.ZIndex = 2
 Main.ClipsDescendants = false
 Instance.new("UICorner",Main).CornerRadius = UDim.new(0,16)
 
--- 3D Shadow behind
 local Shadow = Instance.new("Frame", Main)
 Shadow.Size = UDim2.new(1,12,1,12)
 Shadow.Position = UDim2.new(0,6,0,8)
@@ -149,14 +149,12 @@ Shadow.BorderSizePixel = 0
 Shadow.ZIndex = 1
 Instance.new("UICorner",Shadow).CornerRadius = UDim.new(0,16)
 
--- Glow Stroke
 local St = Instance.new("UIStroke", Main)
 St.Color = Color3.fromRGB(200,50,150)
 St.Thickness = 2.5
 St.Transparency = 0.1
 St.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
--- Opening Rayfield-style animation
 Main.Size = UDim2.new(0,0,0,0)
 Main.BackgroundTransparency = 1
 local openInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -209,7 +207,6 @@ local function makeTab(txt,x)
     local stroke = Instance.new("UIStroke", b)
     stroke.Color = Color3.fromRGB(150,60,200)
     stroke.Thickness = 1
-    -- hover/press effect
     b.MouseEnter:Connect(function()
         TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(80,30,120), BackgroundTransparency = 0.05}):Play()
     end)
@@ -397,6 +394,7 @@ local function getPart(v)
     return nil
 end
 
+-- Full model ESP support
 local function addESP(part,label,kind,fullModel)
     local key = fullModel or part
     if tracked[key] or not part:IsDescendantOf(workspace) then return end
@@ -431,29 +429,32 @@ local function scanESP()
     if espOn then
         for _,v in ipairs(workspace:GetDescendants()) do
             if CURSED[v.Name] and not blacklisted(v.Name) then
-                local p=getPart(v) if p then addESP(p,v.Name,"cursed") end
+                local p = getPart(v)
+                if p then addESP(p, v.Name, "cursed", v) end
             end
         end
     end
     if ghostOn then
         for _,v in ipairs(workspace:GetDescendants()) do
             if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
-                local p=getPart(v)
-                if p then addESP(p,v.Name,"ghost",v) end
+                local p = getPart(v)
+                if p then addESP(p, v.Name, "ghost", v) end
             end
         end
     end
 end
 
+-- Freezing Room: scan down to -10°C, ignore Outside
 local function findColdest()
     local bestT,bestP,bestN = math.huge,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
         if (v:IsA("NumberValue") or v:IsA("IntValue")) and v.Name:lower():find("temp") then
             local val = tonumber(v.Value)
-            if val and val<bestT then
+            if val and val < bestT and val >= -10 then
                 local par = v.Parent
                 local full = par and par:GetFullName() or ""
-                if not full:lower():find("outside") then
+                local low = full:lower()
+                if not low:find("outside") and not low:find("van") and not low:find("lobby") then
                     local p = par and getPart(par)
                     if p then bestT,bestP,bestN = val,p,par.Name end
                 end
@@ -538,17 +539,19 @@ OrbBtn.MouseButton1Click:Connect(function()
     if orbOn then scanOrbs() end
 end)
 
+-- Evidence Panel with Spirit Box + live values
 local function updateEvidence()
     if not evidenceOn or not EvGui then return end
     local f = EvGui:FindFirstChild("Panel")
     if not f then return end
-    local hasWriting, hasSLS, hasUV, hasOrb = false,false,false,false
+    local hasWriting, hasSLS, hasUV, hasOrb, hasSpiritBox = false,false,false,false,false
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
         if nl:find("writingbook",1,true) or nl:find("writing book",1,true) then hasWriting = true end
         if nl:find("sls",1,true) or nl:find("anomaly",1,true) then hasSLS = true end
         if nl:find("uv",1,true) then hasUV = true end
         if nl=="ghostorb" or nl=="ghost orb" then hasOrb = true end
+        if nl:find("spiritbox",1,true) or nl:find("spirit box",1,true) then hasSpiritBox = true end
     end
     local texts = {
         string.format("Freezing: %s | %.1f C", coldestRoomName ~= "" and coldestRoomName or "N/A", coldestRoomTemp),
@@ -556,6 +559,7 @@ local function updateEvidence()
         "SLS/Anomaly: " .. (hasSLS and "YES" or "NO"),
         "UV: " .. (hasUV and "YES" or "NO"),
         "Ghost Orb: " .. (hasOrb and "YES" or "NO"),
+        "Spirit Box: " .. (hasSpiritBox and "YES" or "NO"),
         "Sanity: " .. tostring(player:GetAttribute("Sanity") or "N/A")
     }
     for i, txt in ipairs(texts) do
@@ -575,8 +579,8 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         EvGui.ResetOnSpawn = false
         local f = Instance.new("Frame", EvGui)
         f.Name = "Panel"
-        f.Size = UDim2.new(0,250,0,260)
-        f.Position = UDim2.new(0.5,-125,0.5,-130)
+        f.Size = UDim2.new(0,250,0,280)
+        f.Position = UDim2.new(0.5,-125,0.5,-140)
         f.BackgroundColor3 = Color3.fromRGB(18,6,28)
         f.BackgroundTransparency = 0.1
         f.Active = true
@@ -591,7 +595,7 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         tt.Font = Enum.Font.GothamBold
         tt.TextSize = 16
         local y = 38
-        for i=1,6 do
+        for i=1,7 do
             local l = Instance.new("TextLabel", f)
             l.Name = "Line"..i
             l.Size = UDim2.new(1,-16,0,22)
