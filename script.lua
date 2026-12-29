@@ -1,4 +1,4 @@
--- Tarot Hub v33 - Strict Evidence Scanner, Freezing Fix, Ghost ESP Distance, AI Guesser
+-- Tarot Hub v34 - Anti Self-Detection, Strict Evidence, Freezing Fix, Ghost ESP Distance
 print("Tarot Hub Loading...")
 
 local Players = game:GetService("Players")
@@ -32,7 +32,6 @@ local GHOST_DATA = {
     ["Krasue"] = {"Freezing","UV","EMF5"},
 }
 
--- ==================== GHOST TRAITS (Fixed) ====================
 local GHOST_TRAITS = {
     Demon = { huntSanity = 90, aggressive = true, crossWeak = true },
     Poltergeist = { throwObjects = true, highInteraction = true },
@@ -77,10 +76,22 @@ local CURSED = {
     MusicBox=true, ["Music Box"]=true
 }
 
+-- ==================== ANTI SELF-DETECTION ====================
+local function isTarotOwned(v)
+    local n = v.Name
+    if n:find("TarotESP_",1,true) or n:find("TarotLabel_",1,true)
+       or n:find("TarotRoom_",1,true) or n == "TarotNV" then
+        return true
+    end
+    if v:IsA("BillboardGui") or v:IsA("Highlight") then return true end
+    return false
+end
+
 local function blacklisted(n)
     n = n:lower()
     return n:find("barrier",1,true) or n:find("node",1,true)
         or n:find("mesh",1,true) or n:find("porcelain",1,true)
+        or n:find("tarotesp",1,true) or n:find("tarotlabel",1,true)
 end
 
 local function isGhost(n)
@@ -124,14 +135,13 @@ local function getAverageSanity()
     return getPlayerSanity() or 100
 end
 
--- ==================== STRICT EVIDENCE DETECTION ====================
--- Writing: book must be outside inventory AND have actual text/ink
+-- ==================== STRICT EVIDENCE ====================
 local function hasWritingEvidence()
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         local nl = v.Name:lower()
         if nl == "ghostwriting" or nl == "ghost writing" or nl == "writingbook"
            or nl == "ghostwritingbook" or nl == "ghost writing book" then
-            -- check if in player's backpack/character (tool)
             local inChar = false
             local char = player.Character
             if char then
@@ -145,15 +155,20 @@ local function hasWritingEvidence()
             if inChar then continue end
 
             for _, d in ipairs(v:GetDescendants()) do
+                if isTarotOwned(d) then continue end
                 if d:IsA("TextLabel") or d:IsA("TextButton") then
-                    if #d.Text > 0 and d.Text:match("%a") and d.Text:lower() ~= "book" then
+                    local t = d.Text
+                    if #t > 2 and t:match("%a") and t:lower() ~= "book"
+                       and not t:lower():find("writing") then
                         return true
                     end
                 elseif d:IsA("StringValue") then
-                    if #d.Value > 0 and d.Value:match("%a") then return true end
+                    local t = d.Value
+                    if #t > 2 and t:match("%a") then return true end
                 elseif d:IsA("Decal") or d:IsA("Texture") then
-                    -- only count if ink decal is visible (transparency < 1)
-                    if d.Transparency < 0.95 then return true end
+                    if d.Transparency < 0.95 and d.Name:lower():find("ink",1,true) then
+                        return true
+                    end
                 end
             end
         end
@@ -161,9 +176,9 @@ local function hasWritingEvidence()
     return false
 end
 
--- Spirit Box: only if response object or response sound is playing
 local function detectSpiritBox()
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         local nl = v.Name:lower()
         if nl == "spiritresponse" or nl == "spiritboxresponse"
            or nl == "spiritboxanswer" then
@@ -172,12 +187,11 @@ local function detectSpiritBox()
         if v:IsA("Sound") and v.IsPlaying then
             local sn = v.Name:lower()
             if sn == "spiritresponse" or sn == "spiritboxresponse"
-               or sn:find("spiritbox",1,true) then
+               or sn == "spiritbox" or sn:find("spiritbox",1,true) then
                 return true
             end
         end
     end
-    -- check Spirit Box tool text only if it contains exact response words
     local char = player.Character
     if char then
         for _, tool in ipairs(char:GetChildren()) do
@@ -185,7 +199,7 @@ local function detectSpiritBox()
                 for _, d in ipairs(tool:GetDescendants()) do
                     if d:IsA("TextLabel") and #d.Text > 0 then
                         local t = d.Text:lower()
-                        if t:find("here") or t:find("get out") or t:find("worship") then
+                        if t == "here" or t == "get out" or t == "worship" then
                             return true
                         end
                     end
@@ -196,9 +210,9 @@ local function detectSpiritBox()
     return false
 end
 
--- UV: only exact UV-related objects
 local function detectUV()
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         local nl = v.Name
         if nl == "UVPrint" or nl == "Fingerprint" or nl == "Handprint"
            or nl == "Footprint" or nl == "Ultraviolet" or nl == "UVFingerprint" then
@@ -208,9 +222,9 @@ local function detectUV()
     return false
 end
 
--- SLS: only exact anomaly objects
 local function detectSLS()
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         local nl = v.Name
         if nl == "Anomaly" or nl == "SLSAnomaly" or nl == "SLSAnomalyObject" then
             return true
@@ -219,9 +233,9 @@ local function detectSLS()
     return false
 end
 
--- Orbs: only exact ghost orb objects
 local function detectOrbs()
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         local nl = v.Name:lower()
         if nl == "ghostorb" or nl == "ghost orb" or nl == "ghostorbparticle" then
             return true
@@ -230,11 +244,11 @@ local function detectOrbs()
     return false
 end
 
--- Salt: only disturbed salt
 local function detectSalt()
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         if v.Name:lower() == "salt" and v:IsA("BasePart") then
-            if v.Transparency > 0.1 then return true end
+            if v.Transparency > 0.2 then return true end
         end
     end
     return false
@@ -243,6 +257,7 @@ end
 local function scanEMF()
     local bestVal, bestRoom = 0, "N/A"
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         if v:IsA("NumberValue") or v:IsA("IntValue") then
             local vn = v.Name:lower()
             if vn:find("emf") then
@@ -270,7 +285,8 @@ local function readThermometer()
             if tool:IsA("Tool") and tool.Name:lower():find("thermo",1,true) then
                 for _, d in ipairs(tool:GetDescendants()) do
                     if d:IsA("TextLabel") then
-                        local num = tonumber(d.Text:match("[-+]?%d+%.?%d*"))
+                        local txt = d.Text
+                        local num = tonumber(txt:match("[-+]?%d+%.?%d*"))
                         if num and num >= -50 and num <= 100 then
                             temp = num
                             break
@@ -286,6 +302,7 @@ end
 local function findHouseColdest()
     local bestT, bestN = nil, ""
     for _, v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         if v:IsA("NumberValue") or v:IsA("IntValue") then
             local vn = v.Name:lower()
             if vn:find("temp") or vn:find("thermo") then
@@ -365,6 +382,7 @@ end
 local function readJournalEvidence()
     local detected = {}
     for _, gui in ipairs(game.CoreGui:GetDescendants()) do
+        if isTarotOwned(gui) then continue end
         if gui:IsA("TextLabel") or gui:IsA("TextButton") then
             local txt = gui.Text:lower()
             if txt:find("emf") or txt:find("freezing") or txt:find("writing")
@@ -425,7 +443,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v33 Loaded")
+print("Tarot Hub v34 Loaded")
 
 -- ==================== HUNT BANNER ====================
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -795,6 +813,7 @@ local function addESP(part,label,kind,fullModel)
     if tracked[key] or not part:IsDescendantOf(workspace) then return end
     pcall(function()
         local hl = Instance.new("Highlight")
+        hl.Name = "TarotESP_HL"
         hl.Adornee = fullModel or part
         if kind=="ghost" then hl.FillColor=Color3.fromRGB(255,0,0) hl.OutlineColor=Color3.fromRGB(255,60,60)
         elseif kind=="room" then hl.FillColor=Color3.fromRGB(0,200,255) hl.OutlineColor=Color3.fromRGB(150,240,255)
@@ -804,12 +823,14 @@ local function addESP(part,label,kind,fullModel)
         hl.FillTransparency = 0.55
         hl.Parent = part
         local bb = Instance.new("BillboardGui")
+        bb.Name = "TarotESP_BB"
         bb.Adornee = part
         bb.Size = UDim2.new(0,200,0,32)
         bb.StudsOffset = Vector3.new(0,2.5,0)
         bb.AlwaysOnTop = true
         bb.Parent = part
         local t = Instance.new("TextLabel", bb)
+        t.Name = "TarotLabel"
         t.Size = UDim2.new(1,0,1,0)
         t.BackgroundTransparency = 1
         t.TextColor3 = kind=="ghost" and Color3.fromRGB(255,60,60) or kind=="room" and Color3.fromRGB(100,230,255) or kind=="orb" and Color3.fromRGB(100,255,180) or kind=="emf" and Color3.fromRGB(255,220,80) or Color3.fromRGB(255,80,140)
@@ -835,6 +856,7 @@ end
 local function scanESP()
     if espOn then
         for _,v in ipairs(workspace:GetDescendants()) do
+            if isTarotOwned(v) then continue end
             if CURSED[v.Name] and not blacklisted(v.Name) then
                 local p = getPart(v)
                 if p then addESP(p, v.Name, "cursed", v) end
@@ -843,6 +865,7 @@ local function scanESP()
     end
     if ghostOn then
         for _,v in ipairs(workspace:GetDescendants()) do
+            if isTarotOwned(v) then continue end
             if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
                 local p = getPart(v)
                 if p then addESP(p, v.Name, "ghost", v) end
@@ -854,6 +877,7 @@ end
 local function scanOrbs()
     if not orbOn then return end
     for _,v in ipairs(workspace:GetDescendants()) do
+        if isTarotOwned(v) then continue end
         local nl = v.Name:lower()
         if nl == "ghostorb" or nl == "ghost orb" then
             local p = getPart(v)
@@ -1079,6 +1103,7 @@ RunService.Heartbeat:Connect(function()
             lastHuntCheck = tick()
             local soundHunt = false
             for _,v in ipairs(game:GetDescendants()) do
+                if isTarotOwned(v) then continue end
                 if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
                     if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then
@@ -1089,6 +1114,7 @@ RunService.Heartbeat:Connect(function()
             local activeGhost = false
             local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
             for _,v in ipairs(workspace:GetDescendants()) do
+                if isTarotOwned(v) then continue end
                 if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
                     local p = getPart(v)
                     if p and myPos then
@@ -1131,6 +1157,7 @@ RunService.Heartbeat:Connect(function()
         lastObjectCheck = tick()
         local thrownCount = 0
         for _,v in ipairs(workspace:GetDescendants()) do
+            if isTarotOwned(v) then continue end
             if v:IsA("BasePart") and v.AssemblyLinearVelocity.Magnitude > 15 then
                 local nl = v.Name:lower()
                 if not nl:find("ghost") and not nl:find("player") then
