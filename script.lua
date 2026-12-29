@@ -68,6 +68,7 @@ local function isGhost(n)
     return false
 end
 
+-- Clean up old UI
 for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence"}) do
     local o = game.CoreGui:FindFirstChild(n)
     if o then o:Destroy() end
@@ -107,7 +108,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v29 Loaded")
+print("Tarot Hub v30 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -136,7 +137,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- UI (same v26 layout)
+-- UI
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -484,9 +485,9 @@ local evidenceOn = false
 local tracked, EvGui = {}, nil
 local coldestRoomName, coldestRoomTemp = "", 100
 local thermoTemp = nil
-local roomTrackedKey = nil
 local roomLocked = false
 local lockedRoomName, lockedRoomTemp, lockedRoomPart = "", 100, nil
+local huntActive, huntStart, lastHuntCheck, lastSeenHunt = false, 0, 0, 0
 
 local function getPart(v)
     if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
@@ -570,7 +571,7 @@ local function readThermometer()
                         if d:IsA("TextLabel") then
                             local txt = d.Text
                             local num = tonumber(txt:match("[-+]?%d+%.?%d*"))
-                            if num then temp = num break end
+                            if num and num >= -30 and num <= 99 then temp = num break end
                         end
                     end
                 end
@@ -580,7 +581,6 @@ local function readThermometer()
     return temp
 end
 
--- FIXED: ignore >=100 values, scan down to -30
 local function findHouseColdest()
     local bestT,bestP,bestN = nil,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -607,7 +607,6 @@ local function findHouseColdest()
     return bestP,bestT,bestN
 end
 
--- FIXED: never show 100, lock negative, use thermometer + house combine
 local function updateColdestRoom()
     local thermo = readThermometer()
     thermoTemp = thermo
@@ -693,7 +692,6 @@ local function scanOrbs()
     end
 end
 
--- FIXED GHOST WRITING: only YES if book has actual ink/text
 local function hasWritingEvidence()
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
@@ -960,8 +958,6 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         if EvGui then EvGui:Destroy() EvGui = nil end
     end
 end)
-
-local huntStart,huntActive,lastHuntCheck,lastSeenHunt = 0,false,0,0
 
 RunService.Heartbeat:Connect(function()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
