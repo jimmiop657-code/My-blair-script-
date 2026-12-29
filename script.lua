@@ -107,7 +107,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v26 Loaded")
+print("Tarot Hub v29 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -136,7 +136,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- UI
+-- UI (same v26 layout)
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -448,10 +448,10 @@ local GuessLbl = Instance.new("TextLabel", moreScroll)
 GuessLbl.Size = UDim2.new(1,-8,0,200)
 GuessLbl.Position = UDim2.new(0,4,0,yPos)
 GuessLbl.BackgroundTransparency = 1
-GuessLbl.TextColor3 = Color3.fromRGB(255,140,210)
+GuessLbl.TextColor3 = Color3.fromRGB(255,180,230)
 GuessLbl.Text = "Smart Helper: Scanning..."
 GuessLbl.Font = Enum.Font.GothamBold
-GuessLbl.TextSize = 12
+GuessLbl.TextSize = 11
 GuessLbl.TextWrapped = true
 GuessLbl.TextXAlignment = Enum.TextXAlignment.Left
 GuessLbl.TextYAlignment = Enum.TextYAlignment.Top
@@ -485,12 +485,8 @@ local tracked, EvGui = {}, nil
 local coldestRoomName, coldestRoomTemp = "", 100
 local thermoTemp = nil
 local roomTrackedKey = nil
-
--- ===== FREEZING ROOM FIX =====
 local roomLocked = false
-local lockedRoomName = ""
-local lockedRoomTemp = 100
-local lockedRoomPart = nil
+local lockedRoomName, lockedRoomTemp, lockedRoomPart = "", 100, nil
 
 local function getPart(v)
     if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
@@ -584,21 +580,25 @@ local function readThermometer()
     return temp
 end
 
--- Find coldest room from house
+-- FIXED: ignore >=100 values, scan down to -30
 local function findHouseColdest()
-    local bestT,bestP,bestN = 100,nil,""
+    local bestT,bestP,bestN = nil,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
         if v:IsA("NumberValue") or v:IsA("IntValue") then
             local vn = v.Name:lower()
             if vn:find("temp") or vn:find("thermo") then
                 local val = tonumber(v.Value)
-                if val and val < bestT and val >= -30 then
+                if val and val < 100 and val >= -30 then
                     local par = v.Parent
                     local full = par and par:GetFullName() or ""
                     local low = full:lower()
                     if not low:find("outside") and not low:find("van") and not low:find("lobby") then
                         local p = par and getPart(par)
-                        if p then bestT,bestP,bestN = val,p,par.Name end
+                        if p then
+                            if not bestT or val < bestT then
+                                bestT,bestP,bestN = val,p,par.Name
+                            end
+                        end
                     end
                 end
             end
@@ -607,59 +607,54 @@ local function findHouseColdest()
     return bestP,bestT,bestN
 end
 
--- FIXED: always fallback to thermometer reading if no house temp valid
+-- FIXED: never show 100, lock negative, use thermometer + house combine
 local function updateColdestRoom()
     local thermo = readThermometer()
     thermoTemp = thermo
+    local houseP, houseT, houseN = findHouseColdest()
 
-    local houseT, houseP, houseN = findHouseColdest()
-
-    -- If thermometer <= 0, lock it
     if thermo and thermo <= 0 then
-        if not roomLocked or thermo < lockedRoomTemp - 0.5 then
+        if not roomLocked or thermo < lockedRoomTemp - 0.3 then
             roomLocked = true
             lockedRoomTemp = thermo
-            lockedRoomName = houseN ~= "" and houseN or "Ghost Room"
+            lockedRoomName = (houseN ~= "" and houseN) or "Ghost Room"
             lockedRoomPart = houseP
-            coldestRoomName = lockedRoomName
-            coldestRoomTemp = lockedRoomTemp
         end
     elseif houseT and houseT <= 0 then
-        if not roomLocked or houseT < lockedRoomTemp - 0.5 then
+        if not roomLocked or houseT < lockedRoomTemp - 0.3 then
             roomLocked = true
             lockedRoomTemp = houseT
-            lockedRoomPart = houseP
             lockedRoomName = houseN
-            coldestRoomName = lockedRoomName
-            coldestRoomTemp = lockedRoomTemp
+            lockedRoomPart = houseP
         end
-    else
-        -- Normal: use house temp or thermometer whichever lower
-        if roomLocked then
-            coldestRoomName = lockedRoomName
-            coldestRoomTemp = lockedRoomTemp
-        elseif thermo and houseT then
-            if thermo < houseT then
-                coldestRoomTemp = thermo
-                coldestRoomName = houseN ~= "" and houseN or "Current"
-                lockedRoomPart = houseP
-            else
-                coldestRoomTemp = houseT
-                coldestRoomName = houseN
-                lockedRoomPart = houseP
-            end
-        elseif thermo then
+    end
+
+    if roomLocked then
+        coldestRoomName = lockedRoomName
+        coldestRoomTemp = lockedRoomTemp
+        return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
+    end
+
+    if thermo and houseT then
+        if thermo < houseT then
             coldestRoomTemp = thermo
-            coldestRoomName = "Thermometer"
-        elseif houseP then
+            coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
+            lockedRoomPart = houseP
+        else
             coldestRoomTemp = houseT
             coldestRoomName = houseN
             lockedRoomPart = houseP
-        else
-            -- no value found: show thermometer or 5.4 fallback instead of 100
-            coldestRoomTemp = thermo or 5.4
-            coldestRoomName = "N/A"
         end
+    elseif thermo then
+        coldestRoomTemp = thermo
+        coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
+    elseif houseT then
+        coldestRoomTemp = houseT
+        coldestRoomName = houseN
+        lockedRoomPart = houseP
+    else
+        coldestRoomTemp = 10.0
+        coldestRoomName = "N/A"
     end
 
     return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
@@ -696,6 +691,25 @@ local function scanOrbs()
             local p=getPart(v) if p then addESP(p,"ORB DETECTED","orb") end
         end
     end
+end
+
+-- FIXED GHOST WRITING: only YES if book has actual ink/text
+local function hasWritingEvidence()
+    for _,v in ipairs(workspace:GetDescendants()) do
+        local nl = v.Name:lower()
+        if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwritingbook",1,true) or nl=="ghostwriting" or nl=="writing" then
+            for _,d in ipairs(v:GetDescendants()) do
+                if d:IsA("TextLabel") or d:IsA("TextButton") then
+                    if #d.Text > 0 and d.Text:match("%a") then return true end
+                elseif d:IsA("StringValue") then
+                    if #d.Value > 0 and d.Value:match("%a") then return true end
+                elseif d:IsA("Decal") or d:IsA("Texture") then
+                    return true
+                end
+            end
+        end
+    end
+    return false
 end
 
 CursedBtn.MouseButton1Click:Connect(function()
@@ -739,11 +753,10 @@ HuntBtn.MouseButton1Click:Connect(function()
         huntActive = false
     else
         Banner.Visible = true
-        TimerLbl.Visible = true
+        TimerLbl.Visible = false
         Banner.BackgroundColor3 = Color3.fromRGB(240,240,240)
         BText.Text = "No Hunt Detected"
         BText.TextColor3 = Color3.fromRGB(80,80,80)
-        TimerLbl.Visible = false
     end
 end)
 RoomBtn.MouseButton1Click:Connect(function()
@@ -770,40 +783,17 @@ end)
 
 local function detectEvidenceStrict()
     local result = {EMF5=false, Writing=false, UV=false, SLS=false, GhostOrbs=false, SpiritBox=false, Water=false, Freezing=false}
-
+    result.Writing = hasWritingEvidence()
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name
-        if nl == "GhostWriting" or nl == "Writing" then result.Writing = true end
         if nl == "UVPrint" or nl == "Fingerprint" or nl == "Handprint" or nl == "Footprint" then result.UV = true end
         if nl == "Anomaly" or nl == "SLSAnomaly" or nl == "SLS" then result.SLS = true end
         if nl == "GhostOrb" or nl == "Orb" then result.GhostOrbs = true end
         if nl == "SpiritResponse" or nl == "SpiritBoxResponse" then result.SpiritBox = true end
     end
-
     local emfVal = scanEMF()
     if emfVal >= 5 then result.EMF5 = true end
-
-    local char = player.Character
-    local charPos = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position
-    for _,s in ipairs(game:GetDescendants()) do
-        if s:IsA("Sound") and s.IsPlaying then
-            local sn = s.Name:lower()
-            if sn:find("sink",1,true) or sn:find("tap",1,true) or sn:find("faucet",1,true) then
-                result.Water = true break
-            elseif sn:find("water",1,true) and not sn:find("rain",1,true) and not sn:find("weather",1,true) and not sn:find("ambient",1,true) then
-                local part = s.Parent
-                if part and part:IsA("BasePart") and charPos then
-                    if (part.Position - charPos).Magnitude < 50 then
-                        result.Water = true break
-                    end
-                end
-            end
-        end
-    end
-
-    if roomLocked or (thermoTemp and thermoTemp <= 0) or coldestRoomTemp <= 0 then
-        result.Freezing = true
-    end
+    if roomLocked or (thermoTemp and thermoTemp <= 0) or coldestRoomTemp <= 0 then result.Freezing = true end
     return result
 end
 
@@ -823,16 +813,14 @@ local function updateEvidence()
     if det.SLS then evidenceState.SLS = true end
     if det.GhostOrbs then evidenceState.GhostOrbs = true end
     if det.SpiritBox then evidenceState.SpiritBox = true end
-    if det.Water then evidenceState.Water = true end
     if det.Freezing then evidenceState.Freezing = true end
-
     syncMoreButtons()
-
     if evidenceOn and EvGui then
         local f = EvGui:FindFirstChild("Panel")
         if f then
+            local safeTemp = (coldestRoomTemp and coldestRoomTemp < 100) and coldestRoomTemp or 0
             local texts = {
-                "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", coldestRoomTemp),
+                "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", safeTemp),
                 "EMF 5: " .. (evidenceState.EMF5 and "YES" or "NO") .. " | " .. emfPartName,
                 "Writing: " .. (evidenceState.Writing and "YES" or "NO"),
                 "SLS: " .. (evidenceState.SLS and "YES" or "NO"),
@@ -939,8 +927,8 @@ EvidenceBtn.MouseButton1Click:Connect(function()
         EvGui.ResetOnSpawn = false
         local f = Instance.new("Frame", EvGui)
         f.Name = "Panel"
-        f.Size = UDim2.new(0,260,0,300)
-        f.Position = UDim2.new(0.5,-130,0.5,-150)
+        f.Size = UDim2.new(0,250,0,280)
+        f.Position = UDim2.new(0.5,-125,0.5,-140)
         f.BackgroundColor3 = Color3.fromRGB(18,6,28)
         f.BackgroundTransparency = 0.1
         f.Active = true
@@ -979,7 +967,6 @@ RunService.Heartbeat:Connect(function()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
 
-    -- HUNT DETECTION: only when sound OR visible ghost close/moving
     if huntOn then
         if tick()-lastHuntCheck > 0.5 then
             lastHuntCheck = tick()
@@ -987,12 +974,9 @@ RunService.Heartbeat:Connect(function()
             for _,v in ipairs(game:GetDescendants()) do
                 if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
-                    if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then
-                        soundHunt = true break
-                    end
+                    if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then soundHunt = true break end
                 end
             end
-
             local activeGhost = false
             local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
             for _,v in ipairs(workspace:GetDescendants()) do
@@ -1001,26 +985,16 @@ RunService.Heartbeat:Connect(function()
                     if p and myPos then
                         local isVisible = true
                         if v:IsA("Model") then
-                            for _,d in ipairs(v:GetDescendants()) do
-                                if d:IsA("BasePart") and d.Transparency >= 0.9 then
-                                    isVisible = false
-                                end
-                            end
-                        elseif v:IsA("BasePart") and v.Transparency >= 0.9 then
-                            isVisible = false
-                        end
+                            for _,d in ipairs(v:GetDescendants()) do if d:IsA("BasePart") and d.Transparency >= 0.9 then isVisible = false end end
+                        elseif v:IsA("BasePart") and v.Transparency >= 0.9 then isVisible = false end
                         if isVisible then
                             local dist = (p.Position - myPos).Magnitude
                             local vel = p.AssemblyLinearVelocity.Magnitude
-                            if dist < 45 or (dist < 70 and vel > 6) then
-                                activeGhost = true
-                                break
-                            end
+                            if dist < 45 or (dist < 70 and vel > 6) then activeGhost = true break end
                         end
                     end
                 end
             end
-
             if soundHunt or activeGhost then
                 lastSeenHunt = tick()
                 if not huntActive then
@@ -1059,10 +1033,7 @@ RunService.Heartbeat:Connect(function()
         end
         scanESP()
     end
-
     if orbOn and tick()%2<0.05 then scanOrbs() end
-
-    -- Freezing room update with FIXED fallback
     if roomOn and tick()%1<0.05 then
         local p,t,n = updateColdestRoom()
         if p then
@@ -1077,7 +1048,6 @@ RunService.Heartbeat:Connect(function()
             end
         end
     end
-
     if tick()%0.5<0.05 then
         updateEvidence()
         updateSmartHelper()
