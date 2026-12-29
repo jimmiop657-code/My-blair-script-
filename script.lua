@@ -964,7 +964,7 @@ RunService.Heartbeat:Connect(function()
             lastHuntCheck = tick()
             local soundHunt = false
             for _,v in ipairs(game:GetDescendants()) do
-                if v:IsA("Sound") and v:IsPlaying then
+                if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
                     if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then soundHunt = true break end
                 end
