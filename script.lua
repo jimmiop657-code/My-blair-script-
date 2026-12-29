@@ -107,7 +107,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v30 Loaded")
+print("Tarot Hub v31 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -136,7 +136,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- UI (same working v26 layout)
+-- UI (v26 layout)
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -537,7 +537,6 @@ local function readThermometer()
     return temp
 end
 
--- FIXED: scan -10..10 range for freezing check, ignore >=100
 local function findHouseColdest()
     local bestT,bestP,bestN = nil,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -552,7 +551,7 @@ local function findHouseColdest()
                     if not low:find("outside") and not low:find("van") and not low:find("lobby") then
                         local p = par and getPart(par)
                         if p then
-                            if not bestT or val < bestT then
+                            if bestT == nil or val < bestT then
                                 bestT,bestP,bestN = val,p,par.Name
                             end
                         end
@@ -568,52 +567,36 @@ local function updateColdestRoom()
     local thermo = readThermometer()
     thermoTemp = thermo
     local houseP, houseT, houseN = findHouseColdest()
-
-    -- Freezing check: <= 0 locks, 0..10 shows temp without freezing YES
     if thermo and thermo <= 0 then
         if not roomLocked or thermo < lockedRoomTemp - 0.3 then
-            roomLocked = true
-            lockedRoomTemp = thermo
+            roomLocked = true; lockedRoomTemp = thermo
             lockedRoomName = (houseN ~= "" and houseN) or "Ghost Room"
             lockedRoomPart = houseP
         end
     elseif houseT and houseT <= 0 then
         if not roomLocked or houseT < lockedRoomTemp - 0.3 then
-            roomLocked = true
-            lockedRoomTemp = houseT
-            lockedRoomName = houseN
-            lockedRoomPart = houseP
+            roomLocked = true; lockedRoomTemp = houseT
+            lockedRoomName = houseN; lockedRoomPart = houseP
         end
     end
-
     if roomLocked then
-        coldestRoomName = lockedRoomName
-        coldestRoomTemp = lockedRoomTemp
+        coldestRoomName = lockedRoomName; coldestRoomTemp = lockedRoomTemp
         return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
     end
-
     if thermo and houseT then
         if thermo < houseT then
-            coldestRoomTemp = thermo
-            coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
+            coldestRoomTemp = thermo; coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
             lockedRoomPart = houseP
         else
-            coldestRoomTemp = houseT
-            coldestRoomName = houseN
-            lockedRoomPart = houseP
+            coldestRoomTemp = houseT; coldestRoomName = houseN; lockedRoomPart = houseP
         end
     elseif thermo then
-        coldestRoomTemp = thermo
-        coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
+        coldestRoomTemp = thermo; coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
     elseif houseT then
-        coldestRoomTemp = houseT
-        coldestRoomName = houseN
-        lockedRoomPart = houseP
+        coldestRoomTemp = houseT; coldestRoomName = houseN; lockedRoomPart = houseP
     else
-        coldestRoomTemp = 10.0
-        coldestRoomName = "N/A"
+        coldestRoomTemp = 10.0; coldestRoomName = "N/A"
     end
-
     return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
 end
 
@@ -645,7 +628,6 @@ local function scanOrbs()
     end
 end
 
--- Helper: scan PlayerGui/Journal for evidence text/values
 local function scanJournalFor(keyword)
     local pg = player:FindFirstChild("PlayerGui")
     if not pg then return false end
@@ -659,7 +641,6 @@ local function scanJournalFor(keyword)
     return false
 end
 
--- Helper: is player holding tool with name
 local function holdingTool(keyword)
     local char = player.Character
     if not char then return false end
@@ -669,7 +650,6 @@ local function holdingTool(keyword)
     return false
 end
 
--- FIXED UV: journal + house + UV light held
 local function hasUVEvidence()
     if scanJournalFor("uv") or scanJournalFor("fingerprint") or scanJournalFor("handprint") then return true end
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -680,7 +660,6 @@ local function hasUVEvidence()
     return false
 end
 
--- FIXED WRITING: only if book has actual text/ink, or journal says writing
 local function hasWritingEvidence()
     if scanJournalFor("writing") then return true end
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -700,7 +679,6 @@ local function hasWritingEvidence()
     return false
 end
 
--- FIXED SPIRIT BOX: journal + response sound/whisper near player + holding spirit box
 local function hasSpiritBoxEvidence()
     if scanJournalFor("spirit box") or scanJournalFor("spiritbox") then return true end
     local char = player.Character
@@ -712,7 +690,7 @@ local function hasSpiritBoxEvidence()
                 local part = s.Parent
                 if part and part:IsA("BasePart") and myPos then
                     if (part.Position - myPos).Magnitude < 60 then return true end
-                elseif not part or not part:IsA("BasePart") then
+                else
                     return true
                 end
             end
@@ -727,18 +705,12 @@ local function hasSpiritBoxEvidence()
     return false
 end
 
--- Sanity tracking
 local function readSanity()
     for _,v in ipairs(player:GetDescendants()) do
         if v:IsA("NumberValue") or v:IsA("IntValue") or v:IsA("StringValue") then
             local n = v.Name:lower()
-            if n:find("sanity",1,true) then
-                return tostring(v.Value)
-            end
+            if n:find("sanity",1,true) then return tostring(v.Value) end
         end
-    end
-    for _,a in pairs(player:GetAttributes()) do
-        if type(a) == "number" and a <= 100 and a >= 0 then end
     end
     local san = player:GetAttribute("Sanity")
     if san then return tostring(san) end
@@ -864,20 +836,16 @@ local function updateSmartHelper()
     local confirmed = {}
     for k, v in pairs(evidenceState) do if v then table.insert(confirmed, k) end end
     if #confirmed > 3 then confirmed = {confirmed[1], confirmed[2], confirmed[3]} end
-
-    -- Auto hints: Yama (flicker), Poltergeist (thrown objects), Demon (high sanity + many hunts)
     local special = ""
     if flickerCount >= 3 then special = "Possible Yama (light flickers)\n" end
     if objectThrowCount >= 2 then special = special .. "Possible Poltergeist (objects moved)\n" end
     if huntCount >= 3 and tostring(playerSanity) ~= "N/A" and tonumber(playerSanity) and tonumber(playerSanity) >= 80 then
         special = special .. "Possible Demon (aggressive hunts + high sanity)\n"
     end
-
     if #confirmed == 0 then
         GuessLbl.Text = "Smart Helper: Scanning...\nSanity: "..playerSanity.."\n"..special
         return
     end
-
     local scores = {}
     for ghostName, ghostEvidences in pairs(GHOST_DATA) do
         local matchCount, mismatchCount = 0, 0
@@ -959,7 +927,6 @@ RunService.Heartbeat:Connect(function()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
 
-    -- Light flicker sound check for Yama
     if tick() - lastLightFlickerCheck > 1.0 then
         lastLightFlickerCheck = tick()
         for _,s in ipairs(game:GetDescendants()) do
@@ -971,7 +938,6 @@ RunService.Heartbeat:Connect(function()
                 end
             end
         end
-        -- Object throw check for Poltergeist
         for _,v in ipairs(workspace:GetDescendants()) do
             if v:IsA("BasePart") and (v.Name:lower():find("prop") or v.Name:lower():find("object") or v.Name:lower():find("item")) then
                 local old = lastObjectPositions[v]
@@ -988,7 +954,7 @@ RunService.Heartbeat:Connect(function()
             lastHuntCheck = tick()
             local soundHunt = false
             for _,v in ipairs(game:GetDescendants()) do
-                if v:IsA("Sound") and v:IsPlaying then
+                if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
                     if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then soundHunt = true break end
                 end
