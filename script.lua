@@ -1,3 +1,4 @@
+-- Tarot Hub v31 - Full Fixed & Enhanced
 print("Tarot Hub Loading...")
 
 local Players = game:GetService("Players")
@@ -6,6 +7,7 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
+-- ==================== GHOST EVIDENCE DATABASE ====================
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
     ["Demon"] = {"Freezing","Writing","SpiritBox"},
@@ -28,6 +30,28 @@ local GHOST_DATA = {
     ["Phantom"] = {"UV","GhostOrbs","SLS"},
     ["Oni"] = {"Writing","UV","SLS"},
     ["Krasue"] = {"Freezing","UV","EMF5"},
+}
+
+local GHOST_TRAITS = {
+    Demon = { huntSanity = 90, aggressive = true, crossWeak = true },
+    Poltergeist = { throwObjects = true, highInteraction = true },
+    Banshee = { targetOnly = true },
+    Wraith = { saltImmune = true, teleports = true },
+    Shade = { huntSanity = 35, shy = true },
+    Revenant = { chaseSpeed = "high", idleSpeed = "low" },
+    Mare = { darknessBoost = true, lightWeak = true },
+    Oni = { saltWeaken = true, crossWeaken = true, clumsy = true },
+    Phantom = { photoWeak = true, stealthy = true },
+    Jiangshi = { repeatInteractions = true, jumps = true },
+    Nook = { itemSteal = true, roamItems = true },
+    Vuult = { chargeBased = true },
+    Harrow = { roomBound = true, roomAggro = true },
+    Krasue = { fireWeak = true, anywhereHunt = true },
+    Lament = { noChaseSpeed = true },
+    Yama = { roamHeavy = true, incenseStun = true },
+    Spirit = { baseline = true },
+    ZoZo = { huntSanity = 80 },
+    Yurei = { noChaseSpeed = true },
 }
 
 local evidenceState = {
@@ -54,10 +78,8 @@ local CURSED = {
 
 local function blacklisted(n)
     n = n:lower()
-    return n:find("barrier",1,true) or n:find("node",1,true) or n:find("writingbook",1,true)
-        or n:find("writing book",1,true) or n:find("mesh",1,true) or n:find("spiritbox",1,true)
-        or n:find("spirit box",1,true) or n:find("ghostwriting",1,true)
-        or n:find("porcelain",1,true)
+    return n:find("barrier",1,true) or n:find("node",1,true)
+        or n:find("mesh",1,true) or n:find("porcelain",1,true)
 end
 
 local function isGhost(n)
@@ -68,13 +90,301 @@ local function isGhost(n)
     return false
 end
 
--- Clean up old UI
+local function getPart(v)
+    if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
+    if v:IsA("Model") then
+        local p = v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart",true)
+        if p and p.Position.Magnitude>0 then return p end
+    end
+    return nil
+end
+
+-- ==================== SANITY ====================
+local function getPlayerSanity()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("NumberValue") or v:IsA("IntValue") then
+            local nl = v.Name:lower()
+            if nl:find("sanity") and v.Value >= 0 and v.Value <= 100 then
+                return tonumber(v.Value)
+            end
+        end
+    end
+    for _, gui in ipairs(game.CoreGui:GetDescendants()) do
+        if gui:IsA("TextLabel") then
+            local txt = gui.Text
+            local num = tonumber(txt:match("(%d+)%%"))
+            if num and txt:lower():find("sanity") then
+                return num
+            end
+        end
+    end
+    return nil
+end
+
+local function getAverageSanity()
+    local s = getPlayerSanity()
+    return s or 100
+end
+
+-- ==================== EVIDENCE DETECTION ====================
+local function hasWritingEvidence()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        local nl = v.Name:lower()
+        if nl:find("writingbook",1,true) or nl:find("writing book",1,true)
+           or nl:find("ghostwritingbook",1,true) or nl == "ghostwriting" or nl == "writing" then
+            -- skip if it is inside player inventory
+            local inChar = false
+            local char = player.Character
+            if char then
+                for _, tool in ipairs(char:GetChildren()) do
+                    if tool:IsA("Tool") and (tool:IsAncestorOf(v) or tool == v) then
+                        inChar = true
+                        break
+                    end
+                end
+            end
+            if inChar then continue end
+
+            for _, d in ipairs(v:GetDescendants()) do
+                if d:IsA("TextLabel") or d:IsA("TextButton") then
+                    if #d.Text > 0 and d.Text:match("%a") and d.Text:lower() ~= "book" then
+                        return true
+                    end
+                elseif d:IsA("StringValue") then
+                    if #d.Value > 0 and d.Value:match("%a") then return true end
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function detectSpiritBox()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        local nl = v.Name:lower()
+        if nl == "spiritresponse" or nl == "spiritboxresponse" then return true end
+        if v:IsA("Sound") and v.IsPlaying then
+            local sn = v.Name:lower()
+            if sn:find("spirit",1,true) or sn:find("response",1,true) then
+                return true
+            end
+        end
+    end
+    local char = player.Character
+    if char then
+        for _, tool in ipairs(char:GetChildren()) do
+            if tool:IsA("Tool") and tool.Name:lower():find("spirit",1,true) then
+                for _, d in ipairs(tool:GetDescendants()) do
+                    if d:IsA("TextLabel") and #d.Text > 0 then
+                        local t = d.Text:lower()
+                        if t:find("here") or t:find("get out") or t:find("worship") then
+                            return true
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function detectUV()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        local nl = v.Name
+        if nl == "UVPrint" or nl == "Fingerprint" or nl == "Handprint"
+           or nl == "Footprint" or nl == "UV" or nl == "Ultraviolet" then
+            return true
+        end
+    end
+    return false
+end
+
+local function detectSLS()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        local nl = v.Name
+        if nl == "Anomaly" or nl == "SLSAnomaly" or nl == "SLS" then
+            return true
+        end
+    end
+    return false
+end
+
+local function detectOrbs()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        local nl = v.Name:lower()
+        if nl == "ghostorb" or nl == "ghost orb" or nl == "orb" then
+            return true
+        end
+    end
+    return false
+end
+
+local function detectSalt()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v.Name:lower():find("salt") and v:IsA("BasePart") then
+            if v.Transparency > 0.1 then return true end
+        end
+    end
+    return false
+end
+
+local function scanEMF()
+    local bestVal, bestRoom = 0, "N/A"
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("NumberValue") or v:IsA("IntValue") then
+            local vn = v.Name:lower()
+            if vn:find("emf") then
+                local val = tonumber(v.Value) or 0
+                if val > bestVal then
+                    bestVal = val
+                    bestRoom = v.Parent and v.Parent.Name or "N/A"
+                end
+            end
+        end
+    end
+    if bestVal >= 5 then
+        evidenceState.EMF5 = true
+        emfPartName = bestRoom
+    end
+    return bestVal
+end
+
+-- ==================== THERMOMETER / FREEZING ====================
+local function readThermometer()
+    local temp = nil
+    local char = player.Character
+    if char then
+        for _, tool in ipairs(char:GetChildren()) do
+            if tool:IsA("Tool") then
+                local tn = tool.Name:lower()
+                if tn:find("thermo",1,true) then
+                    for _, d in ipairs(tool:GetDescendants()) do
+                        if d:IsA("TextLabel") then
+                            local txt = d.Text
+                            local num = tonumber(txt:match("[-+]?%d+%.?%d*"))
+                            if num and num >= -50 and num <= 100 then
+                                temp = num
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return temp
+end
+
+local function findHouseColdest()
+    local bestT, bestN = nil, ""
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("NumberValue") or v:IsA("IntValue") then
+            local vn = v.Name:lower()
+            if vn:find("temp") or vn:find("thermo") then
+                local val = tonumber(v.Value)
+                if val and val < 100 and val >= -50 then
+                    local par = v.Parent
+                    local full = par and par:GetFullName() or ""
+                    local low = full:lower()
+                    if not low:find("outside") and not low:find("van") and not low:find("lobby") then
+                        if not bestT or val < bestT then
+                            bestT, bestN = val, par and par.Name or ""
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return bestT, bestN
+end
+
+local coldestRoomName, coldestRoomTemp = "", 100
+local roomLocked = false
+local lockedRoomName, lockedRoomTemp = "", 100
+local thermoTemp = nil
+
+local function updateColdestRoom()
+    local thermo = readThermometer()
+    thermoTemp = thermo
+    local houseT, houseN = findHouseColdest()
+
+    if thermo then
+        if thermo <= 0.10 then
+            if not roomLocked or thermo < lockedRoomTemp - 0.3 then
+                roomLocked = true
+                lockedRoomTemp = thermo
+                lockedRoomName = (houseN ~= "" and houseN) or "Ghost Room"
+            end
+        end
+    end
+
+    if houseT and houseT <= 0.10 then
+        if not roomLocked or houseT < lockedRoomTemp - 0.3 then
+            roomLocked = true
+            lockedRoomTemp = houseT
+            lockedRoomName = houseN
+        end
+    end
+
+    if roomLocked then
+        coldestRoomName = lockedRoomName
+        coldestRoomTemp = lockedRoomTemp
+        return coldestRoomTemp, coldestRoomName
+    end
+
+    if thermo and houseT then
+        if thermo < houseT then
+            coldestRoomTemp = thermo
+            coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
+        else
+            coldestRoomTemp = houseT
+            coldestRoomName = houseN
+        end
+    elseif thermo then
+        coldestRoomTemp = thermo
+        coldestRoomName = "Thermometer"
+    elseif houseT then
+        coldestRoomTemp = houseT
+        coldestRoomName = houseN
+    else
+        coldestRoomTemp = 10.0
+        coldestRoomName = "N/A"
+    end
+
+    return coldestRoomTemp, coldestRoomName
+end
+
+-- ==================== JOURNAL READING ====================
+local function readJournalEvidence()
+    local detected = {}
+    for _, gui in ipairs(game.CoreGui:GetDescendants()) do
+        if gui:IsA("TextLabel") or gui:IsA("TextButton") then
+            local txt = gui.Text:lower()
+            if txt:find("emf") or txt:find("freezing") or txt:find("writing")
+               or txt:find("uv") or txt:find("orb") or txt:find("spirit")
+               or txt:find("sls") then
+                if gui.BackgroundColor3.R > 0.5 and gui.BackgroundColor3.G > 0.5 then
+                    if txt:find("emf") then detected.EMF5 = true end
+                    if txt:find("writing") then detected.Writing = true end
+                    if txt:find("uv") then detected.UV = true end
+                    if txt:find("sls") then detected.SLS = true end
+                    if txt:find("orb") then detected.GhostOrbs = true end
+                    if txt:find("spirit") then detected.SpiritBox = true end
+                    if txt:find("freezing") then detected.Freezing = true end
+                end
+            end
+        end
+    end
+    return detected
+end
+
+-- ==================== CLEAN OLD UI ====================
 for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence"}) do
     local o = game.CoreGui:FindFirstChild(n)
     if o then o:Destroy() end
 end
 
--- LOADING
+-- ==================== LOADING ====================
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
 L.ResetOnSpawn = false
@@ -108,9 +418,9 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v30 Loaded")
+print("Tarot Hub v31 Loaded")
 
--- BANNER
+-- ==================== HUNT BANNER ====================
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
 BG.ResetOnSpawn = false
@@ -137,7 +447,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- UI
+-- ==================== MAIN UI ====================
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -169,25 +479,11 @@ Main.ZIndex = 2
 Main.ClipsDescendants = false
 Instance.new("UICorner",Main).CornerRadius = UDim.new(0,16)
 
-local Shadow = Instance.new("Frame", Main)
-Shadow.Size = UDim2.new(1,12,1,12)
-Shadow.Position = UDim2.new(0,6,0,8)
-Shadow.BackgroundColor3 = Color3.new(0,0,0)
-Shadow.BackgroundTransparency = 0.55
-Shadow.BorderSizePixel = 0
-Shadow.ZIndex = 1
-Instance.new("UICorner",Shadow).CornerRadius = UDim.new(0,16)
-
 local St = Instance.new("UIStroke", Main)
 St.Color = Color3.fromRGB(200,50,150)
 St.Thickness = 2.5
 St.Transparency = 0.1
 St.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-
-Main.Size = UDim2.new(0,0,0,0)
-Main.BackgroundTransparency = 1
-local openInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-TweenService:Create(Main, openInfo, {Size = UDim2.new(0,360,0,470), BackgroundTransparency = 0.15}):Play()
 
 local Header = Instance.new("Frame", Main)
 Header.Size = UDim2.new(1,0,0,46)
@@ -473,31 +769,20 @@ MoreTab.MouseButton1Click:Connect(function() show("More") end)
 Toggle.MouseButton1Click:Connect(function()
     Main.Visible = not Main.Visible
     Toggle.Text = Main.Visible and "-" or "+"
-    if Main.Visible then
-        Main.Size = UDim2.new(0,0,0,0)
-        Main.BackgroundTransparency = 1
-        TweenService:Create(Main, openInfo, {Size = UDim2.new(0,360,0,470), BackgroundTransparency = 0.15}):Play()
-    end
 end)
 
+-- ==================== STATE ====================
 local espOn, ghostOn, nvOn, roomOn, orbOn, huntOn = false, false, false, false, false, false
 local evidenceOn = false
 local tracked, EvGui = {}, nil
-local coldestRoomName, coldestRoomTemp = "", 100
-local thermoTemp = nil
-local roomLocked = false
-local lockedRoomName, lockedRoomTemp, lockedRoomPart = "", 100, nil
+local roomTrackedKey = nil
 local huntActive, huntStart, lastHuntCheck, lastSeenHunt = false, 0, 0, 0
+local lastHuntSanity = 100
+local huntTimes = {}
+local objectThrowCount = 0
+local lastObjectCheck = 0
 
-local function getPart(v)
-    if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
-    if v:IsA("Model") then
-        local p = v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart",true)
-        if p and p.Position.Magnitude>0 then return p end
-    end
-    return nil
-end
-
+-- ==================== ESP ====================
 local function addESP(part,label,kind,fullModel)
     local key = fullModel or part
     if tracked[key] or not part:IsDescendantOf(workspace) then return end
@@ -559,129 +844,6 @@ local function scanESP()
     end
 end
 
-local function readThermometer()
-    local temp = nil
-    local char = player.Character
-    if char then
-        for _,tool in ipairs(char:GetChildren()) do
-            if tool:IsA("Tool") then
-                local tn = tool.Name:lower()
-                if tn:find("thermo",1,true) then
-                    for _,d in ipairs(tool:GetDescendants()) do
-                        if d:IsA("TextLabel") then
-                            local txt = d.Text
-                            local num = tonumber(txt:match("[-+]?%d+%.?%d*"))
-                            if num and num >= -30 and num <= 99 then temp = num break end
-                        end
-                    end
-                end
-            end
-        end
-    end
-    return temp
-end
-
-local function findHouseColdest()
-    local bestT,bestP,bestN = nil,nil,""
-    for _,v in ipairs(workspace:GetDescendants()) do
-        if v:IsA("NumberValue") or v:IsA("IntValue") then
-            local vn = v.Name:lower()
-            if vn:find("temp") or vn:find("thermo") then
-                local val = tonumber(v.Value)
-                if val and val < 100 and val >= -30 then
-                    local par = v.Parent
-                    local full = par and par:GetFullName() or ""
-                    local low = full:lower()
-                    if not low:find("outside") and not low:find("van") and not low:find("lobby") then
-                        local p = par and getPart(par)
-                        if p then
-                            if not bestT or val < bestT then
-                                bestT,bestP,bestN = val,p,par.Name
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-    return bestP,bestT,bestN
-end
-
-local function updateColdestRoom()
-    local thermo = readThermometer()
-    thermoTemp = thermo
-    local houseP, houseT, houseN = findHouseColdest()
-
-    if thermo and thermo <= 0 then
-        if not roomLocked or thermo < lockedRoomTemp - 0.3 then
-            roomLocked = true
-            lockedRoomTemp = thermo
-            lockedRoomName = (houseN ~= "" and houseN) or "Ghost Room"
-            lockedRoomPart = houseP
-        end
-    elseif houseT and houseT <= 0 then
-        if not roomLocked or houseT < lockedRoomTemp - 0.3 then
-            roomLocked = true
-            lockedRoomTemp = houseT
-            lockedRoomName = houseN
-            lockedRoomPart = houseP
-        end
-    end
-
-    if roomLocked then
-        coldestRoomName = lockedRoomName
-        coldestRoomTemp = lockedRoomTemp
-        return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
-    end
-
-    if thermo and houseT then
-        if thermo < houseT then
-            coldestRoomTemp = thermo
-            coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
-            lockedRoomPart = houseP
-        else
-            coldestRoomTemp = houseT
-            coldestRoomName = houseN
-            lockedRoomPart = houseP
-        end
-    elseif thermo then
-        coldestRoomTemp = thermo
-        coldestRoomName = (houseN ~= "" and houseN) or "Thermometer"
-    elseif houseT then
-        coldestRoomTemp = houseT
-        coldestRoomName = houseN
-        lockedRoomPart = houseP
-    else
-        coldestRoomTemp = 10.0
-        coldestRoomName = "N/A"
-    end
-
-    return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
-end
-
-local function scanEMF()
-    local bestVal, bestPart, bestRoom = 0, nil, "N/A"
-    for _,v in ipairs(workspace:GetDescendants()) do
-        if v:IsA("NumberValue") or v:IsA("IntValue") then
-            local vn = v.Name:lower()
-            if vn:find("emf") then
-                local val = tonumber(v.Value) or 0
-                if val > bestVal then
-                    bestVal = val
-                    bestPart = v.Parent and getPart(v.Parent)
-                    bestRoom = v.Parent and v.Parent.Name or "N/A"
-                end
-            end
-        end
-    end
-    if bestVal >= 5 then
-        evidenceState.EMF5 = true
-        emfPartName = bestRoom
-        if bestPart then addESP(bestPart, "EMF 5 | " .. bestRoom, "emf") end
-    end
-    return bestVal, bestRoom
-end
-
 local function scanOrbs()
     if not orbOn then return end
     for _,v in ipairs(workspace:GetDescendants()) do
@@ -692,24 +854,99 @@ local function scanOrbs()
     end
 end
 
-local function hasWritingEvidence()
-    for _,v in ipairs(workspace:GetDescendants()) do
-        local nl = v.Name:lower()
-        if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwritingbook",1,true) or nl=="ghostwriting" or nl=="writing" then
-            for _,d in ipairs(v:GetDescendants()) do
-                if d:IsA("TextLabel") or d:IsA("TextButton") then
-                    if #d.Text > 0 and d.Text:match("%a") then return true end
-                elseif d:IsA("StringValue") then
-                    if #d.Value > 0 and d.Value:match("%a") then return true end
-                elseif d:IsA("Decal") or d:IsA("Texture") then
-                    return true
-                end
-            end
-        end
+-- ==================== EVIDENCE UI ====================
+local function syncMoreButtons()
+    for key, data in pairs(evButtons) do
+        local on = evidenceState[key] or false
+        data.btn.Text = data.label .. ": " .. (on and "YES" or "NO")
+        data.btn.BackgroundColor3 = on and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
     end
-    return false
 end
 
+local function updateEvidencePanel()
+    if not evidenceOn or not EvGui then return end
+    local f = EvGui:FindFirstChild("Panel")
+    if not f then return end
+    local safeTemp = (coldestRoomTemp and coldestRoomTemp < 100) and coldestRoomTemp or 0
+    local texts = {
+        "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", safeTemp),
+        "EMF 5: " .. (evidenceState.EMF5 and "YES" or "NO") .. " | " .. emfPartName,
+        "Writing: " .. (evidenceState.Writing and "YES" or "NO"),
+        "SLS: " .. (evidenceState.SLS and "YES" or "NO"),
+        "UV: " .. (evidenceState.UV and "YES" or "NO"),
+        "Orbs: " .. (evidenceState.GhostOrbs and "YES" or "NO"),
+        "Spirit: " .. (evidenceState.SpiritBox and "YES" or "NO"),
+    }
+    for i, txt in ipairs(texts) do
+        local l = f:FindFirstChild("Line"..i)
+        if l then l.Text = txt end
+    end
+end
+
+local function updateSmartHelper()
+    local confirmed = {}
+    for k, v in pairs(evidenceState) do
+        if v then table.insert(confirmed, k) end
+    end
+    if #confirmed > 3 then
+        confirmed = {confirmed[1], confirmed[2], confirmed[3]}
+    end
+
+    local scores = {}
+    for ghostName, ghostEvidences in pairs(GHOST_DATA) do
+        local matchCount, mismatchCount = 0, 0
+        for _, ev in ipairs(ghostEvidences) do
+            if evidenceState[ev] then matchCount = matchCount + 1 else mismatchCount = mismatchCount + 1 end
+        end
+        for ev, isOn in pairs(evidenceState) do
+            if isOn then
+                local found = false
+                for _, gev in ipairs(ghostEvidences) do
+                    if gev == ev then found = true break end
+                end
+                if not found then mismatchCount = mismatchCount + 1 end
+            end
+        end
+
+        local behaviorBonus = 0
+        if ghostName == "Demon" and lastHuntSanity >= 85 then behaviorBonus = behaviorBonus + 30 end
+        if ghostName == "Demon" and #huntTimes >= 3 then behaviorBonus = behaviorBonus + 25 end
+        if ghostName == "Poltergeist" and objectThrowCount >= 2 then behaviorBonus = behaviorBonus + 20 end
+        if ghostName == "Wraith" and evidenceState.Salt then behaviorBonus = behaviorBonus - 15 end
+        if ghostName == "Shade" and #huntTimes == 0 and lastHuntSanity < 50 then behaviorBonus = behaviorBonus + 10 end
+
+        table.insert(scores, {
+            name=ghostName,
+            match=matchCount,
+            mismatch=mismatchCount,
+            total=#ghostEvidences,
+            bonus=behaviorBonus
+        })
+    end
+
+    table.sort(scores, function(a,b)
+        local sa = a.match * 10 + a.bonus - a.mismatch * 5
+        local sb = b.match * 10 + b.bonus - b.mismatch * 5
+        return sa > sb
+    end)
+
+    local topMatches = {}
+    for i=1,math.min(5,#scores) do
+        if scores[i].match >= 1 or scores[i].bonus > 0 then
+            table.insert(topMatches, scores[i].name .. " (" .. scores[i].match .. "/" .. scores[i].total .. ")")
+        end
+    end
+
+    local text = "Confirmed: " .. (#confirmed > 0 and table.concat(confirmed, ", ") or "None") .. "\n"
+    text = text .. "EMF Part: " .. emfPartName .. "\n"
+    text = text .. "Last Hunt Sanity: " .. string.format("%.0f%%", lastHuntSanity) .. "\n"
+    text = text .. "Possible: " .. (#topMatches > 0 and table.concat(topMatches, ", ") or "None yet") .. "\n"
+    text = text .. "Hunts (5min): " .. #huntTimes .. " | Throws: " .. objectThrowCount .. "\n"
+    text = text .. "You decide the final ghost."
+    GuessLbl.Text = text
+end
+
+-- ==================== BUTTONS ====================
 CursedBtn.MouseButton1Click:Connect(function()
     espOn = not espOn
     CursedBtn.Text = espOn and "Cursed Items ESP: ON" or "Cursed Items ESP: OFF"
@@ -763,12 +1000,15 @@ RoomBtn.MouseButton1Click:Connect(function()
     RoomBtn.BackgroundColor3 = roomOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(45,20,75)
     clearRoomESP()
     roomLocked = false
-    lockedRoomPart = nil
+    lockedRoomTemp = 100
     if roomOn then
-        local p,t,n = updateColdestRoom()
-        if p then
-            addESP(p, string.format("%s | %.1f C", n, t), "room")
-            roomTrackedKey = p
+        local t,n = updateColdestRoom()
+        if n ~= "N/A" then
+            local p = getPart(workspace:FindFirstChild(n, true))
+            if p then
+                addESP(p, string.format("%s | %.1f C", n, t), "room")
+                roomTrackedKey = p
+            end
         end
     end
 end)
@@ -778,141 +1018,6 @@ OrbBtn.MouseButton1Click:Connect(function()
     OrbBtn.BackgroundColor3 = orbOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(45,20,75)
     if orbOn then scanOrbs() end
 end)
-
-local function detectEvidenceStrict()
-    local result = {EMF5=false, Writing=false, UV=false, SLS=false, GhostOrbs=false, SpiritBox=false, Water=false, Freezing=false}
-    result.Writing = hasWritingEvidence()
-    for _,v in ipairs(workspace:GetDescendants()) do
-        local nl = v.Name
-        if nl == "UVPrint" or nl == "Fingerprint" or nl == "Handprint" or nl == "Footprint" then result.UV = true end
-        if nl == "Anomaly" or nl == "SLSAnomaly" or nl == "SLS" then result.SLS = true end
-        if nl == "GhostOrb" or nl == "Orb" then result.GhostOrbs = true end
-        if nl == "SpiritResponse" or nl == "SpiritBoxResponse" then result.SpiritBox = true end
-    end
-    local emfVal = scanEMF()
-    if emfVal >= 5 then result.EMF5 = true end
-    if roomLocked or (thermoTemp and thermoTemp <= 0) or coldestRoomTemp <= 0 then result.Freezing = true end
-    return result
-end
-
-local function syncMoreButtons()
-    for key, data in pairs(evButtons) do
-        local on = evidenceState[key] or false
-        data.btn.Text = data.label .. ": " .. (on and "YES" or "NO")
-        data.btn.BackgroundColor3 = on and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
-    end
-end
-
-local function updateEvidence()
-    local det = detectEvidenceStrict()
-    if det.EMF5 then evidenceState.EMF5 = true end
-    if det.Writing then evidenceState.Writing = true end
-    if det.UV then evidenceState.UV = true end
-    if det.SLS then evidenceState.SLS = true end
-    if det.GhostOrbs then evidenceState.GhostOrbs = true end
-    if det.SpiritBox then evidenceState.SpiritBox = true end
-    if det.Freezing then evidenceState.Freezing = true end
-    syncMoreButtons()
-    if evidenceOn and EvGui then
-        local f = EvGui:FindFirstChild("Panel")
-        if f then
-            local safeTemp = (coldestRoomTemp and coldestRoomTemp < 100) and coldestRoomTemp or 0
-            local texts = {
-                "Freezing: " .. (evidenceState.Freezing and "YES" or "NO") .. string.format(" (%.1f C)", safeTemp),
-                "EMF 5: " .. (evidenceState.EMF5 and "YES" or "NO") .. " | " .. emfPartName,
-                "Writing: " .. (evidenceState.Writing and "YES" or "NO"),
-                "SLS: " .. (evidenceState.SLS and "YES" or "NO"),
-                "UV: " .. (evidenceState.UV and "YES" or "NO"),
-                "Orbs: " .. (evidenceState.GhostOrbs and "YES" or "NO"),
-                "Spirit: " .. (evidenceState.SpiritBox and "YES" or "NO"),
-            }
-            for i, txt in ipairs(texts) do
-                local l = f:FindFirstChild("Line"..i)
-                if l then l.Text = txt end
-            end
-        end
-    end
-end
-
-local function updateSmartHelper()
-    local confirmed = {}
-    for k, v in pairs(evidenceState) do
-        if v then table.insert(confirmed, k) end
-    end
-    if #confirmed > 3 then
-        confirmed = {confirmed[1], confirmed[2], confirmed[3]}
-    end
-    if #confirmed == 0 then
-        GuessLbl.Text = "Smart Helper: Scanning...\n\nNo evidences confirmed yet."
-        return
-    end
-
-    local scores = {}
-    for ghostName, ghostEvidences in pairs(GHOST_DATA) do
-        local matchCount, mismatchCount = 0, 0
-        for _, ev in ipairs(ghostEvidences) do
-            if evidenceState[ev] then matchCount = matchCount + 1 else mismatchCount = mismatchCount + 1 end
-        end
-        for ev, isOn in pairs(evidenceState) do
-            if isOn then
-                local found = false
-                for _, gev in ipairs(ghostEvidences) do
-                    if gev == ev then found = true break end
-                end
-                if not found then mismatchCount = mismatchCount + 1 end
-            end
-        end
-        table.insert(scores, {name=ghostName, match=matchCount, mismatch=mismatchCount, total=#ghostEvidences})
-    end
-
-    table.sort(scores, function(a,b)
-        if a.match ~= b.match then return a.match > b.match end
-        return a.mismatch < b.mismatch
-    end)
-
-    local topMatches = {}
-    for i=1,math.min(4,#scores) do
-        if scores[i].match >= 2 then
-            table.insert(topMatches, scores[i].name .. " (" .. scores[i].match .. "/" .. scores[i].total .. ")")
-        end
-    end
-
-    local reminderSet = {}
-    for i=1,math.min(3,#scores) do
-        local gname = scores[i].name
-        local evs = GHOST_DATA[gname]
-        if evs then
-            for _, ev in ipairs(evs) do
-                if not evidenceState[ev] then
-                    reminderSet[ev] = (reminderSet[ev] or 0) + 1
-                end
-            end
-        end
-    end
-    local reminders = {}
-    for ev, count in pairs(reminderSet) do
-        table.insert(reminders, ev)
-    end
-
-    local excluded = {}
-    for i=1,#scores do
-        if scores[i].match == 0 then
-            table.insert(excluded, scores[i].name)
-        end
-    end
-
-    local text = "Confirmed: " .. table.concat(confirmed, ", ") .. "\n"
-    text = text .. "EMF Part: " .. emfPartName .. "\n"
-    text = text .. "Possible: " .. (#topMatches > 0 and table.concat(topMatches, ", ") or "None yet") .. "\n"
-    if #reminders > 0 then
-        text = text .. "Check next: " .. table.concat(reminders, ", ") .. "\n"
-    end
-    if #excluded > 0 then
-        text = text .. "Excluded: " .. table.concat(excluded, ", ") .. "\n"
-    end
-    text = text .. "You decide the final ghost."
-    GuessLbl.Text = text
-end
 
 EvidenceBtn.MouseButton1Click:Connect(function()
     evidenceOn = not evidenceOn
@@ -953,12 +1058,13 @@ EvidenceBtn.MouseButton1Click:Connect(function()
             l.TextSize = 13
             y = y + 26
         end
-        updateEvidence()
+        updateEvidencePanel()
     else
         if EvGui then EvGui:Destroy() EvGui = nil end
     end
 end)
 
+-- ==================== MAIN LOOP ====================
 RunService.Heartbeat:Connect(function()
     local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if h and h.WalkSpeed ~= curSpeed then h.WalkSpeed = curSpeed end
@@ -970,7 +1076,9 @@ RunService.Heartbeat:Connect(function()
             for _,v in ipairs(game:GetDescendants()) do
                 if v:IsA("Sound") and v.IsPlaying then
                     local nl = v.Name:lower()
-                    if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then soundHunt = true break end
+                    if nl:find("dub",1,true) or nl:find("heart",1,true) or nl:find("hunt",1,true) then
+                        soundHunt = true break
+                    end
                 end
             end
             local activeGhost = false
@@ -979,15 +1087,9 @@ RunService.Heartbeat:Connect(function()
                 if (v:IsA("Model") or v:IsA("BasePart")) and isGhost(v.Name) and not blacklisted(v.Name) then
                     local p = getPart(v)
                     if p and myPos then
-                        local isVisible = true
-                        if v:IsA("Model") then
-                            for _,d in ipairs(v:GetDescendants()) do if d:IsA("BasePart") and d.Transparency >= 0.9 then isVisible = false end end
-                        elseif v:IsA("BasePart") and v.Transparency >= 0.9 then isVisible = false end
-                        if isVisible then
-                            local dist = (p.Position - myPos).Magnitude
-                            local vel = p.AssemblyLinearVelocity.Magnitude
-                            if dist < 45 or (dist < 70 and vel > 6) then activeGhost = true break end
-                        end
+                        local dist = (p.Position - myPos).Magnitude
+                        local vel = p.AssemblyLinearVelocity.Magnitude
+                        if dist < 45 or (dist < 70 and vel > 6) then activeGhost = true break end
                     end
                 end
             end
@@ -996,6 +1098,11 @@ RunService.Heartbeat:Connect(function()
                 if not huntActive then
                     huntActive = true
                     huntStart = tick()
+                    lastHuntSanity = getAverageSanity()
+                    table.insert(huntTimes, tick())
+                    while #huntTimes > 0 and tick() - huntTimes[1] > 300 do
+                        table.remove(huntTimes, 1)
+                    end
                     Banner.BackgroundColor3 = Color3.fromRGB(180,10,30)
                     BText.Text = "GHOST IS HUNTING"
                     BText.TextColor3 = Color3.new(1,1,1)
@@ -1010,43 +1117,68 @@ RunService.Heartbeat:Connect(function()
                 TimerLbl.Text = ""
             end
         end
-        if huntActive then TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart) end
+        if huntActive then
+            TimerLbl.Text = string.format("Hunting: %.0fs", tick()-huntStart)
+        end
     end
 
-    if (espOn or ghostOn) and tick()%1<0.05 then
-        for key,d in pairs(tracked) do
-            if not d.part or not d.part.Parent then
-                pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end)
-                tracked[key] = nil
-            else
-                if d.label and isGhost(d.part.Name) then
-                    local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
-                    local dist = myPos and (d.part.Position - myPos).Magnitude or 0
-                    local vel = d.part.AssemblyLinearVelocity.Magnitude
-                    d.label.Text = string.format("%s | %d studs | Spd:%d", d.part.Name, dist, vel)
+    if tick()-lastObjectCheck > 1 then
+        lastObjectCheck = tick()
+        local thrownCount = 0
+        for _,v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and v.AssemblyLinearVelocity.Magnitude > 15 then
+                local nl = v.Name:lower()
+                if not nl:find("ghost") and not nl:find("player") then
+                    thrownCount = thrownCount + 1
                 end
             end
         end
+        if thrownCount >= 3 then
+            objectThrowCount = objectThrowCount + 1
+        end
+    end
+
+    if tick()%0.5 < 0.05 then
+        local det = {
+            EMF5 = scanEMF() >= 5,
+            Writing = hasWritingEvidence(),
+            UV = detectUV(),
+            SLS = detectSLS(),
+            GhostOrbs = detectOrbs(),
+            SpiritBox = detectSpiritBox(),
+            Salt = detectSalt(),
+        }
+        local journal = readJournalEvidence()
+        for k,v in pairs(journal) do
+            if v then det[k] = true end
+        end
+        if det.EMF5 then evidenceState.EMF5 = true end
+        if det.Writing then evidenceState.Writing = true end
+        if det.UV then evidenceState.UV = true end
+        if det.SLS then evidenceState.SLS = true end
+        if det.GhostOrbs then evidenceState.GhostOrbs = true end
+        if det.SpiritBox then evidenceState.SpiritBox = true end
+        if det.Salt then evidenceState.Salt = true end
+
+        local temp, room = updateColdestRoom()
+        if temp and temp <= 0.10 then evidenceState.Freezing = true end
+
+        syncMoreButtons()
+        updateEvidencePanel()
+        updateSmartHelper()
+    end
+
+    if (espOn or ghostOn) and tick()%1 < 0.05 then
         scanESP()
     end
-    if orbOn and tick()%2<0.05 then scanOrbs() end
-    if roomOn and tick()%1<0.05 then
-        local p,t,n = updateColdestRoom()
-        if p then
-            if roomTrackedKey ~= p then
-                clearRoomESP()
-                addESP(p,string.format("%s | %.1f C",n,t),"room")
-                roomTrackedKey = p
-            else
-                if tracked[p] and tracked[p].label then
-                    tracked[p].label.Text = string.format("%s | %.1f C", n, t)
-                end
+    if orbOn and tick()%2 < 0.05 then scanOrbs() end
+    if roomOn and tick()%1 < 0.05 then
+        local t,n = updateColdestRoom()
+        if n ~= "N/A" and roomTrackedKey then
+            if tracked[roomTrackedKey] and tracked[roomTrackedKey].label then
+                tracked[roomTrackedKey].label.Text = string.format("%s | %.1f C", n, t)
             end
         end
-    end
-    if tick()%0.5<0.05 then
-        updateEvidence()
-        updateSmartHelper()
     end
 end)
 
