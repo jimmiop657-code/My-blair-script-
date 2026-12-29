@@ -1,4 +1,4 @@
--- Tarot Hub v32 - Strict Evidence, Freezing Fix, Ghost ESP Distance, AI Guesser Fix
+-- Tarot Hub v33 - Strict Evidence Scanner, Freezing Fix, Ghost ESP Distance, AI Guesser
 print("Tarot Hub Loading...")
 
 local Players = game:GetService("Players")
@@ -125,11 +125,13 @@ local function getAverageSanity()
 end
 
 -- ==================== STRICT EVIDENCE DETECTION ====================
+-- Writing: book must be outside inventory AND have actual text/ink
 local function hasWritingEvidence()
     for _, v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
-        if nl == "ghostwriting" or nl == "ghost writing" or nl == "writingbook" or nl == "ghostwritingbook" then
-            -- ignore book inside inventory
+        if nl == "ghostwriting" or nl == "ghost writing" or nl == "writingbook"
+           or nl == "ghostwritingbook" or nl == "ghost writing book" then
+            -- check if in player's backpack/character (tool)
             local inChar = false
             local char = player.Character
             if char then
@@ -144,12 +146,14 @@ local function hasWritingEvidence()
 
             for _, d in ipairs(v:GetDescendants()) do
                 if d:IsA("TextLabel") or d:IsA("TextButton") then
-                    if #d.Text > 0 and d.Text:match("%a") and d.Text:lower() ~= "book" then return true end
+                    if #d.Text > 0 and d.Text:match("%a") and d.Text:lower() ~= "book" then
+                        return true
+                    end
                 elseif d:IsA("StringValue") then
                     if #d.Value > 0 and d.Value:match("%a") then return true end
                 elseif d:IsA("Decal") or d:IsA("Texture") then
-                    -- Only count if the book is placed in the world and has an active ink texture
-                    if d.Transparency < 1 then return true end
+                    -- only count if ink decal is visible (transparency < 1)
+                    if d.Transparency < 0.95 then return true end
                 end
             end
         end
@@ -157,23 +161,33 @@ local function hasWritingEvidence()
     return false
 end
 
+-- Spirit Box: only if response object or response sound is playing
 local function detectSpiritBox()
     for _, v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
-        if nl == "spiritresponse" or nl == "spiritboxresponse" then return true end
+        if nl == "spiritresponse" or nl == "spiritboxresponse"
+           or nl == "spiritboxanswer" then
+            return true
+        end
         if v:IsA("Sound") and v.IsPlaying then
             local sn = v.Name:lower()
-            if sn:find("spirit",1,true) or sn:find("response",1,true) then return true end
+            if sn == "spiritresponse" or sn == "spiritboxresponse"
+               or sn:find("spiritbox",1,true) then
+                return true
+            end
         end
     end
+    -- check Spirit Box tool text only if it contains exact response words
     local char = player.Character
     if char then
         for _, tool in ipairs(char:GetChildren()) do
-            if tool:IsA("Tool") and tool.Name:lower():find("spirit",1,true) then
+            if tool:IsA("Tool") and tool.Name:lower():find("spiritbox",1,true) then
                 for _, d in ipairs(tool:GetDescendants()) do
                     if d:IsA("TextLabel") and #d.Text > 0 then
                         local t = d.Text:lower()
-                        if t:find("here") or t:find("get out") or t:find("worship") then return true end
+                        if t:find("here") or t:find("get out") or t:find("worship") then
+                            return true
+                        end
                     end
                 end
             end
@@ -182,31 +196,41 @@ local function detectSpiritBox()
     return false
 end
 
+-- UV: only exact UV-related objects
 local function detectUV()
     for _, v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name
         if nl == "UVPrint" or nl == "Fingerprint" or nl == "Handprint"
-           or nl == "Footprint" or nl == "Ultraviolet" then return true end
+           or nl == "Footprint" or nl == "Ultraviolet" or nl == "UVFingerprint" then
+            return true
+        end
     end
     return false
 end
 
+-- SLS: only exact anomaly objects
 local function detectSLS()
     for _, v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name
-        if nl == "Anomaly" or nl == "SLSAnomaly" then return true end
+        if nl == "Anomaly" or nl == "SLSAnomaly" or nl == "SLSAnomalyObject" then
+            return true
+        end
     end
     return false
 end
 
+-- Orbs: only exact ghost orb objects
 local function detectOrbs()
     for _, v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
-        if nl == "ghostorb" or nl == "ghost orb" then return true end
+        if nl == "ghostorb" or nl == "ghost orb" or nl == "ghostorbparticle" then
+            return true
+        end
     end
     return false
 end
 
+-- Salt: only disturbed salt
 local function detectSalt()
     for _, v in ipairs(workspace:GetDescendants()) do
         if v.Name:lower() == "salt" and v:IsA("BasePart") then
@@ -292,7 +316,6 @@ local function updateColdestRoom()
     thermoTemp = thermo
     local houseT, houseN = findHouseColdest()
 
-    -- Freezing threshold: <= 0.5 C
     if thermo then
         if thermo <= 0.5 then
             if not roomLocked or thermo < lockedRoomTemp - 0.2 then
@@ -402,7 +425,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v32 Loaded")
+print("Tarot Hub v33 Loaded")
 
 -- ==================== HUNT BANNER ====================
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -868,7 +891,7 @@ local function updateEvidencePanel()
     end
 end
 
--- ==================== AI GUESSER FIX ====================
+-- ==================== AI GUESSER ====================
 local function updateSmartHelper()
     local confirmed = {}
     for k, v in pairs(evidenceState) do
@@ -884,7 +907,6 @@ local function updateSmartHelper()
         for _, ev in ipairs(ghostEvidences) do
             if evidenceState[ev] then matchCount = matchCount + 1 else mismatchCount = mismatchCount + 1 end
         end
-        -- extra mismatch if an ON evidence is not part of the ghost
         for ev, isOn in pairs(evidenceState) do
             if isOn then
                 local found = false
@@ -894,7 +916,6 @@ local function updateSmartHelper()
                 if not found then mismatchCount = mismatchCount + 1 end
             end
         end
-
         local behaviorBonus = 0
         if ghostName == "Demon" and lastHuntSanity >= 85 then behaviorBonus = behaviorBonus + 30 end
         if ghostName == "Demon" and #huntTimes >= 3 then behaviorBonus = behaviorBonus + 25 end
@@ -902,7 +923,6 @@ local function updateSmartHelper()
         if ghostName == "Wraith" and evidenceState.Salt then behaviorBonus = behaviorBonus - 15 end
         if ghostName == "Shade" and #huntTimes == 0 and lastHuntSanity < 50 then behaviorBonus = behaviorBonus + 10 end
 
-        -- Only include if not too many mismatches
         table.insert(scores, {
             name=ghostName, match=matchCount, mismatch=mismatchCount,
             total=#ghostEvidences, bonus=behaviorBonus
@@ -1107,7 +1127,6 @@ RunService.Heartbeat:Connect(function()
         end
     end
 
-    -- object throw tracking
     if tick()-lastObjectCheck > 1 then
         lastObjectCheck = tick()
         local thrownCount = 0
@@ -1124,7 +1143,6 @@ RunService.Heartbeat:Connect(function()
         end
     end
 
-    -- Evidence Update + AI
     if tick()%0.5 < 0.05 then
         local det = {
             EMF5 = scanEMF() >= 5,
@@ -1156,10 +1174,8 @@ RunService.Heartbeat:Connect(function()
         updateSmartHelper()
     end
 
-    -- ESP + Ghost Distance Update
     if (espOn or ghostOn) and tick()%0.5 < 0.05 then
         scanESP()
-        -- Update ghost labels with distance and speed
         for key, d in pairs(tracked) do
             if d.part and d.part.Parent then
                 if d.label and isGhost(d.part.Name) then
@@ -1185,7 +1201,6 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- ==================== UNLOAD ====================
 RemoveBtn.MouseButton1Click:Connect(function()
     for _,d in pairs(tracked) do
         pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end)
