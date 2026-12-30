@@ -34,9 +34,11 @@ local evidenceState = {
     EMF5=false, Freezing=false, Writing=false, UV=false,
     GhostOrbs=false, SpiritBox=false, SLS=false, Water=false, Salt=false,
 }
+local manualEv = {} -- stores manual overrides so auto-scan won't flip them back
 local emfPartName = "N/A"
 local playerSanity = "N/A"
 local flickerCount, objectThrowCount, huntCount = 0, 0, 0
+local singingDetected = false
 
 local GHOSTS = {
     "harbinger","clown","dreamlurker","ghost","martyr","cryptic",
@@ -74,7 +76,7 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
     if o then o:Destroy() end
 end
 
--- State variables declared early
+-- State variables
 local espOn, ghostOn, nvOn, roomOn, orbOn, huntOn = false, false, false, false, false, false
 local evidenceOn = false
 local tracked, EvGui = {}, nil
@@ -121,7 +123,7 @@ Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
 TweenService:Create(LFill, TweenInfo.new(3.5), {Size = UDim2.new(1,0,1,0)}):Play()
 task.wait(4.0)
 L:Destroy()
-print("Tarot Hub v39 Loaded")
+print("Tarot Hub v40 Loaded")
 
 -- BANNER
 local BG = Instance.new("ScreenGui", game.CoreGui)
@@ -150,7 +152,7 @@ TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 14
 TimerLbl.Visible = false
 
--- UI (v26 layout, ZIndex fixed)
+-- UI (same v26/v39 layout)
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
 Gui.ResetOnSpawn = false
@@ -414,6 +416,7 @@ for _, item in ipairs(evList) do
     Instance.new("UICorner",btn).CornerRadius = UDim.new(0,6)
     btn.MouseButton1Click:Connect(function()
         evidenceState[key] = not (evidenceState[key] or false)
+        manualEv[key] = evidenceState[key] -- save manual override
         btn.Text = label .. ": " .. (evidenceState[key] and "YES" or "NO")
         btn.BackgroundColor3 = evidenceState[key] and Color3.fromRGB(35,140,100) or Color3.fromRGB(50,20,80)
     end)
@@ -530,8 +533,11 @@ local function readThermometer()
                 local tn = tool.Name:lower()
                 if tn:find("thermo",1,true) then
                     for _,d in ipairs(tool:GetDescendants()) do
-                        if d:IsA("TextLabel") then
+                        if d:IsA("TextLabel") or d:IsA("TextButton") then
                             local num = tonumber(d.Text:match("[-+]?%d+%.?%d*"))
+                            if num then temp = num break end
+                        elseif d:IsA("StringValue") or d:IsA("NumberValue") then
+                            local num = tonumber(d.Value)
                             if num then temp = num break end
                         end
                     end
@@ -545,21 +551,36 @@ end
 local function findHouseColdest()
     local bestT,bestP,bestN = nil,nil,""
     for _,v in ipairs(workspace:GetDescendants()) do
+        local vn = v.Name:lower()
+        local val = nil
         if v:IsA("NumberValue") or v:IsA("IntValue") then
-            local vn = v.Name:lower()
-            if vn:find("temp") or vn:find("thermo") then
-                local val = tonumber(v.Value)
-                if val and val < 100 and val >= -10 then
-                    local par = v.Parent
-                    local full = par and par:GetFullName() or ""
-                    local low = full:lower()
-                    if not low:find("outside") and not low:find("van") and not low:find("lobby") then
-                        local p = par and getPart(par)
-                        if p then
-                            if bestT == nil or val < bestT then
-                                bestT,bestP,bestN = val,p,par.Name
-                            end
-                        end
+            if vn:find("temp") or vn:find("thermo") or vn:find("cold") or vn:find("freez") then
+                val = tonumber(v.Value)
+            end
+        elseif v:IsA("StringValue") then
+            if vn:find("temp") or vn:find("thermo") or vn:find("cold") then
+                val = tonumber(v.Value:match("[-+]?%d+%.?%d*"))
+            end
+        end
+        if not val then
+            -- check attributes
+            local attrs = v:GetAttributes()
+            for k, a in pairs(attrs) do
+                local kl = tostring(k):lower()
+                if (kl:find("temp") or kl:find("cold") or kl:find("freez")) and type(a) == "number" then
+                    val = a
+                end
+            end
+        end
+        if val and val < 100 and val >= -30 then
+            local par = v:IsA("BasePart") and v or v.Parent
+            local full = par and par:GetFullName() or ""
+            local low = full:lower()
+            if not low:find("outside") and not low:find("van") and not low:find("lobby") then
+                local p = par and getPart(par)
+                if p then
+                    if bestT == nil or val < bestT then
+                        bestT,bestP,bestN = val,p,par.Name
                     end
                 end
             end
@@ -605,19 +626,50 @@ local function updateColdestRoom()
     return lockedRoomPart or houseP, coldestRoomTemp, coldestRoomName
 end
 
+-- FIXED EMF: also check held EMF tool text/value
 local function scanEMF()
     local bestVal, bestPart, bestRoom = 0, nil, "N/A"
     for _,v in ipairs(workspace:GetDescendants()) do
-        if v:IsA("NumberValue") or v:IsA("IntValue") then
+        if v:IsA("NumberValue") or v:IsA("IntValue") or v:IsA("StringValue") then
             local vn = v.Name:lower()
             if vn:find("emf") then
-                local val = tonumber(v.Value) or 0
-                if val > bestVal then bestVal = val; bestPart = v.Parent and getPart(v.Parent); bestRoom = v.Parent and v.Parent.Name or "N/A" end
+                local val = tonumber(v.Value) or tonumber(tostring(v.Value):match("[-+]?%d+%.?%d*")) or 0
+                if val > bestVal and val <= 5.5 then
+                    bestVal = val
+                    bestPart = v.Parent and getPart(v.Parent)
+                    bestRoom = v.Parent and v.Parent.Name or "N/A"
+                end
+            end
+        end
+    end
+    -- check held EMF tool
+    local char = player.Character
+    if char then
+        for _,tool in ipairs(char:GetChildren()) do
+            if tool:IsA("Tool") and tool.Name:lower():find("emf",1,true) then
+                for _,d in ipairs(tool:GetDescendants()) do
+                    if d:IsA("TextLabel") or d:IsA("TextButton") then
+                        local val = tonumber(d.Text:match("%d+%.?%d*"))
+                        if val and val > bestVal and val <= 5.5 then
+                            bestVal = val
+                            bestRoom = (coldestRoomName ~= "" and coldestRoomName) or "EMF Reader"
+                        end
+                    elseif d:IsA("NumberValue") or d:IsA("IntValue") then
+                        local val = tonumber(d.Value)
+                        if val and val > bestVal and val <= 5.5 then
+                            bestVal = val
+                            bestRoom = (coldestRoomName ~= "" and coldestRoomName) or "EMF Reader"
+                        end
+                    end
+                end
             end
         end
     end
     if bestVal >= 5 then
-        evidenceState.EMF5 = true; emfPartName = bestRoom
+        if manualEv.EMF5 ~= false then
+            evidenceState.EMF5 = true
+        end
+        emfPartName = bestRoom
         if bestPart then addESP(bestPart, "EMF 5 | "..bestRoom, "emf") end
     end
     return bestVal, bestRoom
@@ -633,7 +685,7 @@ local function scanOrbs()
     end
 end
 
--- FIXED: only scan workspace house, NOT PlayerGui inventory text
+-- STRICT UV: workspace prints only (no false PlayerGui inventory text)
 local function hasUVEvidence()
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
@@ -642,17 +694,25 @@ local function hasUVEvidence()
     return false
 end
 
+-- STRICT WRITING: only actual ink/scribble child/decal inside placed book, not tool UI text
 local function hasWritingEvidence()
     for _,v in ipairs(workspace:GetDescendants()) do
         local nl = v.Name:lower()
         if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwritingbook",1,true) or nl=="ghostwriting" or nl=="writing" then
+            -- check attributes
+            local attrs = v:GetAttributes()
+            for k, a in pairs(attrs) do
+                local kl = tostring(k):lower()
+                if (kl:find("written") or kl:find("ink") or kl:find("scribble")) and a == true then return true end
+            end
+            -- check for child named ink/scribble/written
             for _,d in ipairs(v:GetDescendants()) do
-                if d:IsA("TextLabel") or d:IsA("TextButton") then
-                    if #d.Text > 0 and d.Text:match("%a") then return true end
-                elseif d:IsA("StringValue") then
-                    if #d.Value > 0 and d.Value:match("%a") then return true end
-                elseif d:IsA("Decal") or d:IsA("Texture") then
+                local dn = d.Name:lower()
+                if dn:find("ink",1,true) or dn:find("scribble",1,true) or dn:find("written",1,true) or dn:find("writingtext",1,true) then
                     return true
+                end
+                if d:IsA("Decal") or d:IsA("Texture") then
+                    if dn:find("ink",1,true) or dn:find("write",1,true) or dn:find("scribble",1,true) then return true end
                 end
             end
         end
@@ -660,6 +720,7 @@ local function hasWritingEvidence()
     return false
 end
 
+-- STRICT SPIRIT BOX: near sound whisper/response OR workspace response object
 local function hasSpiritBoxEvidence()
     local char = player.Character
     local myPos = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position
@@ -681,6 +742,18 @@ local function hasSpiritBoxEvidence()
         if nl:find("spiritresponse",1,true) or nl:find("spiritboxresponse",1,true) then return true end
     end
     return false
+end
+
+local function readSanity()
+    for _,v in ipairs(player:GetDescendants()) do
+        if v:IsA("NumberValue") or v:IsA("IntValue") or v:IsA("StringValue") then
+            local n = v.Name:lower()
+            if n:find("sanity",1,true) then return tostring(v.Value) end
+        end
+    end
+    local san = player:GetAttribute("Sanity")
+    if san then return tostring(san) end
+    return "N/A"
 end
 
 CursedBtn.MouseButton1Click:Connect(function()
@@ -767,13 +840,15 @@ end
 
 local function updateEvidence()
     local det = detectEvidenceStrict()
-    if det.EMF5 then evidenceState.EMF5 = true end
-    if det.Writing then evidenceState.Writing = true end
-    if det.UV then evidenceState.UV = true end
-    if det.SLS then evidenceState.SLS = true end
-    if det.GhostOrbs then evidenceState.GhostOrbs = true end
-    if det.SpiritBox then evidenceState.SpiritBox = true end
-    if det.Freezing then evidenceState.Freezing = true end
+    -- respect manual OFF; auto only if not manually set false
+    if det.EMF5 and manualEv.EMF5 ~= false then evidenceState.EMF5 = true end
+    if det.Writing and manualEv.Writing ~= false then evidenceState.Writing = true end
+    if det.UV and manualEv.UV ~= false then evidenceState.UV = true end
+    if det.SLS and manualEv.SLS ~= false then evidenceState.SLS = true end
+    if det.GhostOrbs and manualEv.GhostOrbs ~= false then evidenceState.GhostOrbs = true end
+    if det.SpiritBox and manualEv.SpiritBox ~= false then evidenceState.SpiritBox = true end
+    if det.Freezing and manualEv.Freezing ~= false then evidenceState.Freezing = true end
+    playerSanity = readSanity()
     syncMoreButtons()
     if evidenceOn and EvGui then
         local f = EvGui:FindFirstChild("Panel")
@@ -786,7 +861,7 @@ local function updateEvidence()
                 "SLS: "..(evidenceState.SLS and "YES" or "NO"),
                 "UV: "..(evidenceState.UV and "YES" or "NO"),
                 "Orbs: "..(evidenceState.GhostOrbs and "YES" or "NO"),
-                "Spirit: "..(evidenceState.SpiritBox and "YES" or "NO"),
+                "Spirit Box: "..(evidenceState.SpiritBox and "YES" or "NO"),
             }
             for i, txt in ipairs(texts) do
                 local l = f:FindFirstChild("Line"..i); if l then l.Text = txt end
@@ -800,11 +875,12 @@ local function updateSmartHelper()
     for k, v in pairs(evidenceState) do if v then table.insert(confirmed, k) end end
     if #confirmed > 3 then confirmed = {confirmed[1], confirmed[2], confirmed[3]} end
     local special = ""
-    if flickerCount >= 3 then special = "Possible Yama (light flickers)\n" end
+    if singingDetected then special = special .. "Possible Banshee (Singing)\n" end
+    if flickerCount >= 3 then special = special .. "Possible Yama (light flickers)\n" end
     if objectThrowCount >= 2 then special = special .. "Possible Poltergeist (objects moved)\n" end
     if huntCount >= 3 then special = special .. "Possible Demon (aggressive hunts)\n" end
     if #confirmed == 0 then
-        GuessLbl.Text = "Smart Helper: Scanning...\n"..special
+        GuessLbl.Text = "Smart Helper: Scanning...\nSanity: "..playerSanity.."\n"..special
         return
     end
     local scores = {}
@@ -831,7 +907,7 @@ local function updateSmartHelper()
         if scores[i].match >= 2 then table.insert(top, scores[i].name.." ("..scores[i].match.."/"..scores[i].total..")") end
     end
     local text = "Confirmed: "..table.concat(confirmed, ", ").."\n"
-    text = text .. "EMF Part: "..emfPartName.."\n"
+    text = text .. "EMF Part: "..emfPartName.." | Sanity: "..playerSanity.."\n"
     text = text .. "Possible: "..(#top>0 and table.concat(top,", ") or "None yet").."\n"
     if special ~= "" then text = text .. special end
     text = text .. "You decide the final ghost."
@@ -892,7 +968,8 @@ RunService.Heartbeat:Connect(function()
                 local sn = s.Name:lower()
                 if sn:find("flicker",1,true) or sn:find("light",1,true) or sn:find("electronic",1,true) then
                     flickerCount = flickerCount + 1
-                    break
+                elseif sn:find("sing",1,true) or sn:find("hum",1,true) or sn:find("lullaby",1,true) or sn:find("hymn",1,true) or sn:find("melody",1,true) then
+                    singingDetected = true
                 end
             end
         end
