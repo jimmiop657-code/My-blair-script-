@@ -1,4 +1,4 @@
-print("TAROT UI v46.1 Loading...")
+print("TAROT UI v46.2 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -8,7 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 
 -- ==========================================
--- 1. BLAIR GHOST DATA (BLAIR + 1 NEW GHOST)
+-- 1. BLAIR GHOST DATA (ORIGINAL + 1 NEW GHOST)
 -- ==========================================
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
@@ -120,62 +120,104 @@ for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEviden
 end
 
 -- ==========================================
--- 2. BULLETPROOF MOBILE DRAG (NO LOCK, NO JUMP)
+-- 2. REUSABLE INDEPENDENT DRAG SYSTEM (FUTURE SAFE)
 -- ==========================================
-local activeDrag = nil
+local function makeDraggable(targetFrame, dragArea)
+    local dragState = nil
+    dragArea.Active = true
 
-local function bindSafeDrag(handle, frame)
-    handle.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+    dragArea.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             if input.Target and (input.Target:IsA("TextButton") or input.Target:IsA("TextBox")) then
                 return
             end
-            local abs = frame.AbsolutePosition
-            activeDrag = {
-                frame = frame,
-                startAbsX = abs.X,
-                startAbsY = abs.Y,
-                startMouse = input.Position,
-                inputObj = input
+            local abs = targetFrame.AbsolutePosition
+            dragState = {
+                input = input,
+                startAbs = abs,
+                startMouse = input.Position
             }
         end
     end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragState or dragState.input ~= input then return end
+        if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+        local pos = input.Position
+        if pos.X <= 1 and pos.Y <= 1 then return end
+
+        local delta = pos - dragState.startMouse
+        local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 400)
+        local fw = targetFrame.AbsoluteSize.X
+        if fw <= 0 then fw = 200 end
+
+        local newX = math.clamp(dragState.startAbs.X + delta.X, -fw + 70, vp.X - 70)
+        local newY = math.clamp(dragState.startAbs.Y + delta.Y, 0, math.max(0, vp.Y - 40))
+
+        targetFrame.Position = UDim2.new(0, newX, 0, newY)
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if dragState and dragState.input == input then
+            dragState = nil
+        end
+    end)
+
+    UserInputService.WindowFocusReleased:Connect(function()
+        dragState = nil
+    end)
 end
 
-UserInputService.InputChanged:Connect(function(input)
-    if not activeDrag then return end
-    if activeDrag.inputObj ~= input then return end
-    if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+-- Draggable Floating Button (Delta Logo style: Tap = action, Drag = move)
+local function makeDraggableButton(btn, onClick)
+    local dragState = nil
+    local moved = false
+    btn.AutoButtonColor = false
 
-    local pos = input.Position
-    -- Prevent mobile (0,0) glitch on finger cancel
-    if pos.X <= 0 and pos.Y <= 0 then return end
+    btn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            moved = false
+            dragState = {
+                input = input,
+                startAbs = btn.AbsolutePosition,
+                startMouse = input.Position
+            }
+        end
+    end)
 
-    local delta = pos - activeDrag.startMouse
-    local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 400)
-    local f = activeDrag.frame
-    local fw = f.AbsoluteSize.X > 0 and f.AbsoluteSize.X or 240
-    local fh = f.AbsoluteSize.Y > 0 and f.AbsoluteSize.Y or 150
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragState or dragState.input ~= input then return end
+        if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+        local pos = input.Position
+        if pos.X <= 1 and pos.Y <= 1 then return end
 
-    local newX = activeDrag.startAbsX + delta.X
-    local newY = activeDrag.startAbsY + delta.Y
+        local delta = pos - dragState.startMouse
+        if math.abs(delta.X) > 6 or math.abs(delta.Y) > 6 then
+            moved = true
+        end
+        if moved then
+            local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 400)
+            local bw = btn.AbsoluteSize.X > 0 and btn.AbsoluteSize.X or 44
+            local bh = btn.AbsoluteSize.Y > 0 and btn.AbsoluteSize.Y or 44
+            local newX = math.clamp(dragState.startAbs.X + delta.X, 0, math.max(0, vp.X - bw))
+            local newY = math.clamp(dragState.startAbs.Y + delta.Y, 0, math.max(0, vp.Y - bh))
+            btn.Position = UDim2.new(0, newX, 0, newY)
+        end
+    end)
 
-    -- Clamp so at least 60px of header stays on screen and reachable
-    newX = math.clamp(newX, -(fw - 80), math.max(0, vp.X - 80))
-    newY = math.clamp(newY, 0, math.max(0, vp.Y - 40))
+    UserInputService.InputEnded:Connect(function(input)
+        if dragState and dragState.input == input then
+            if not moved and onClick then
+                onClick()
+            end
+            dragState = nil
+        end
+    end)
 
-    f.Position = UDim2.new(0, newX, 0, newY)
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-    if activeDrag and activeDrag.inputObj == input then
-        activeDrag = nil
-    end
-end)
-
-UserInputService.WindowFocusReleased:Connect(function()
-    activeDrag = nil
-end)
+    UserInputService.WindowFocusReleased:Connect(function()
+        dragState = nil
+    end)
+end
 
 -- ==========================================
 -- 3. HELPER FUNCTIONS
@@ -250,7 +292,7 @@ LTitle.Size = UDim2.new(1, 0, 0, 28)
 LTitle.Position = UDim2.new(0, 0, 0, 10)
 LTitle.BackgroundTransparency = 1
 LTitle.TextColor3 = Color3.fromRGB(255, 190, 235)
-LTitle.Text = "TAROT UI v46.1 Loading..."
+LTitle.Text = "TAROT UI v46.2 Loading..."
 LTitle.Font = Enum.Font.GothamBold
 LTitle.TextSize = 17
 
@@ -281,10 +323,10 @@ TweenService:Create(LFill, TweenInfo.new(9.6, Enum.EasingStyle.Quad, Enum.Easing
 local loadSteps = {
     "Connecting to Blair Engine...",
     "Loading Blair Ghost Database...",
-    "Caching Ghost Entities...",
+    "Syncing Independent Drag System...",
     "Optimizing SLS, Writing & EMF Scanner...",
     "Loading Gamepass (Cameras & Sanity)...",
-    "Finalizing Tarot UI v46.1..."
+    "Finalizing Tarot UI v46.2..."
 }
 task.spawn(function()
     for i, step in ipairs(loadSteps) do
@@ -305,7 +347,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- 5. HUNT BANNER
+-- 5. HUNT BANNER (INDEPENDENTLY DRAGGABLE)
 -- ==========================================
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
@@ -315,6 +357,7 @@ Banner.Size = UDim2.new(0, 300, 0, 36)
 Banner.Position = UDim2.new(0.5, -150, 0, 8)
 Banner.BackgroundColor3 = Color3.fromRGB(28, 18, 38)
 Banner.BackgroundTransparency = 0.08
+Banner.Active = true
 Banner.Visible = false
 Instance.new("UICorner", Banner).CornerRadius = UDim.new(0, 8)
 local BStroke = Instance.new("UIStroke", Banner)
@@ -335,9 +378,10 @@ TimerLbl.TextColor3 = Color3.fromRGB(255, 100, 130)
 TimerLbl.Font = Enum.Font.GothamBold
 TimerLbl.TextSize = 13
 TimerLbl.Visible = false
+makeDraggable(Banner, Banner)
 
 -- ==========================================
--- 6. BUILD MAIN UI
+-- 6. BUILD MAIN UI (CENTERED ON SCREEN)
 -- ==========================================
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
@@ -345,9 +389,10 @@ Gui.ResetOnSpawn = false
 Gui.DisplayOrder = 20
 Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
+local TOGGLE_DEFAULT_POS = UDim2.new(0, 18, 0, 96)
 local Toggle = Instance.new("TextButton", Gui)
 Toggle.Size = UDim2.new(0, 44, 0, 44)
-Toggle.Position = UDim2.new(0, 16, 0, 86)
+Toggle.Position = TOGGLE_DEFAULT_POS
 Toggle.BackgroundColor3 = Color3.fromRGB(24, 12, 38)
 Toggle.TextColor3 = Color3.fromRGB(245, 90, 165)
 Toggle.Text = "T"
@@ -360,7 +405,8 @@ local TStroke = Instance.new("UIStroke", Toggle)
 TStroke.Color = Color3.fromRGB(205, 55, 140)
 TStroke.Thickness = 2
 
-local MAIN_DEFAULT_POS = UDim2.new(0.5, -196, 0.16, 0)
+-- Default Main UI Position: Dead Center of Screen
+local MAIN_DEFAULT_POS = UDim2.new(0.5, -196, 0.5, -148)
 local Main = Instance.new("Frame", Gui)
 Main.Size = UDim2.new(0, 392, 0, 296)
 Main.Position = MAIN_DEFAULT_POS
@@ -382,19 +428,19 @@ Header.ZIndex = 11
 Instance.new("UICorner", Header).CornerRadius = UDim.new(0, 12)
 
 local Title = Instance.new("TextLabel", Header)
-Title.Size = UDim2.new(0, 175, 1, 0)
-Title.Position = UDim2.new(0, 12, 0, 0)
+Title.Size = UDim2.new(0, 185, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(248, 238, 255)
-Title.Text = "TAROT UI  v46.1"
+Title.Text = "≡ TAROT UI v46.2"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.ZIndex = 12
 
 local SearchBox = Instance.new("TextBox", Header)
-SearchBox.Size = UDim2.new(0, 116, 0, 24)
-SearchBox.Position = UDim2.new(0, 195, 0, 7)
+SearchBox.Size = UDim2.new(0, 108, 0, 24)
+SearchBox.Position = UDim2.new(0, 198, 0, 7)
 SearchBox.BackgroundColor3 = Color3.fromRGB(30, 16, 46)
 SearchBox.PlaceholderText = "Search..."
 SearchBox.PlaceholderColor3 = Color3.fromRGB(145, 125, 170)
@@ -487,7 +533,6 @@ local EspTab,  EspInd  = makeSideBtn("◉", 92)
 local EvTab,   EvInd   = makeSideBtn("✦", 134)
 local MoreTab, MoreInd = makeSideBtn("◎", 176)
 
--- Fixed CanvasSize (No AutomaticCanvasSize lag/lock)
 local function makeScrollPage(canvasHeight)
     local p = Instance.new("ScrollingFrame", Content)
     p.Size = UDim2.new(1, 0, 1, 0)
@@ -597,7 +642,7 @@ end
 -- 7. POPULATE TABS
 -- ==========================================
 -- 7.1 HOME
-local HomeP = makeScrollPage(360)
+local HomeP = makeScrollPage(400)
 local hy = makeSection(HomeP, "Session & Client", 4)
 
 local execCard = Instance.new("Frame", HomeP)
@@ -611,7 +656,7 @@ execLbl.Size = UDim2.new(1, -14, 1, 0)
 execLbl.Position = UDim2.new(0, 8, 0, 0)
 execLbl.BackgroundTransparency = 1
 execLbl.TextColor3 = Color3.fromRGB(225, 210, 245)
-execLbl.Text = "Executor: Delta | Mobile | v46.1 | BLAIR + NEW"
+execLbl.Text = "Executor: Delta | Mobile | v46.2 | INDEPENDENT DRAG"
 execLbl.Font = Enum.Font.GothamBold
 execLbl.TextSize = 10
 execLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -623,7 +668,7 @@ ResetUIBtn.Size = UDim2.new(1, -8, 0, 30)
 ResetUIBtn.Position = UDim2.new(0, 4, 0, hy)
 ResetUIBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 75)
 ResetUIBtn.TextColor3 = Color3.fromRGB(235, 210, 255)
-ResetUIBtn.Text = "Reset UI Position (Unstuck Panels)"
+ResetUIBtn.Text = "Reset All UI Positions (Center / Left)"
 ResetUIBtn.Font = Enum.Font.GothamBold
 ResetUIBtn.TextSize = 11
 ResetUIBtn.ZIndex = 15
@@ -672,7 +717,7 @@ RemoveBtn.Active = true
 Instance.new("UICorner", RemoveBtn).CornerRadius = UDim.new(0, 8)
 
 -- 7.2 MAIN
-local MainP = makeScrollPage(480)
+local MainP = makeScrollPage(520)
 local my = makeSection(MainP, "Movement & Player Modifiers", 4)
 
 local SpeedRow = Instance.new("Frame", MainP)
@@ -750,7 +795,7 @@ _, my = makeToggleRow(MainP, "Free Gamepasses (NV, Sanity & Cameras)", my, funct
             local sf = Instance.new("Frame", SanityGui)
             sf.Name = "Main"
             sf.Size = UDim2.new(0, 190, 0, 145)
-            sf.Position = UDim2.new(0, 12, 0, 320)
+            sf.Position = UDim2.new(1, -206, 0.5, -72)
             sf.BackgroundColor3 = Color3.fromRGB(14, 8, 22)
             sf.Active = false
             Instance.new("UICorner", sf).CornerRadius = UDim.new(0, 10)
@@ -767,7 +812,7 @@ _, my = makeToggleRow(MainP, "Free Gamepasses (NV, Sanity & Cameras)", my, funct
             shT.Position = UDim2.new(0, 8, 0, 0)
             shT.BackgroundTransparency = 1
             shT.TextColor3 = Color3.fromRGB(255, 160, 220)
-            shT.Text = "Team Sanity & Cameras"
+            shT.Text = "≡ Team Sanity & Cameras"
             shT.Font = Enum.Font.GothamBold
             shT.TextSize = 10
             shT.TextXAlignment = Enum.TextXAlignment.Left
@@ -780,6 +825,7 @@ _, my = makeToggleRow(MainP, "Free Gamepasses (NV, Sanity & Cameras)", my, funct
             sClose.Font = Enum.Font.GothamBold
             sClose.TextSize = 10
             sClose.ZIndex = 5
+            sClose.Active = true
             Instance.new("UICorner", sClose).CornerRadius = UDim.new(0, 4)
             local sBody = Instance.new("TextLabel", sf)
             sBody.Name = "Body"
@@ -792,7 +838,7 @@ _, my = makeToggleRow(MainP, "Free Gamepasses (NV, Sanity & Cameras)", my, funct
             sBody.TextSize = 10
             sBody.TextXAlignment = Enum.TextXAlignment.Left
             sBody.TextYAlignment = Enum.TextYAlignment.Top
-            bindSafeDrag(sh, sf)
+            makeDraggable(sf, sh)
             sClose.MouseButton1Click:Connect(function() SanityGui:Destroy(); SanityGui = nil end)
         end
     else
@@ -822,7 +868,7 @@ _, my = makeToggleRow(MainP, "Freezing / Coolest Room ESP", my, function(v)
 end)
 
 -- 7.3 ESP
-local EspP = makeScrollPage(560)
+local EspP = makeScrollPage(580)
 local ey = makeSection(EspP, "World & Atmosphere", 4)
 
 _, ey = makeToggleRow(EspP, "Fullbright", ey, function(v)
@@ -847,12 +893,11 @@ _, ey = makeToggleRow(EspP, "Hunting Alert", ey, function(v)
     Banner.Visible = v
     if not v then huntActive = false; TimerLbl.Visible = false end
 end)
-_, ey = makeToggleRow(EspP, "Evidences UI Overlay (Movable)", ey, function(v)
+_, ey = makeToggleRow(EspP, "Evidences UI Overlay (Left Side)", ey, function(v)
     evidenceOn = v
     if v then
         openEvidencePanel()
     else
-        activeDrag = nil
         if EvGui then EvGui:Destroy() EvGui = nil end
     end
 end)
@@ -915,7 +960,7 @@ EvReadLbl.ZIndex = 14
 Instance.new("UICorner", EvReadLbl).CornerRadius = UDim.new(0, 8)
 
 -- 7.5 MORE TAB
-local MoreP = makeScrollPage(600)
+local MoreP = makeScrollPage(620)
 local moreHeader = Instance.new("TextLabel", MoreP)
 moreHeader.Size = UDim2.new(1, -8, 0, 22)
 moreHeader.Position = UDim2.new(0, 4, 0, 4)
@@ -982,12 +1027,11 @@ GuessLbl.ZIndex = 14
 Instance.new("UICorner", GuessLbl).CornerRadius = UDim.new(0, 8)
 
 -- ==========================================
--- 8. TAB SWITCHING & CONTROLS (UNLOCKED)
+-- 8. TAB SWITCHING & INDEPENDENT MAIN DRAG
 -- ==========================================
 local pages = { H=HomeP, M=MainP, E=EspP, V=EvP, More=MoreP }
 
 local function show(p)
-    activeDrag = nil
     for k, page in pairs(pages) do
         page.Visible = (k == p)
         if k == p then page.CanvasPosition = Vector2.new(0, 0) end
@@ -1019,6 +1063,7 @@ task.spawn(function()
     task.wait(10.0)
     Main.Visible = true
     Toggle.Visible = true
+    Main.Position = MAIN_DEFAULT_POS
     Main.Size = UDim2.new(0, 0, 0, 0)
     TweenService:Create(Main, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
         Size = UDim2.new(0, 392, 0, 296)
@@ -1026,17 +1071,16 @@ task.spawn(function()
 end)
 
 MinBtn.MouseButton1Click:Connect(function()
-    activeDrag = nil
     Main.Visible = false
     Toggle.Visible = true
 end)
 CloseBtn.MouseButton1Click:Connect(function()
-    activeDrag = nil
     Main.Visible = false
     Toggle.Visible = true
 end)
-Toggle.MouseButton1Click:Connect(function()
-    activeDrag = nil
+
+-- Floating Toggle ("T" button): Independent drag + Tap to toggle
+makeDraggableButton(Toggle, function()
     Main.Visible = not Main.Visible
     if Main.Visible then
         Main.Size = UDim2.new(0, 360, 0, 270)
@@ -1046,25 +1090,32 @@ Toggle.MouseButton1Click:Connect(function()
     end
 end)
 
-ResetUIBtn.MouseButton1Click:Connect(function()
-    activeDrag = nil
+local function resetAllPositions()
     Main.Position = MAIN_DEFAULT_POS
-    Main.Visible = true
+    Toggle.Position = TOGGLE_DEFAULT_POS
+    Banner.Position = UDim2.new(0.5, -150, 0, 8)
     if EvGui then
         local f = EvGui:FindFirstChild("Panel")
-        if f then f.Position = UDim2.new(1, -255, 0, 40) end
+        if f then f.Position = UDim2.new(0, 14, 0.5, -111) end
     end
-end)
+    if SanityGui then
+        local sf = SanityGui:FindFirstChild("Main")
+        if sf then sf.Position = UDim2.new(1, -206, 0.5, -72) end
+    end
+end
 
--- Only bind drag on Header frame (not Title text) to avoid duplicate touch
-bindSafeDrag(Header, Main)
+ResetUIBtn.MouseButton1Click:Connect(resetAllPositions)
+
+-- Main UI independently draggable via top Header
+makeDraggable(Main, Header)
 
 -- ==========================================
--- 9. MOVABLE EVIDENCE PANEL (TOP-RIGHT, UNLOCKED)
+-- 9. MOVABLE EVIDENCE PANEL (STARTS LEFT SIDE)
 -- ==========================================
+local EV_DEFAULT_POS = UDim2.new(0, 14, 0.5, -111)
+
 function openEvidencePanel()
     if EvGui then EvGui:Destroy() end
-    activeDrag = nil
     EvGui = Instance.new("ScreenGui", game.CoreGui)
     EvGui.Name = "TarotEvidence"
     EvGui.ResetOnSpawn = false
@@ -1073,7 +1124,7 @@ function openEvidencePanel()
     local f = Instance.new("Frame", EvGui)
     f.Name = "Panel"
     f.Size = UDim2.new(0, 236, 0, 222)
-    f.Position = UDim2.new(1, -255, 0, 40)
+    f.Position = EV_DEFAULT_POS
     f.BackgroundColor3 = Color3.fromRGB(16, 8, 26)
     f.BackgroundTransparency = 0.04
     f.Active = false
@@ -1090,11 +1141,11 @@ function openEvidencePanel()
     Instance.new("UICorner", dragBar).CornerRadius = UDim.new(0, 12)
 
     local tt = Instance.new("TextLabel", dragBar)
-    tt.Size = UDim2.new(1, -56, 1, 0)
+    tt.Size = UDim2.new(1, -60, 1, 0)
     tt.Position = UDim2.new(0, 10, 0, 0)
     tt.BackgroundTransparency = 1
     tt.TextColor3 = Color3.fromRGB(255, 150, 220)
-    tt.Text = "Evidence Panel (Drag)"
+    tt.Text = "≡ Evidence Panel"
     tt.Font = Enum.Font.GothamBold
     tt.TextSize = 12
     tt.TextXAlignment = Enum.TextXAlignment.Left
@@ -1136,19 +1187,16 @@ function openEvidencePanel()
     end
 
     pReset.MouseButton1Click:Connect(function()
-        activeDrag = nil
-        f.Position = UDim2.new(1, -255, 0, 40)
+        f.Position = EV_DEFAULT_POS
     end)
     pClose.MouseButton1Click:Connect(function()
-        activeDrag = nil
         evidenceOn = false
         EvidenceBtn.Text = "Evidence Panel: OFF"
         EvidenceBtn.BackgroundColor3 = Color3.fromRGB(55, 18, 85)
         if EvGui then EvGui:Destroy(); EvGui = nil end
     end)
 
-    -- Only bind dragBar frame (not child labels)
-    bindSafeDrag(dragBar, f)
+    makeDraggable(f, dragBar)
 end
 
 -- ==========================================
@@ -1523,7 +1571,6 @@ EvidenceBtn.MouseButton1Click:Connect(function()
     if evidenceOn then
         openEvidencePanel()
     else
-        activeDrag = nil
         if EvGui then EvGui:Destroy() EvGui = nil end
     end
 end)
@@ -1869,7 +1916,6 @@ task.spawn(function()
 end)
 
 RemoveBtn.MouseButton1Click:Connect(function()
-    activeDrag = nil
     for _, d in pairs(tracked) do
         pcall(function()
             if d.hl then d.hl:Destroy() end
