@@ -62,7 +62,7 @@ local GHOST_TRAITS = {
 local BLAIR_GHOST_MODELS = {
     "banshee","demon","faejkur","harrow","lament","mare","nook",
     "poltergeist","revenant","shade","spirit","strigoi","vuult",
-    "wraith","yama","yurei","zozo","jiangshi","phantom","oni","krasue",
+    "wraith","yama","yurei","zozo","jiangshi","phantom","oni","krasue","Perchta",
     "harbinger","clown","dreamlurker","martyr","cryptic","smiley",
     "harold","ikiryo","hunchback","gunch","scarecrow","skull trooper",
     "headless","evil santa","krampus","huntress"
