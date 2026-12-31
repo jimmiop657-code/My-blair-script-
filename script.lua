@@ -1,4 +1,4 @@
-print("TAROT UI v61.2 Loading...")
+print("TAROT UI v61.3 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -189,7 +189,7 @@ LTitle.Size = UDim2.new(1,0,0,26)
 LTitle.Position = UDim2.new(0,0,0,8)
 LTitle.BackgroundTransparency = 1
 LTitle.TextColor3 = Color3.fromRGB(255,190,235)
-LTitle.Text = "TAROT UI v61.2 Loading..."
+LTitle.Text = "TAROT UI v61.3 Loading..."
 LTitle.Font = Enum.Font.GothamBold
 LTitle.TextSize = 16
 local LSub = Instance.new("TextLabel",LF)
@@ -294,7 +294,7 @@ Title.Size = UDim2.new(0,185,1,0)
 Title.Position = UDim2.new(0,10,0,0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(248,238,255)
-Title.Text = "TAROT UI  v61.2"
+Title.Text = "TAROT UI  v61.3"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
@@ -505,7 +505,6 @@ local function createWall(cf)
     local p = Instance.new("Part")
     p.Name = "TarotInvisibleWall"
     p.Size = Vector3.new(wallSize,4,wallSize)
-    -- Placed directly under player feet
     p.Position = Vector3.new(wallCenterXZ.X, wallTopY - 2, wallCenterXZ.Z)
     p.Anchored = true
     p.CanCollide = true
@@ -994,7 +993,7 @@ _,my = toggleRow(MainP,"Free Gamepasses (Journal Cameras & Sanity)",my,function(
 _,my = toggleRow(MainP,"Infinite Stamina",my,function(v) infiniteStaminaOn=v end)
 _,my = toggleRow(MainP,"Double Stamina",my,function(v) doubleStaminaOn=v end)
 
--- UNKILLABLE ROW WITH ^ BUTTON
+-- UNKILLABLE ROW: ON/OFF SWITCH + ^ BUTTON (visible only when ON)
 local UnkRow = Instance.new("Frame", MainP)
 UnkRow.Size = UDim2.new(1, -8, 0, 34)
 UnkRow.Position = UDim2.new(0, 4, 0, my)
@@ -1006,7 +1005,7 @@ UnkStroke.Color = Color3.fromRGB(48, 26, 70)
 UnkStroke.Thickness = 1
 
 local UnkTxt = Instance.new("TextLabel", UnkRow)
-UnkTxt.Size = UDim2.new(1, -60, 1, 0)
+UnkTxt.Size = UDim2.new(1, -96, 1, 0)
 UnkTxt.Position = UDim2.new(0, 10, 0, 0)
 UnkTxt.BackgroundTransparency = 1
 UnkTxt.TextColor3 = Color3.fromRGB(232, 220, 242)
@@ -1016,31 +1015,86 @@ UnkTxt.TextSize = 11
 UnkTxt.TextXAlignment = Enum.TextXAlignment.Left
 UnkTxt.ZIndex = 15
 
-local UnkBtn = Instance.new("TextButton", UnkRow)
-UnkBtn.Size = UDim2.new(0, 36, 0, 22)
-UnkBtn.Position = UDim2.new(1, -40, 0, 6)
-UnkBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 75)
-UnkBtn.Text = "^"
-UnkBtn.TextColor3 = Color3.fromRGB(240, 220, 255)
-UnkBtn.Font = Enum.Font.GothamBold
-UnkBtn.TextSize = 16
-UnkBtn.ZIndex = 16
-UnkBtn.Active = true
-Instance.new("UICorner", UnkBtn).CornerRadius = UDim.new(0, 6)
+local UnkStatusLbl = Instance.new("TextLabel", UnkRow)
+UnkStatusLbl.Size = UDim2.new(0, 38, 1, 0)
+UnkStatusLbl.Position = UDim2.new(1, -76, 0, 0)
+UnkStatusLbl.BackgroundTransparency = 1
+UnkStatusLbl.TextColor3 = Color3.fromRGB(150, 125, 175)
+UnkStatusLbl.Text = "OFF"
+UnkStatusLbl.Font = Enum.Font.GothamBold
+UnkStatusLbl.TextSize = 9
+UnkStatusLbl.TextXAlignment = Enum.TextXAlignment.Right
+UnkStatusLbl.ZIndex = 15
 
-UnkBtn.MouseButton1Click:Connect(function()
-    unkillableEnabled = not unkillableEnabled
-    if unkillableEnabled then
-        UnkBtn.Text = "v"
-        UnkBtn.BackgroundColor3 = Color3.fromRGB(195, 45, 125)
-        if not UnkGui then createUnkPanel() end
-        UnkGui.Enabled = true
+local UnkSwitch = Instance.new("Frame", UnkRow)
+UnkSwitch.Size = UDim2.new(0, 30, 0, 15)
+UnkSwitch.Position = UDim2.new(1, -36, 0, 9.5)
+UnkSwitch.BackgroundColor3 = Color3.fromRGB(42, 24, 62)
+UnkSwitch.ZIndex = 15
+Instance.new("UICorner", UnkSwitch).CornerRadius = UDim.new(1, 0)
+local UnkDot = Instance.new("Frame", UnkSwitch)
+UnkDot.Size = UDim2.new(0, 11, 0, 11)
+UnkDot.Position = UDim2.new(0, 2, 0, 2)
+UnkDot.BackgroundColor3 = Color3.fromRGB(140, 115, 165)
+UnkDot.BorderSizePixel = 0
+UnkDot.ZIndex = 16
+Instance.new("UICorner", UnkDot).CornerRadius = UDim.new(1, 0)
+
+local UnkSwitchBtn = Instance.new("TextButton", UnkRow)
+UnkSwitchBtn.Size = UDim2.new(0, 30, 0, 15)
+UnkSwitchBtn.Position = UDim2.new(1, -36, 0, 9.5)
+UnkSwitchBtn.BackgroundTransparency = 1
+UnkSwitchBtn.Text = ""
+UnkSwitchBtn.ZIndex = 17
+UnkSwitchBtn.Active = true
+
+local UnkArrow = Instance.new("TextButton", UnkRow)
+UnkArrow.Size = UDim2.new(0, 22, 0, 22)
+UnkArrow.Position = UDim2.new(1, -66, 0, 6)
+UnkArrow.BackgroundColor3 = Color3.fromRGB(45, 22, 75)
+UnkArrow.Text = "^"
+UnkArrow.TextColor3 = Color3.fromRGB(240, 220, 255)
+UnkArrow.Font = Enum.Font.GothamBold
+UnkArrow.TextSize = 13
+UnkArrow.ZIndex = 17
+UnkArrow.Active = true
+UnkArrow.Visible = false
+Instance.new("UICorner", UnkArrow).CornerRadius = UDim.new(0, 5)
+
+local function setUnkillableUI(on)
+    if on then
+        UnkSwitch.BackgroundColor3 = Color3.fromRGB(195, 45, 125)
+        UnkDot.Position = UDim2.new(1, -13, 0, 2)
+        UnkDot.BackgroundColor3 = Color3.new(1,1,1)
+        UnkStatusLbl.Text = "ON"
+        UnkStatusLbl.TextColor3 = Color3.fromRGB(255, 95, 155)
+        UnkArrow.Visible = true
+        UnkArrow.Text = "^"
     else
-        UnkBtn.Text = "^"
-        UnkBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 75)
+        UnkSwitch.BackgroundColor3 = Color3.fromRGB(42, 24, 62)
+        UnkDot.Position = UDim2.new(0, 2, 0, 2)
+        UnkDot.BackgroundColor3 = Color3.fromRGB(140, 115, 165)
+        UnkStatusLbl.Text = "OFF"
+        UnkStatusLbl.TextColor3 = Color3.fromRGB(150, 125, 175)
+        UnkArrow.Visible = false
         if UnkGui then UnkGui.Enabled = false end
         if isPlatformLifted then lowerInstant() end
     end
+end
+
+UnkSwitchBtn.MouseButton1Click:Connect(function()
+    unkillableEnabled = not unkillableEnabled
+    setUnkillableUI(unkillableEnabled)
+    if unkillableEnabled and aiAutoTrigger then
+        -- AI will auto lift when ghost is near
+    end
+end)
+
+UnkArrow.MouseButton1Click:Connect(function()
+    if not unkillableEnabled then return end
+    if not UnkGui then createUnkPanel() end
+    UnkGui.Enabled = not UnkGui.Enabled
+    UnkArrow.Text = UnkGui.Enabled and "v" or "^"
 end)
 
 my = my + 40
