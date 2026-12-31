@@ -1,4 +1,4 @@
-print("TAROT UI v61 Loading...")
+print("TAROT UI v61.2 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -73,10 +73,8 @@ local UnkGui = nil
 local cachedGhosts, cachedCursed, cachedGenerators, cachedOrbs, cachedSLS, cachedBooks, cachedEMF, cachedTemps, cachedUV, cachedSpiritResp = {},{},{},{},{},{},{},{},{},{}
 local lastObjectPositions = {}
 
--- Forward declarations
 local updateColdestRoom, clearRoomESP, applyCoolestRoomESP, syncESP, openEvidencePanel, createUnkPanel
 
--- Clean old
 for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence","TarotUnkPanel"}) do
     local o = game.CoreGui:FindFirstChild(n)
     if o then o:Destroy() end
@@ -191,7 +189,7 @@ LTitle.Size = UDim2.new(1,0,0,26)
 LTitle.Position = UDim2.new(0,0,0,8)
 LTitle.BackgroundTransparency = 1
 LTitle.TextColor3 = Color3.fromRGB(255,190,235)
-LTitle.Text = "TAROT UI v61 Loading..."
+LTitle.Text = "TAROT UI v61.2 Loading..."
 LTitle.Font = Enum.Font.GothamBold
 LTitle.TextSize = 16
 local LSub = Instance.new("TextLabel",LF)
@@ -296,7 +294,7 @@ Title.Size = UDim2.new(0,185,1,0)
 Title.Position = UDim2.new(0,10,0,0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(248,238,255)
-Title.Text = "TAROT UI  v61"
+Title.Text = "TAROT UI  v61.2"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
@@ -487,6 +485,7 @@ local function destroyWall()
         if o.Name == "TarotInvisibleWall" then pcall(function() o:Destroy() end) end
     end
 end
+
 local function updateWall()
     if not wallPart then return end
     local c = wallCenterXZ or Vector3.new(0,0,0)
@@ -498,6 +497,7 @@ local function updateWall()
         if l then l.Text = string.format("Unkillable Wall | %d studs",wallSize) end
     end
 end
+
 local function createWall(cf)
     destroyWall()
     wallTopY = cf.Position.Y + platformY
@@ -505,22 +505,27 @@ local function createWall(cf)
     local p = Instance.new("Part")
     p.Name = "TarotInvisibleWall"
     p.Size = Vector3.new(wallSize,4,wallSize)
-    p.Position = Vector3.new(wallCenterXZ.X,wallTopY-2,wallCenterXZ.Z)
+    -- Placed directly under player feet
+    p.Position = Vector3.new(wallCenterXZ.X, wallTopY - 2, wallCenterXZ.Z)
     p.Anchored = true
     p.CanCollide = true
     p.CanTouch = false
     p.Transparency = 1
     p.CastShadow = false
+    p.Material = Enum.Material.SmoothPlastic
     pcall(function() p.Parent = workspace end)
     wallPart = p
+
     local hl = Instance.new("Highlight")
     hl.Adornee = p
     hl.FillColor = Color3.fromRGB(0,255,90)
     hl.OutlineColor = Color3.fromRGB(0,255,0)
     hl.FillTransparency = 0.72
+    hl.OutlineTransparency = 0
     hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
     hl.Parent = p
     wallHighlight = hl
+
     local bb = Instance.new("BillboardGui")
     bb.Adornee = p
     bb.Size = UDim2.new(0,180,0,20)
@@ -537,6 +542,7 @@ local function createWall(cf)
     tl.TextSize = 11
     wallBillboard = bb
 end
+
 local function liftInstant()
     if not unkillableEnabled then return end
     local char = player.Character
@@ -545,17 +551,18 @@ local function liftInstant()
     if not hrp or not h then return end
     if not isPlatformLifted then savedGroundCFrame = hrp.CFrame; isPlatformLifted = true end
     createWall(savedGroundCFrame)
-    local tp = Vector3.new(savedGroundCFrame.Position.X,wallTopY+3.2,savedGroundCFrame.Position.Z)
-    hrp.Anchored = false
-    hrp.CFrame = CFrame.new(tp,tp+savedGroundCFrame.LookVector*5)
+    local tp = Vector3.new(savedGroundCFrame.Position.X, wallTopY + 3.2, savedGroundCFrame.Position.Z)
+    hrp.Anchored = true
+    hrp.CFrame = CFrame.new(tp, tp + savedGroundCFrame.LookVector * 5)
     hrp.AssemblyLinearVelocity = Vector3.new(0,0,0)
     h.PlatformStand = false
-    pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead,false) end)
+    pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead, false) end)
     h.BreakJointsOnDeath = false
     h.MaxHealth = 1000000000
     h.Health = 1000000000
     h.WalkSpeed = curSpeed
 end
+
 local function lowerInstant()
     destroyWall()
     local char = player.Character
@@ -569,11 +576,12 @@ local function lowerInstant()
     end
     if h then
         h.PlatformStand = false
-        pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead,true) end)
+        pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead, true) end)
         h.MaxHealth = 100; h.Health = 100
     end
     savedGroundCFrame = nil
 end
+
 local function lowerSmooth()
     if not isPlatformLifted then return end
     local char = player.Character
@@ -581,12 +589,13 @@ local function lowerSmooth()
     local h = char and char:FindFirstChildOfClass("Humanoid")
     if not hrp then lowerInstant(); return end
     autoLifted = false
+    hrp.Anchored = false
     task.spawn(function()
         local s = hrp.CFrame
         local e = savedGroundCFrame or (s - Vector3.new(0,platformY,0))
         for i=1,12 do
             if not hrp or not hrp.Parent or autoLifted or not unkillableEnabled then break end
-            hrp.CFrame = s:Lerp(e,i/12)
+            hrp.CFrame = s:Lerp(e, i/12)
             if h then h.Health = h.MaxHealth end
             task.wait(0.05)
         end
@@ -596,36 +605,201 @@ end
 
 createUnkPanel = function()
     if UnkGui then UnkGui:Destroy() end
-    UnkGui = Instance.new("ScreenGui",game.CoreGui)
+    UnkGui = Instance.new("ScreenGui", game.CoreGui)
     UnkGui.Name = "TarotUnkPanel"
     UnkGui.ResetOnSpawn = false
     UnkGui.DisplayOrder = 30
-    local f = Instance.new("Frame",UnkGui)
-    f.Size = UDim2.new(0,224,0,182)
-    f.Position = UDim2.new(1,-244,0.32,0)
-    f.BackgroundColor3 = Color3.fromRGB(18,9,28)
-    f.Active = true; f.Draggable = true
-    Instance.new("UICorner",f).CornerRadius = UDim.new(0,10)
-    local st = Instance.new("UIStroke",f)
-    st.Color = Color3.fromRGB(190,50,130); st.Thickness = 1.5
-    -- Minimal panel: title + close only (rest can be added later)
-    local ht = Instance.new("TextLabel",f)
-    ht.Size = UDim2.new(1,-28,0,24)
-    ht.Position = UDim2.new(0,8,0,4)
+
+    local f = Instance.new("Frame", UnkGui)
+    f.Name = "UnkFrame"
+    f.Size = UDim2.new(0, 224, 0, 182)
+    f.Position = UDim2.new(1, -244, 0.32, 0)
+    f.BackgroundColor3 = Color3.fromRGB(18, 9, 28)
+    f.Active = true
+    f.Draggable = true
+    Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
+    local st = Instance.new("UIStroke", f)
+    st.Color = Color3.fromRGB(190, 50, 130)
+    st.Thickness = 1.5
+
+    local hdr = Instance.new("Frame", f)
+    hdr.Size = UDim2.new(1, 0, 0, 24)
+    hdr.BackgroundColor3 = Color3.fromRGB(26, 13, 42)
+    Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 10)
+    local ht = Instance.new("TextLabel", hdr)
+    ht.Size = UDim2.new(1, -28, 1, 0)
+    ht.Position = UDim2.new(0, 8, 0, 0)
     ht.BackgroundTransparency = 1
     ht.Text = "Unkillable Wall Settings"
-    ht.TextColor3 = Color3.fromRGB(255,160,225)
+    ht.TextColor3 = Color3.fromRGB(255, 160, 225)
     ht.Font = Enum.Font.GothamBold
     ht.TextSize = 11
     ht.TextXAlignment = Enum.TextXAlignment.Left
-    local cl = Instance.new("TextButton",f)
-    cl.Size = UDim2.new(0,20,0,20)
-    cl.Position = UDim2.new(1,-24,0,4)
-    cl.BackgroundColor3 = Color3.fromRGB(65,20,40)
-    cl.Text = "X"; cl.TextColor3 = Color3.new(1,1,1)
-    cl.Font = Enum.Font.GothamBold; cl.TextSize = 10; cl.Active = true
-    Instance.new("UICorner",cl).CornerRadius = UDim.new(0,4)
-    cl.MouseButton1Click:Connect(function() if UnkGui then UnkGui.Enabled = false end end)
+    local cl = Instance.new("TextButton", hdr)
+    cl.Size = UDim2.new(0, 20, 0, 20)
+    cl.Position = UDim2.new(1, -22, 0, 2)
+    cl.BackgroundColor3 = Color3.fromRGB(65, 20, 40)
+    cl.Text = "X"
+    cl.TextColor3 = Color3.new(1,1,1)
+    cl.Font = Enum.Font.GothamBold
+    cl.TextSize = 10
+    cl.Active = true
+    Instance.new("UICorner", cl).CornerRadius = UDim.new(0, 4)
+    cl.MouseButton1Click:Connect(function()
+        if UnkGui then UnkGui.Enabled = false end
+    end)
+
+    local aiBtn = Instance.new("TextButton", f)
+    aiBtn.Size = UDim2.new(1, -14, 0, 22)
+    aiBtn.Position = UDim2.new(0, 7, 0, 28)
+    aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
+    aiBtn.TextColor3 = Color3.new(1,1,1)
+    aiBtn.Text = "AI Auto Trigger: " .. (aiAutoTrigger and "ON" or "OFF")
+    aiBtn.Font = Enum.Font.GothamBold
+    aiBtn.TextSize = 10
+    aiBtn.Active = true
+    Instance.new("UICorner", aiBtn).CornerRadius = UDim.new(0, 5)
+
+    local yLbl = Instance.new("TextLabel", f)
+    yLbl.Size = UDim2.new(1, -12, 0, 16)
+    yLbl.Position = UDim2.new(0, 8, 0, 53)
+    yLbl.BackgroundTransparency = 1
+    yLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
+    yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
+    yLbl.Font = Enum.Font.GothamBold
+    yLbl.TextSize = 10
+    yLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local ym = Instance.new("TextButton", f)
+    ym.Size = UDim2.new(0, 66, 0, 20)
+    ym.Position = UDim2.new(0, 8, 0, 71)
+    ym.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    ym.Text = "-10 Y"
+    ym.TextColor3 = Color3.new(1,1,1)
+    ym.Font = Enum.Font.GothamBold
+    ym.TextSize = 10
+    ym.Active = true
+    Instance.new("UICorner", ym).CornerRadius = UDim.new(0, 5)
+
+    local yp = Instance.new("TextButton", f)
+    yp.Size = UDim2.new(0, 66, 0, 20)
+    yp.Position = UDim2.new(0, 80, 0, 71)
+    yp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    yp.Text = "+10 Y"
+    yp.TextColor3 = Color3.new(1,1,1)
+    yp.Font = Enum.Font.GothamBold
+    yp.TextSize = 10
+    yp.Active = true
+    Instance.new("UICorner", yp).CornerRadius = UDim.new(0, 5)
+
+    local wLbl = Instance.new("TextLabel", f)
+    wLbl.Size = UDim2.new(1, -12, 0, 16)
+    wLbl.Position = UDim2.new(0, 8, 0, 95)
+    wLbl.BackgroundTransparency = 1
+    wLbl.TextColor3 = Color3.fromRGB(160, 255, 200)
+    wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
+    wLbl.Font = Enum.Font.GothamBold
+    wLbl.TextSize = 10
+    wLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local wm = Instance.new("TextButton", f)
+    wm.Size = UDim2.new(0, 66, 0, 20)
+    wm.Position = UDim2.new(0, 8, 0, 113)
+    wm.BackgroundColor3 = Color3.fromRGB(30, 90, 55)
+    wm.Text = "-20 Size"
+    wm.TextColor3 = Color3.new(1,1,1)
+    wm.Font = Enum.Font.GothamBold
+    wm.TextSize = 10
+    wm.Active = true
+    Instance.new("UICorner", wm).CornerRadius = UDim.new(0, 5)
+
+    local wp = Instance.new("TextButton", f)
+    wp.Size = UDim2.new(0, 66, 0, 20)
+    wp.Position = UDim2.new(0, 80, 0, 113)
+    wp.BackgroundColor3 = Color3.fromRGB(30, 90, 55)
+    wp.Text = "+20 Size"
+    wp.TextColor3 = Color3.new(1,1,1)
+    wp.Font = Enum.Font.GothamBold
+    wp.TextSize = 10
+    wp.Active = true
+    Instance.new("UICorner", wp).CornerRadius = UDim.new(0, 5)
+
+    local dLbl = Instance.new("TextLabel", f)
+    dLbl.Size = UDim2.new(1, -12, 0, 16)
+    dLbl.Position = UDim2.new(0, 8, 0, 137)
+    dLbl.BackgroundTransparency = 1
+    dLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
+    dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
+    dLbl.Font = Enum.Font.GothamBold
+    dLbl.TextSize = 10
+    dLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local dm = Instance.new("TextButton", f)
+    dm.Size = UDim2.new(0, 66, 0, 20)
+    dm.Position = UDim2.new(0, 8, 0, 155)
+    dm.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    dm.Text = "-5 Dist"
+    dm.TextColor3 = Color3.new(1,1,1)
+    dm.Font = Enum.Font.GothamBold
+    dm.TextSize = 10
+    dm.Active = true
+    Instance.new("UICorner", dm).CornerRadius = UDim.new(0, 5)
+
+    local dp = Instance.new("TextButton", f)
+    dp.Size = UDim2.new(0, 66, 0, 20)
+    dp.Position = UDim2.new(0, 80, 0, 155)
+    dp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    dp.Text = "+5 Dist"
+    dp.TextColor3 = Color3.new(1,1,1)
+    dp.Font = Enum.Font.GothamBold
+    dp.TextSize = 10
+    dp.Active = true
+    Instance.new("UICorner", dp).CornerRadius = UDim.new(0, 5)
+
+    aiBtn.MouseButton1Click:Connect(function()
+        aiAutoTrigger = not aiAutoTrigger
+        aiBtn.Text = "AI Auto Trigger: " .. (aiAutoTrigger and "ON" or "OFF")
+        aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
+        if not aiAutoTrigger and autoLifted then lowerSmooth() end
+    end)
+    ym.MouseButton1Click:Connect(function()
+        platformY = math.max(5, platformY - 10)
+        yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
+        if isPlatformLifted and savedGroundCFrame then
+            wallTopY = savedGroundCFrame.Position.Y + platformY
+            updateWall()
+            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X, wallTopY + 3.2, hrp.Position.Z) end
+        end
+    end)
+    yp.MouseButton1Click:Connect(function()
+        platformY = math.min(250, platformY + 10)
+        yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
+        if isPlatformLifted and savedGroundCFrame then
+            wallTopY = savedGroundCFrame.Position.Y + platformY
+            updateWall()
+            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X, wallTopY + 3.2, hrp.Position.Z) end
+        end
+    end)
+    wm.MouseButton1Click:Connect(function()
+        wallSize = math.max(20, wallSize - 20)
+        wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
+        if isPlatformLifted then updateWall() end
+    end)
+    wp.MouseButton1Click:Connect(function()
+        wallSize = math.min(200, wallSize + 20)
+        wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
+        if isPlatformLifted then updateWall() end
+    end)
+    dm.MouseButton1Click:Connect(function()
+        triggerDistance = math.max(5, triggerDistance - 5)
+        dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
+    end)
+    dp.MouseButton1Click:Connect(function()
+        triggerDistance = math.min(250, triggerDistance + 5)
+        dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
+    end)
 end
 
 -- ==================== SANITY / CAMERA ====================
@@ -819,10 +993,58 @@ my = my+34
 _,my = toggleRow(MainP,"Free Gamepasses (Journal Cameras & Sanity)",my,function(v) freePassOn=v; if v then unlockGamepasses() end end)
 _,my = toggleRow(MainP,"Infinite Stamina",my,function(v) infiniteStaminaOn=v end)
 _,my = toggleRow(MainP,"Double Stamina",my,function(v) doubleStaminaOn=v end)
-_,my = toggleRow(MainP,"Unkillable (Invisible Wall)",my,function(v)
-    unkillableEnabled = v
-    if not v and isPlatformLifted then lowerInstant() end
+
+-- UNKILLABLE ROW WITH ^ BUTTON
+local UnkRow = Instance.new("Frame", MainP)
+UnkRow.Size = UDim2.new(1, -8, 0, 34)
+UnkRow.Position = UDim2.new(0, 4, 0, my)
+UnkRow.BackgroundColor3 = Color3.fromRGB(22, 12, 34)
+UnkRow.ZIndex = 14
+Instance.new("UICorner", UnkRow).CornerRadius = UDim.new(0, 8)
+local UnkStroke = Instance.new("UIStroke", UnkRow)
+UnkStroke.Color = Color3.fromRGB(48, 26, 70)
+UnkStroke.Thickness = 1
+
+local UnkTxt = Instance.new("TextLabel", UnkRow)
+UnkTxt.Size = UDim2.new(1, -60, 1, 0)
+UnkTxt.Position = UDim2.new(0, 10, 0, 0)
+UnkTxt.BackgroundTransparency = 1
+UnkTxt.TextColor3 = Color3.fromRGB(232, 220, 242)
+UnkTxt.Text = "Unkillable (Invisible Wall)"
+UnkTxt.Font = Enum.Font.GothamBold
+UnkTxt.TextSize = 11
+UnkTxt.TextXAlignment = Enum.TextXAlignment.Left
+UnkTxt.ZIndex = 15
+
+local UnkBtn = Instance.new("TextButton", UnkRow)
+UnkBtn.Size = UDim2.new(0, 36, 0, 22)
+UnkBtn.Position = UDim2.new(1, -40, 0, 6)
+UnkBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 75)
+UnkBtn.Text = "^"
+UnkBtn.TextColor3 = Color3.fromRGB(240, 220, 255)
+UnkBtn.Font = Enum.Font.GothamBold
+UnkBtn.TextSize = 16
+UnkBtn.ZIndex = 16
+UnkBtn.Active = true
+Instance.new("UICorner", UnkBtn).CornerRadius = UDim.new(0, 6)
+
+UnkBtn.MouseButton1Click:Connect(function()
+    unkillableEnabled = not unkillableEnabled
+    if unkillableEnabled then
+        UnkBtn.Text = "v"
+        UnkBtn.BackgroundColor3 = Color3.fromRGB(195, 45, 125)
+        if not UnkGui then createUnkPanel() end
+        UnkGui.Enabled = true
+    else
+        UnkBtn.Text = "^"
+        UnkBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 75)
+        if UnkGui then UnkGui.Enabled = false end
+        if isPlatformLifted then lowerInstant() end
+    end
 end)
+
+my = my + 40
+
 _,my = toggleRow(MainP,"Hunting Alert",my,function(v)
     huntOn = v
     Banner.Visible = v
