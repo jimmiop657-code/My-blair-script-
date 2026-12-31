@@ -1,14 +1,13 @@
-print("TAROT UI v55.0 Loading...")
+print("TAROT UI v56.0 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
 -- ==========================================
--- 1. BLAIR ORIGINAL GHOSTS
+-- 1. BLAIR ORIGINAL 21 GHOSTS
 -- ==========================================
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
@@ -104,19 +103,16 @@ local roomLocked, lockedRoomTemp, lockedRoomName, lockedRoomPart = false, 10, ""
 local lockedRoomPos = nil
 local roomTrackedKey = nil
 
--- Unkillable: default 10 studs, adjustable +10/-10
+-- Unkillable Auto Platform (Default 10, no manual toggle)
 local platformY = 10
 local triggerDistance = 45
 local unkillableEnabled = false
 local aiAutoTrigger = true
-local platformManualOn = false
 local autoLifted = false
 local isPlatformLifted = false
 local savedGroundCFrame = nil
 local lockedHighCFrame = nil
-local savedPartProps = {}
-local hooksInstalled = false
-local killBlockActive = false
+local hiddenCharParts = {}
 
 local tracked = {}
 local EvGui = nil
@@ -169,8 +165,7 @@ local function isGhostModelName(n)
             if n == gl or n:find(gl, 1, true) then return true end
         end
     end
-    if n == "ghost" or n == "ghostmodel" or n == "ghost_entity" or n == "blair_ghost"
-       or n == "apparition" or n == "specter" or n:find("ghostmodel",1,true) then
+    if n == "ghost" or n == "ghostmodel" or n == "ghost_entity" or n == "blair_ghost" then
         return true
     end
     return false
@@ -179,17 +174,7 @@ end
 local function isGhostObj(v)
     if not v then return false end
     local name = tostring(v.Name)
-    if not isGhostModelName(name) then
-        if v:IsA("Model") then
-            for k, a in pairs(v:GetAttributes()) do
-                local kl = string.lower(tostring(k))
-                if kl:find("ghost",1,true) or kl:find("entity",1,true) or kl:find("type",1,true) then
-                    if type(a) == "string" and isGhostModelName(a) then return true end
-                end
-            end
-        end
-        return false
-    end
+    if not isGhostModelName(name) then return false end
     if v:IsA("Model") then return true end
     if v:IsA("BasePart") and (not v.Parent or not v.Parent:IsA("Model")) then return true end
     return false
@@ -199,7 +184,7 @@ local function getActualGhostName(model)
     if not model then return "Ghost" end
     local raw = tostring(model.Name)
     local low = string.lower(raw)
-    if low ~= "ghost" and low ~= "ghostmodel" and low ~= "ghost_entity" and low ~= "blair_ghost" and low ~= "entity" and low ~= "npc" then
+    if low ~= "ghost" and low ~= "ghostmodel" and low ~= "ghost_entity" and low ~= "blair_ghost" then
         for _, gn in ipairs(ALL_GHOST_NAMES) do
             if low:find(string.lower(gn), 1, true) and low ~= "ghost" then
                 return gn
@@ -213,25 +198,6 @@ local function getActualGhostName(model)
             local al = string.lower(tostring(a))
             for _, gn in ipairs(ALL_GHOST_NAMES) do
                 if al:find(string.lower(gn), 1, true) and al ~= "ghost" then return gn end
-            end
-        end
-    end
-    for _, d in ipairs(model:GetDescendants()) do
-        local dn = string.lower(tostring(d.Name))
-        if dn ~= "ghost" then
-            for _, gn in ipairs(ALL_GHOST_NAMES) do
-                if dn:find(string.lower(gn), 1, true) and dn ~= "ghost" then return gn end
-            end
-        end
-        if d:IsA("StringValue") then
-            local val = string.lower(tostring(d.Value))
-            for _, gn in ipairs(ALL_GHOST_NAMES) do
-                if val:find(string.lower(gn), 1, true) and val ~= "ghost" then return gn end
-            end
-        elseif d:IsA("TextLabel") and d.Visible then
-            local val = string.lower(tostring(d.Text))
-            for _, gn in ipairs(ALL_GHOST_NAMES) do
-                if val:find(string.lower(gn), 1, true) and val ~= "ghost" then return gn end
             end
         end
     end
@@ -277,7 +243,7 @@ LTitle.Size = UDim2.new(1, 0, 0, 26)
 LTitle.Position = UDim2.new(0, 0, 0, 8)
 LTitle.BackgroundTransparency = 1
 LTitle.TextColor3 = Color3.fromRGB(255, 190, 235)
-LTitle.Text = "TAROT UI v55.0 Loading..."
+LTitle.Text = "TAROT UI v56.0 Loading..."
 LTitle.Font = Enum.Font.GothamBold
 LTitle.TextSize = 16
 
@@ -305,15 +271,14 @@ TweenService:Create(LFill, TweenInfo.new(9.5, Enum.EasingStyle.Linear), {Size = 
 local loadSteps = {
     "Connecting to Blair Engine...",
     "Loading Blair Ghost Database...",
-    "Fixing Spirit Box & Writing Scanner...",
-    "Initializing Hypnosis Anti-Glitch Platform...",
-    "Fixing Ghost & SLS ESP Filter...",
-    "Finalizing Tarot UI v55.0..."
+    "Syncing Lightweight Scanner...",
+    "Initializing Auto Unkillable...",
+    "Finalizing Tarot UI v56.0..."
 }
 task.spawn(function()
     for i, step in ipairs(loadSteps) do
         LSub.Text = string.format("%s (%d%%)", step, math.floor((i / #loadSteps) * 95))
-        task.wait(1.5)
+        task.wait(1.9)
     end
 end)
 task.spawn(function()
@@ -408,7 +373,7 @@ Title.Size = UDim2.new(0, 185, 1, 0)
 Title.Position = UDim2.new(0, 10, 0, 0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(248, 238, 255)
-Title.Text = "TAROT UI  v55.0"
+Title.Text = "TAROT UI  v56.0"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
@@ -604,81 +569,33 @@ local function makeToggleRow(parent, text, y, callback, initialState)
 end
 
 -- ==========================================
--- 7. HYPNOSIS UNKILLABLE + ANTI-GLITCH
+-- 7. AUTO UNKILLABLE (LIGHTWEIGHT, NO HOOKS, NO MANUAL TOGGLE)
 -- ==========================================
-local function installProtectionHooks()
-    if hooksInstalled then return end
-    hooksInstalled = true
-    pcall(function()
-        local oldNamecall
-        oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-            local ok, method = pcall(getnamecallmethod)
-            local m = ok and method or ""
-            if killBlockActive and self and typeof(self) == "Instance" and self:IsA("Humanoid") then
-                local char = player.Character
-                if char and self == char:FindFirstChildOfClass("Humanoid") then
-                    if m == "TakeDamage" or m == "Kill" then
-                        return
-                    end
-                end
-            end
-            return oldNamecall(self, ...)
-        end)
-    end)
-    pcall(function()
-        local oldNewIndex
-        oldNewIndex = hookmetamethod(game, "__newindex", function(self, prop, val)
-            if killBlockActive and prop == "Health" and type(val) == "number" and val <= 0 then
-                if self and typeof(self) == "Instance" and self:IsA("Humanoid") then
-                    local char = player.Character
-                    if char and self == char:FindFirstChildOfClass("Humanoid") then
-                        return
-                    end
-                end
-            end
-            return oldNewIndex(self, prop, val)
-        end)
-    end)
-end
-
-local function setCharGhostHidden(hidden)
+local function setCharHidden(hidden)
     local char = player.Character
     if not char then return end
     if hidden then
-        for _, d in ipairs(char:GetDescendants()) do
+        hiddenCharParts = {}
+        for _, d in ipairs(char:GetChildren()) do
             if d:IsA("BasePart") then
-                local p = d.Parent
-                local inTool = false
-                while p and p ~= char do
-                    if p:IsA("Tool") then inTool = true; break end
-                    p = p.Parent
-                end
-                if not inTool then
-                    if savedPartProps[d] == nil then
-                        savedPartProps[d] = {trans = d.Transparency, collide = d.CanCollide, touch = d.CanTouch}
-                    end
-                    d.Transparency = 1
-                    d.CanCollide = false
-                    d.CanTouch = false
-                end
+                hiddenCharParts[d] = {t = d.Transparency, c = d.CanCollide, tt = d.CanTouch}
+                d.Transparency = 1
+                d.CanCollide = false
+                d.CanTouch = false
             end
         end
     else
-        for part, props in pairs(savedPartProps) do
+        for part, props in pairs(hiddenCharParts) do
             if part and part.Parent then
                 pcall(function()
-                    part.Transparency = props.trans
-                    part.CanCollide = props.collide
-                    part.CanTouch = props.touch
+                    part.Transparency = props.t
+                    part.CanCollide = props.c
+                    part.CanTouch = props.tt
                 end)
             end
         end
-        savedPartProps = {}
+        hiddenCharParts = {}
     end
-end
-
-local function stopAntiGlitchLoop()
-    -- loop controlled by isPlatformLifted flag
 end
 
 local function liftPlatformInstant()
@@ -688,9 +605,6 @@ local function liftPlatformInstant()
     local h = char and char:FindFirstChildOfClass("Humanoid")
     if not hrp or not h then return end
 
-    installProtectionHooks()
-    killBlockActive = true
-
     if not isPlatformLifted then
         savedGroundCFrame = hrp.CFrame
         isPlatformLifted = true
@@ -699,31 +613,26 @@ local function liftPlatformInstant()
     local targetPos = savedGroundCFrame.Position + Vector3.new(0, platformY, 0)
     lockedHighCFrame = CFrame.new(targetPos, targetPos + savedGroundCFrame.LookVector * 5)
 
-    -- Hide player from ghost AI & make untouchable
-    setCharGhostHidden(true)
+    setCharHidden(true)
 
     hrp.Anchored = true
     hrp.CFrame = lockedHighCFrame
     hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
 
     h.PlatformStand = true
-    h:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
-    h.BreakJointsOnDeath = false
     h.MaxHealth = 1000000
     h.Health = 1000000
 end
 
 local function lowerPlatformInstant()
-    killBlockActive = false
     local char = player.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local h = char and char:FindFirstChildOfClass("Humanoid")
     isPlatformLifted = false
     autoLifted = false
-    platformManualOn = false
     lockedHighCFrame = nil
 
-    setCharGhostHidden(false)
+    setCharHidden(false)
 
     if hrp then
         hrp.Anchored = false
@@ -732,7 +641,6 @@ local function lowerPlatformInstant()
     end
     if h then
         h.PlatformStand = false
-        h:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
         h.MaxHealth = 100
         h.Health = 100
     end
@@ -749,45 +657,44 @@ local function lowerPlatformSmooth()
     task.spawn(function()
         local startCF = hrp.CFrame
         local endCF = savedGroundCFrame or (startCF - Vector3.new(0, platformY, 0))
-        for i = 1, 14 do
-            if not hrp or not hrp.Parent or platformManualOn or autoLifted then break end
-            hrp.CFrame = startCF:Lerp(endCF, i / 14)
+        for i = 1, 12 do
+            if not hrp or not hrp.Parent or autoLifted or not unkillableEnabled then break end
+            hrp.CFrame = startCF:Lerp(endCF, i / 12)
             if h then h.Health = h.MaxHealth end
             task.wait(0.05)
         end
-        if hrp and hrp.Parent and not platformManualOn and not autoLifted then
+        if hrp and hrp.Parent and not autoLifted then
             lowerPlatformInstant()
         end
     end)
 end
 
--- Continuous Anti-Glitch / Invisible / Health Lock loop
-RunService.Heartbeat:Connect(function()
-    if unkillableEnabled and isPlatformLifted and lockedHighCFrame then
-        killBlockActive = true
-        local char = player.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart")
-        local h = char and char:FindFirstChildOfClass("Humanoid")
-        if hrp and h then
-            if not hrp.Anchored then hrp.Anchored = true end
-            if (hrp.Position - lockedHighCFrame.Position).Magnitude > 0.3 then
-                hrp.CFrame = lockedHighCFrame
-                hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+-- Lightweight Anti-Glitch loop (0.08s, cached parts, no hooks)
+task.spawn(function()
+    while true do
+        if unkillableEnabled and isPlatformLifted and lockedHighCFrame then
+            local char = player.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local h = char and char:FindFirstChildOfClass("Humanoid")
+            if hrp and h then
+                if not hrp.Anchored then hrp.Anchored = true end
+                if (hrp.Position - lockedHighCFrame.Position).Magnitude > 0.5 then
+                    hrp.CFrame = lockedHighCFrame
+                    hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                end
+                if not h.PlatformStand then h.PlatformStand = true end
+                if h.MaxHealth < 1000000 then h.MaxHealth = 1000000 end
+                if h.Health < 999000 then h.Health = 1000000 end
             end
-            if not h.PlatformStand then h.PlatformStand = true end
-            if h.MaxHealth < 1000000 then h.MaxHealth = 1000000 end
-            if h.Health < 999000 then h.Health = 1000000 end
-        end
-        -- Keep character parts hidden from ghost
-        if char then
-            for _, d in ipairs(char:GetDescendants()) do
-                if d:IsA("BasePart") and d.Name ~= "Handle" then
-                    if d.Transparency < 1 then d.Transparency = 1 end
-                    if d.CanCollide then d.CanCollide = false end
-                    if d.CanTouch then d.CanTouch = false end
+            for part, props in pairs(hiddenCharParts) do
+                if part and part.Parent then
+                    if part.Transparency < 1 then part.Transparency = 1 end
+                    if part.CanCollide then part.CanCollide = false end
+                    if part.CanTouch then part.CanTouch = false end
                 end
             end
         end
+        task.wait(0.08)
     end
 end)
 
@@ -800,8 +707,8 @@ local function createUnkPanel()
 
     local f = Instance.new("Frame", UnkGui)
     f.Name = "UnkFrame"
-    f.Size = UDim2.new(0, 228, 0, 184)
-    f.Position = UDim2.new(1, -245, 0.35, 0)
+    f.Size = UDim2.new(0, 220, 0, 152)
+    f.Position = UDim2.new(1, -240, 0.35, 0)
     f.BackgroundColor3 = Color3.fromRGB(18, 9, 28)
     f.Active = true
     f.Draggable = true
@@ -811,21 +718,21 @@ local function createUnkPanel()
     st.Thickness = 1.5
 
     local hdr = Instance.new("Frame", f)
-    hdr.Size = UDim2.new(1, 0, 0, 26)
+    hdr.Size = UDim2.new(1, 0, 0, 24)
     hdr.BackgroundColor3 = Color3.fromRGB(26, 13, 42)
     Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 10)
     local ht = Instance.new("TextLabel", hdr)
     ht.Size = UDim2.new(1, -28, 1, 0)
     ht.Position = UDim2.new(0, 8, 0, 0)
     ht.BackgroundTransparency = 1
-    ht.Text = "Unkillable Platform Settings"
+    ht.Text = "Auto Unkillable Settings"
     ht.TextColor3 = Color3.fromRGB(255, 160, 225)
     ht.Font = Enum.Font.GothamBold
     ht.TextSize = 11
     ht.TextXAlignment = Enum.TextXAlignment.Left
     local cl = Instance.new("TextButton", hdr)
     cl.Size = UDim2.new(0, 20, 0, 20)
-    cl.Position = UDim2.new(1, -22, 0, 3)
+    cl.Position = UDim2.new(1, -22, 0, 2)
     cl.BackgroundColor3 = Color3.fromRGB(65, 20, 40)
     cl.Text = "X"
     cl.TextColor3 = Color3.new(1,1,1)
@@ -839,7 +746,7 @@ local function createUnkPanel()
 
     local aiBtn = Instance.new("TextButton", f)
     aiBtn.Size = UDim2.new(1, -14, 0, 24)
-    aiBtn.Position = UDim2.new(0, 7, 0, 30)
+    aiBtn.Position = UDim2.new(0, 7, 0, 28)
     aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
     aiBtn.TextColor3 = Color3.new(1,1,1)
     aiBtn.Text = "AI Auto Trigger: " .. (aiAutoTrigger and "ON" or "OFF")
@@ -850,7 +757,7 @@ local function createUnkPanel()
 
     local yLbl = Instance.new("TextLabel", f)
     yLbl.Size = UDim2.new(1, -12, 0, 18)
-    yLbl.Position = UDim2.new(0, 8, 0, 58)
+    yLbl.Position = UDim2.new(0, 8, 0, 56)
     yLbl.BackgroundTransparency = 1
     yLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
     yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
@@ -859,8 +766,8 @@ local function createUnkPanel()
     yLbl.TextXAlignment = Enum.TextXAlignment.Left
 
     local ym = Instance.new("TextButton", f)
-    ym.Size = UDim2.new(0, 68, 0, 22)
-    ym.Position = UDim2.new(0, 8, 0, 78)
+    ym.Size = UDim2.new(0, 66, 0, 22)
+    ym.Position = UDim2.new(0, 8, 0, 76)
     ym.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
     ym.Text = "-10 Y"
     ym.TextColor3 = Color3.new(1,1,1)
@@ -870,8 +777,8 @@ local function createUnkPanel()
     Instance.new("UICorner", ym).CornerRadius = UDim.new(0, 5)
 
     local yp = Instance.new("TextButton", f)
-    yp.Size = UDim2.new(0, 68, 0, 22)
-    yp.Position = UDim2.new(0, 82, 0, 78)
+    yp.Size = UDim2.new(0, 66, 0, 22)
+    yp.Position = UDim2.new(0, 80, 0, 76)
     yp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
     yp.Text = "+10 Y"
     yp.TextColor3 = Color3.new(1,1,1)
@@ -882,7 +789,7 @@ local function createUnkPanel()
 
     local dLbl = Instance.new("TextLabel", f)
     dLbl.Size = UDim2.new(1, -12, 0, 18)
-    dLbl.Position = UDim2.new(0, 8, 0, 104)
+    dLbl.Position = UDim2.new(0, 8, 0, 102)
     dLbl.BackgroundTransparency = 1
     dLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
     dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
@@ -891,8 +798,8 @@ local function createUnkPanel()
     dLbl.TextXAlignment = Enum.TextXAlignment.Left
 
     local dm = Instance.new("TextButton", f)
-    dm.Size = UDim2.new(0, 68, 0, 22)
-    dm.Position = UDim2.new(0, 8, 0, 124)
+    dm.Size = UDim2.new(0, 66, 0, 22)
+    dm.Position = UDim2.new(0, 8, 0, 122)
     dm.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
     dm.Text = "-5 Dist"
     dm.TextColor3 = Color3.new(1,1,1)
@@ -902,8 +809,8 @@ local function createUnkPanel()
     Instance.new("UICorner", dm).CornerRadius = UDim.new(0, 5)
 
     local dp = Instance.new("TextButton", f)
-    dp.Size = UDim2.new(0, 68, 0, 22)
-    dp.Position = UDim2.new(0, 82, 0, 124)
+    dp.Size = UDim2.new(0, 66, 0, 22)
+    dp.Position = UDim2.new(0, 80, 0, 122)
     dp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
     dp.Text = "+5 Dist"
     dp.TextColor3 = Color3.new(1,1,1)
@@ -911,17 +818,6 @@ local function createUnkPanel()
     dp.TextSize = 10
     dp.Active = true
     Instance.new("UICorner", dp).CornerRadius = UDim.new(0, 5)
-
-    local mBtn = Instance.new("TextButton", f)
-    mBtn.Size = UDim2.new(1, -14, 0, 24)
-    mBtn.Position = UDim2.new(0, 7, 0, 152)
-    mBtn.BackgroundColor3 = platformManualOn and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
-    mBtn.TextColor3 = Color3.new(1,1,1)
-    mBtn.Text = "Manual Platform: " .. (platformManualOn and "ON" or "OFF")
-    mBtn.Font = Enum.Font.GothamBold
-    mBtn.TextSize = 10
-    mBtn.Active = true
-    Instance.new("UICorner", mBtn).CornerRadius = UDim.new(0, 5)
 
     aiBtn.MouseButton1Click:Connect(function()
         aiAutoTrigger = not aiAutoTrigger
@@ -961,43 +857,12 @@ local function createUnkPanel()
         triggerDistance = math.min(250, triggerDistance + 5)
         dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
     end)
-    mBtn.MouseButton1Click:Connect(function()
-        if not unkillableEnabled then return end
-        platformManualOn = not platformManualOn
-        mBtn.Text = "Manual Platform: " .. (platformManualOn and "ON" or "OFF")
-        mBtn.BackgroundColor3 = platformManualOn and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
-        if platformManualOn then liftPlatformInstant() else lowerPlatformInstant() end
-    end)
 end
 
 -- ==========================================
 -- 8. JOURNAL SANITY & CAMERA UNLOCK
 -- ==========================================
 local function readPlayerSanityReal(pl)
-    local candidates = {}
-    local function collect(container)
-        if not container then return end
-        for _, d in ipairs(container:GetDescendants()) do
-            local dn = string.lower(tostring(d.Name))
-            if dn:find("sanity",1,true) then
-                if d:IsA("NumberValue") or d:IsA("IntValue") then
-                    local val = tonumber(d.Value)
-                    if val then table.insert(candidates, val) end
-                elseif d:IsA("StringValue") then
-                    local val = tonumber(tostring(d.Value):match("[-+]?%d+%.?%d*"))
-                    if val then table.insert(candidates, val) end
-                end
-            end
-        end
-    end
-    collect(pl)
-    if pl.Character then collect(pl.Character) end
-    for _, c in ipairs(candidates) do
-        if c > 1 and c <= 100 then return tostring(math.floor(c)) .. "%" end
-    end
-    for _, c in ipairs(candidates) do
-        if c > 0 and c < 1 then return tostring(math.floor(c * 100)) .. "%" end
-    end
     local pg = pl:FindFirstChild("PlayerGui")
     if pg then
         for _, d in ipairs(pg:GetDescendants()) do
@@ -1010,15 +875,17 @@ local function readPlayerSanityReal(pl)
             end
         end
     end
-    return "?"
-end
-
-local function buildTeamSanityString()
-    local lines = {}
-    for _, pl in ipairs(Players:GetPlayers()) do
-        table.insert(lines, pl.DisplayName .. ": " .. readPlayerSanityReal(pl))
+    for _, d in ipairs(pl:GetChildren()) do
+        local dn = string.lower(d.Name)
+        if dn:find("sanity",1,true) and (d:IsA("NumberValue") or d:IsA("IntValue")) then
+            local c = tonumber(d.Value)
+            if c then
+                if c > 1 and c <= 100 then return tostring(math.floor(c)) .. "%" end
+                if c > 0 and c < 1 then return tostring(math.floor(c * 100)) .. "%" end
+            end
+        end
     end
-    return table.concat(lines, "\n")
+    return "?"
 end
 
 local function applyJournalGamepassUnlock()
@@ -1028,38 +895,26 @@ local function applyJournalGamepassUnlock()
             player:SetAttribute(attr, true)
         end
     end)
-    for _, container in ipairs({player, ReplicatedStorage}) do
-        for _, d in ipairs(container:GetDescendants()) do
-            local n = string.lower(tostring(d.Name))
-            if n:find("camera",1,true) or n:find("sanity",1,true) or n:find("gamepass",1,true) then
-                pcall(function()
-                    if d:IsA("BoolValue") then d.Value = true
-                    elseif d:IsA("NumberValue") or d:IsA("IntValue") then d.Value = 1
-                    elseif d:IsA("StringValue") then d.Value = "true" end
-                end)
-            end
-        end
-    end
     local pg = player:FindFirstChild("PlayerGui")
     if not pg then return end
-    local sanText = buildTeamSanityString()
     for _, d in ipairs(pg:GetDescendants()) do
-        if d:IsA("TextButton") or d:IsA("ImageButton") then
-            local txt = d:IsA("TextButton") and string.lower(d.Text) or ""
-            local n = string.lower(d.Name)
-            if txt:find("purchase",1,true) or n:find("purchase",1,true) then
+        if d:IsA("TextButton") then
+            local txt = string.lower(d.Text)
+            if txt:find("purchase",1,true) then
                 pcall(function()
-                    if d:IsA("TextButton") then
-                        d.Text = "ACCESS UNLOCKED"
-                        d.BackgroundColor3 = Color3.fromRGB(35, 140, 100)
-                        d.Active = true
-                    end
+                    d.Text = "ACCESS UNLOCKED"
+                    d.BackgroundColor3 = Color3.fromRGB(35, 140, 100)
+                    d.Active = true
                 end)
             end
         elseif d:IsA("TextLabel") then
             local t = string.lower(d.Text)
             if t:find("see your whole team's sanity",1,true) then
-                d.Text = "TEAM SANITY (LIVE):\n" .. sanText
+                local lines = {}
+                for _, pl in ipairs(Players:GetPlayers()) do
+                    table.insert(lines, pl.DisplayName .. ": " .. readPlayerSanityReal(pl))
+                end
+                d.Text = "TEAM SANITY (LIVE):\n" .. table.concat(lines, "\n")
                 d.TextColor3 = Color3.fromRGB(160, 255, 210)
                 d.TextWrapped = true
             elseif t:find("watch every video camera",1,true) then
@@ -1075,7 +930,7 @@ end
 -- 9. POPULATE 5 TABS
 -- ==========================================
 -- HOME
-local HomeP = makeScrollPage(380)
+local HomeP = makeScrollPage(360)
 local hy = makeSection(HomeP, "Session & Client", 4)
 
 local execCard = Instance.new("Frame", HomeP)
@@ -1089,7 +944,7 @@ execLbl.Size = UDim2.new(1, -14, 1, 0)
 execLbl.Position = UDim2.new(0, 8, 0, 0)
 execLbl.BackgroundTransparency = 1
 execLbl.TextColor3 = Color3.fromRGB(225, 210, 245)
-execLbl.Text = "Executor: Delta | Mobile | v55.0 | BLAIR"
+execLbl.Text = "Executor: Delta | Mobile | v56.0 | LIGHTWEIGHT"
 execLbl.Font = Enum.Font.GothamBold
 execLbl.TextSize = 10
 execLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1150,7 +1005,7 @@ RemoveBtn.Active = true
 Instance.new("UICorner", RemoveBtn).CornerRadius = UDim.new(0, 8)
 
 -- MAIN
-local MainP = makeScrollPage(560)
+local MainP = makeScrollPage(540)
 local my = makeSection(MainP, "Movement & Player Modifiers", 4)
 
 local SpeedRow = Instance.new("Frame", MainP)
@@ -1213,7 +1068,7 @@ end)
 _, my = makeToggleRow(MainP, "Infinite Stamina", my, function(v) infiniteStaminaOn = v end)
 _, my = makeToggleRow(MainP, "Double Stamina", my, function(v) doubleStaminaOn = v end)
 
--- UNKILLABLE ROW
+-- UNKILLABLE ROW (Auto Only)
 local UnkRow = Instance.new("Frame", MainP)
 UnkRow.Size = UDim2.new(1, -8, 0, 34)
 UnkRow.Position = UDim2.new(0, 4, 0, my)
@@ -1229,7 +1084,7 @@ UnkTxt.Size = UDim2.new(1, -100, 1, 0)
 UnkTxt.Position = UDim2.new(0, 10, 0, 0)
 UnkTxt.BackgroundTransparency = 1
 UnkTxt.TextColor3 = Color3.fromRGB(232, 220, 242)
-UnkTxt.Text = "Unkillable (Platform)"
+UnkTxt.Text = "Unkillable (Auto Platform)"
 UnkTxt.Font = Enum.Font.GothamBold
 UnkTxt.TextSize = 11
 UnkTxt.TextXAlignment = Enum.TextXAlignment.Left
@@ -1327,8 +1182,8 @@ _, my = makeToggleRow(MainP, "Freezing / Coolest Room ESP", my, function(v)
     end
 end)
 
--- ESP TAB (Hunting Alert duplicate removed)
-local EspP = makeScrollPage(520)
+-- ESP TAB
+local EspP = makeScrollPage(500)
 local ey = makeSection(EspP, "World & Atmosphere", 4)
 
 _, ey = makeToggleRow(EspP, "Fullbright", ey, function(v)
@@ -1368,7 +1223,7 @@ _, ey = makeToggleRow(EspP, "ESP EMF 5 Part", ey, function(v) emfEspOn = v; sync
 _, ey = makeToggleRow(EspP, "ESP Writing Book", ey, function(v) slsEspOn = v; syncESP() end)
 
 -- EVIDENCE TAB
-local EvP = makeScrollPage(260)
+local EvP = makeScrollPage(250)
 local evTitle = Instance.new("TextLabel", EvP)
 evTitle.Size = UDim2.new(1, -8, 0, 20)
 evTitle.Position = UDim2.new(0, 4, 0, 4)
@@ -1393,7 +1248,7 @@ EvidenceBtn.Active = true
 Instance.new("UICorner", EvidenceBtn).CornerRadius = UDim.new(0, 8)
 
 local EvReadLbl = Instance.new("TextLabel", EvP)
-EvReadLbl.Size = UDim2.new(1, -8, 0, 165)
+EvReadLbl.Size = UDim2.new(1, -8, 0, 160)
 EvReadLbl.Position = UDim2.new(0, 4, 0, 60)
 EvReadLbl.BackgroundColor3 = Color3.fromRGB(20, 11, 32)
 EvReadLbl.TextColor3 = Color3.fromRGB(225, 205, 245)
@@ -1407,7 +1262,7 @@ EvReadLbl.ZIndex = 14
 Instance.new("UICorner", EvReadLbl).CornerRadius = UDim.new(0, 8)
 
 -- MORE TAB
-local MoreP = makeScrollPage(580)
+local MoreP = makeScrollPage(560)
 local moreHeader = Instance.new("TextLabel", MoreP)
 moreHeader.Size = UDim2.new(1, -8, 0, 20)
 moreHeader.Position = UDim2.new(0, 4, 0, 4)
@@ -1660,6 +1515,23 @@ clearRoomESP = function()
     end
 end
 
+local function getRoomAtPosition(pos)
+    if not pos then return nil, "Ghost Room" end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    if player.Character then params.FilterDescendantsInstances = {player.Character} else params.FilterDescendantsInstances = {} end
+    local ray = workspace:Raycast(pos + Vector3.new(0, 6, 0), Vector3.new(0, -40, 0), params)
+    if ray and ray.Instance then
+        local inst = ray.Instance
+        local model = inst:FindFirstAncestorOfClass("Model")
+        if model and not isPlayerOrTarot(model) and not isGhostObj(model) then
+            if #model.Name > 0 then return model, model.Name end
+        end
+        return inst, inst.Name
+    end
+    return nil, "Ghost Room"
+end
+
 applyCoolestRoomESP = function()
     if not roomOn then return end
     local target = lockedRoomPart
@@ -1731,174 +1603,52 @@ syncESP = function()
 end
 
 -- ==========================================
--- 13. EVIDENCE CHECKS
+-- 13. LIGHTWEIGHT SINGLE-PASS SCANNER
 -- ==========================================
-local function readThermometer()
-    local temp = nil
+local function readThermometerQuick()
     local char = player.Character
-    if char then
-        for _, tool in ipairs(char:GetChildren()) do
-            if tool:IsA("Tool") and tostring(tool.Name):lower():find("thermo", 1, true) then
-                for _, d in ipairs(tool:GetDescendants()) do
-                    if d:IsA("TextLabel") or d:IsA("TextButton") then
-                        local num = tonumber(d.Text:match("[-+]?%d+%.?%d*"))
-                        if num then temp = num break end
-                    elseif d:IsA("StringValue") or d:IsA("NumberValue") then
-                        local num = tonumber(d.Value) or tonumber(tostring(d.Value):match("[-+]?%d+%.?%d*"))
-                        if num then temp = num break end
-                    end
+    if not char then return nil end
+    for _, tool in ipairs(char:GetChildren()) do
+        if tool:IsA("Tool") and string.lower(tool.Name):find("thermo", 1, true) then
+            for _, d in ipairs(tool:GetChildren()) do
+                if d:IsA("TextLabel") then
+                    local num = tonumber(d.Text:match("[-+]?%d+%.?%d*"))
+                    if num then return num end
+                elseif d:IsA("StringValue") or d:IsA("NumberValue") then
+                    local num = tonumber(d.Value) or tonumber(tostring(d.Value):match("[-+]?%d+%.?%d*"))
+                    if num then return num end
                 end
             end
         end
     end
-    return temp
+    return nil
 end
 
-local function getRoomAtPosition(pos)
-    if not pos then return nil, "Ghost Room" end
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    if player.Character then params.FilterDescendantsInstances = {player.Character} else params.FilterDescendantsInstances = {} end
-    local ray = workspace:Raycast(pos + Vector3.new(0, 6, 0), Vector3.new(0, -40, 0), params)
-    if ray and ray.Instance then
-        local inst = ray.Instance
-        local model = inst:FindFirstAncestorOfClass("Model")
-        if model and not isPlayerOrTarot(model) and not isGhostObj(model) then
-            local name = model.Name
-            if #name > 0 and not name:lower():find("character") then
-                return model, name
-            end
-        end
-        return inst, inst.Name
-    end
-    local bestPart, bestName = nil, "Ghost Room"
-    local bestDist = 999
-    for _, v in ipairs(workspace:GetChildren()) do
-        if (v:IsA("Model") or v:IsA("BasePart")) and not isPlayerOrTarot(v) and not isGhostObj(v) then
-            local p = getPart(v)
-            if p then
-                local dist = (p.Position - pos).Magnitude
-                if dist < 35 and dist < bestDist then
-                    local nl = string.lower(v.Name)
-                    if nl:find("room",1,true) or nl:find("hall",1,true) or nl:find("garage",1,true)
-                       or nl:find("kitchen",1,true) or nl:find("bed",1,true) or nl:find("living",1,true)
-                       or nl:find("base",1,true) or nl:find("floor",1,true) or nl:find("house",1,true) then
-                        bestPart, bestName = v, v.Name
-                        bestDist = dist
-                    end
-                end
-            end
-        end
-    end
-    return bestPart, bestName
-end
-
-local function checkWritingStrict()
-    for _, v in ipairs(workspace:GetDescendants()) do
-        if not isPlayerOrTarot(v) then
-            local nl = string.lower(tostring(v.Name))
-            if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwriting",1,true) or nl == "writing" then
-                for k, a in pairs(v:GetAttributes()) do
-                    local kl = string.lower(tostring(k))
-                    if (kl:find("written") or kl:find("ink") or kl:find("scribble") or kl:find("haswriting") or kl:find("signed")) and a == true then
-                        return true
-                    end
-                end
-                for _, d in ipairs(v:GetDescendants()) do
-                    if d ~= v and not d:IsA("Highlight") and not d:IsA("BillboardGui") then
-                        local dn = string.lower(tostring(d.Name))
-                        local isInkName = dn:find("ink",1,true) or dn:find("scribble",1,true) or dn:find("written",1,true)
-                            or dn:find("writingtext",1,true) or dn:find("signature",1,true) or dn:find("draw",1,true)
-                            or dn:find("symbol",1,true) or dn:find("mark",1,true)
-                        if isInkName then
-                            if d:IsA("BasePart") then
-                                if d.Transparency < 0.9 and d.Size.Magnitude > 0.05 then return true end
-                            elseif d:IsA("Decal") or d:IsA("Texture") then
-                                if d.Transparency < 0.9 then return true end
-                            elseif d:IsA("SurfaceGui") or d:IsA("BillboardGui") then
-                                if d.Enabled then return true end
-                            elseif d:IsA("TextLabel") then
-                                if d.Visible and #d.Text > 1 then return true end
-                            else
-                                return true
-                            end
-                        end
-                        if d:IsA("TextLabel") and d.Visible then
-                            local txt = string.lower(d.Text)
-                            if #d.Text > 2 and not txt:find("ghost writing") and not txt:find("writing book")
-                               and not txt:find("place") and not txt:find("empty") and not txt:find("equip")
-                               and not txt:find("write here") then
-                                return true
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-    return false
-end
-
-local function checkSpiritBoxEvidence()
+local function checkSpiritBoxQuick()
     local char = player.Character
-    local myPos = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position
-    if char then
-        for _, tool in ipairs(char:GetChildren()) do
-            local tn = string.lower(tostring(tool.Name))
-            if tn:find("spirit",1,true) or tn:find("box",1,true) or tn:find("radio",1,true) then
+    if not char then return false end
+    for _, tool in ipairs(char:GetChildren()) do
+        if tool:IsA("Tool") then
+            local tn = string.lower(tool.Name)
+            if tn:find("spirit",1,true) or tn:find("radio",1,true) or tn:find("box",1,true) then
                 for _, d in ipairs(tool:GetDescendants()) do
                     if d:IsA("TextLabel") or d:IsA("TextButton") then
                         local t = string.lower(d.Text)
-                        if #t > 0 and not t:find("spirit box") and not t:find("ask") and not t:find("off")
-                           and not t:find("0") and not t:find("scan") then
+                        if #t > 0 then
                             if t:find("here",1,true) or t:find("yes",1,true) or t:find("no",1,true)
                                or t:find("far",1,true) or t:find("behind",1,true) or t:find("left",1,true)
-                               or t:find("right",1,true) or t:find("outside",1,true) or t:find("hunt",1,true)
-                               or (d.TextColor3.R > 0.65 and d.TextColor3.G < 0.45 and d.TextColor3.B < 0.45) then
+                               or t:find("right",1,true) or t:find("outside",1,true) or t:find("hunt",1,true) then
+                                return true
+                            end
+                            if d.TextColor3.R > 0.65 and d.TextColor3.G < 0.45 and d.TextColor3.B < 0.45 and #t > 1 then
                                 return true
                             end
                         end
                     elseif d:IsA("StringValue") then
                         local t = string.lower(tostring(d.Value))
-                        if #t > 1 and (t:find("here",1,true) or t:find("yes",1,true) or t:find("no",1,true)
-                           or t:find("far",1,true) or t:find("behind",1,true) or t:find("left",1,true)
-                           or t:find("right",1,true)) then
+                        if #t > 1 and (t:find("here",1,true) or t:find("yes",1,true) or t:find("no",1,true) or t:find("far",1,true)) then
                             return true
                         end
-                    elseif d:IsA("BoolValue") then
-                        local dn = string.lower(d.Name)
-                        if (dn:find("response",1,true) or dn:find("active",1,true) or dn:find("talk",1,true)) and d.Value == true then
-                            return true
-                        end
-                    end
-                end
-            end
-        end
-    end
-    local containers = {workspace}
-    local pg = player:FindFirstChild("PlayerGui")
-    if pg then table.insert(containers, pg) end
-    for _, cont in ipairs(containers) do
-        for _, v in ipairs(cont:GetDescendants()) do
-            if not isPlayerOrTarot(v) or (pg and cont == pg) then
-                local nl = string.lower(tostring(v.Name))
-                if nl:find("spiritresponse",1,true) or nl:find("spiritboxresponse",1,true) or nl:find("spirit_response",1,true) then
-                    return true
-                end
-                if v:IsA("TextLabel") and v.Visible then
-                    local t = string.lower(v.Text)
-                    if t:find("right here",1,true) or t == "here" or t == "yes" or t == "no" or t == "far" then
-                        if v.TextColor3.R > 0.65 and v.TextColor3.G < 0.45 then
-                            return true
-                        end
-                    end
-                end
-                if v:IsA("Sound") and v.IsPlaying then
-                    if nl:find("spirit",1,true) or nl:find("response",1,true) or nl:find("whisper",1,true) or nl:find("radio",1,true) then
-                        local part = v.Parent
-                        if part and part:IsA("BasePart") and myPos then
-                            if (part.Position - myPos).Magnitude < 120 then return true end
-                        else return true end
                     end
                 end
             end
@@ -1910,8 +1660,8 @@ end
 local function scanEverything()
     local ghosts, orbs, gens, cursed, slsList, writingBooks, emfParts = {}, {}, {}, {}, {}, {}, {}
     local seenCursed, seenWriting, seenSLS = {}, {}, {}
-    local writingFound = checkWritingStrict()
-    local spiritFound = checkSpiritBoxEvidence()
+    local writingFound = false
+    local spiritFound = checkSpiritBoxQuick()
     if spiritFound then spiritBoxLatched = true end
     local slsFound, uvFound, emfFound, orbFound = false, false, false, false
     local bestEMF, bestEMFRoom, bestEMFPart = 0, "N/A", nil
@@ -1932,7 +1682,7 @@ local function scanEverything()
             if cleanCursed then
                 local mk = (v:IsA("Model") and v) or (v.Parent and v.Parent:IsA("Model") and v.Parent) or v
                 if not seenCursed[mk] then seenCursed[mk] = true; table.insert(cursed, mk) end
-            elseif nl:find("generator",1,true) or nl:find("breaker",1,true) or nl:find("fusebox",1,true) or nl:find("fuse box",1,true) then
+            elseif nl:find("generator",1,true) or nl:find("breaker",1,true) or nl:find("fusebox",1,true) then
                 table.insert(gens, v)
             end
 
@@ -1941,12 +1691,12 @@ local function scanEverything()
                 orbFound = true
             end
 
-            if nl == "anomaly" or nl == "slsanomaly" or nl == "sls" or nl == "ghostanomaly" or nl:find("anomaly",1,true) then
+            if nl == "anomaly" or nl == "slsanomaly" or nl == "sls" or nl == "ghostanomaly" then
                 local target = (v:IsA("Model") and v) or (v.Parent and v.Parent:IsA("Model") and v.Parent) or v
                 local activeAttr = false
                 for k, a in pairs(v:GetAttributes()) do
                     local kl = string.lower(tostring(k))
-                    if (kl:find("active") or kl:find("anomaly") or kl:find("sls") or kl:find("detect") or kl:find("visible")) and a == true then
+                    if (kl:find("active") or kl:find("anomaly") or kl:find("sls") or kl:find("detect")) and a == true then
                         activeAttr = true
                     end
                 end
@@ -1959,16 +1709,35 @@ local function scanEverything()
                     else
                         bestSLSName = "Detected"
                     end
-                    if not seenSLS[target] then
-                        seenSLS[target] = true
-                        table.insert(slsList, target)
-                    end
+                    if not seenSLS[target] then seenSLS[target] = true; table.insert(slsList, target) end
                 end
             end
 
-            if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwriting",1,true) or nl == "writing" then
+            if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwriting",1,true) then
                 local mk = (v:IsA("Model") and v) or (v.Parent and v.Parent:IsA("Model") and v.Parent) or v
                 if not seenWriting[mk] then seenWriting[mk] = true; table.insert(writingBooks, mk) end
+                -- Strict ink check inside book
+                for k, a in pairs(v:GetAttributes()) do
+                    local kl = string.lower(tostring(k))
+                    if (kl:find("written") or kl:find("ink") or kl:find("scribble") or kl:find("signed")) and a == true then
+                        writingFound = true
+                    end
+                end
+                for _, d in ipairs(v:GetChildren()) do
+                    local dn = string.lower(tostring(d.Name))
+                    if dn:find("ink",1,true) or dn:find("scribble",1,true) or dn:find("written",1,true)
+                       or dn:find("writingtext",1,true) or dn:find("signature",1,true) or dn:find("symbol",1,true) then
+                        if d:IsA("Decal") or d:IsA("Texture") then
+                            if d.Transparency < 0.9 then writingFound = true end
+                        elseif d:IsA("BasePart") then
+                            if d.Transparency < 0.9 then writingFound = true end
+                        elseif d:IsA("TextLabel") then
+                            if d.Visible and #d.Text > 1 then writingFound = true end
+                        elseif d:IsA("SurfaceGui") or d:IsA("BillboardGui") then
+                            if d.Enabled then writingFound = true end
+                        end
+                    end
+                end
             end
 
             if not uvFound and (nl:find("uvprint",1,true) or nl:find("fingerprint",1,true) or nl:find("handprint",1,true) or nl:find("footprint",1,true)) then
@@ -1986,15 +1755,9 @@ local function scanEverything()
 
             local valT = nil
             if v:IsA("NumberValue") or v:IsA("IntValue") then
-                if nl:find("temp") or nl:find("thermo") or nl:find("cold") or nl:find("freez") then valT = tonumber(v.Value) end
+                if nl:find("temp") or nl:find("cold") or nl:find("freez") then valT = tonumber(v.Value) end
             elseif v:IsA("StringValue") then
                 if nl:find("temp") or nl:find("cold") then valT = tonumber(tostring(v.Value):match("[-+]?%d+%.?%d*")) end
-            end
-            if not valT then
-                for k, a in pairs(v:GetAttributes()) do
-                    local kl = string.lower(tostring(k))
-                    if (kl:find("temp") or kl:find("cold") or kl:find("freez")) and type(a) == "number" then valT = a end
-                end
             end
             if valT and valT < 100 and valT >= -30 then
                 local par = v:IsA("BasePart") and v or v.Parent
@@ -2012,6 +1775,22 @@ local function scanEverything()
                     flickerCount = flickerCount + 1
                 elseif nl:find("sing",1,true) or nl:find("hum",1,true) or nl:find("lullaby",1,true) or nl:find("hymn",1,true) then
                     singingDetected = true
+                elseif nl:find("spirit",1,true) or nl:find("response",1,true) or nl:find("whisper",1,true) then
+                    if myPos then
+                        local p = getPart(v.Parent)
+                        if not p or (p.Position - myPos).Magnitude < 100 then
+                            spiritFound = true
+                            spiritBoxLatched = true
+                        end
+                    end
+                end
+            end
+
+            if v:IsA("TextLabel") and v.Visible then
+                local t = string.lower(v.Text)
+                if (t == "right here" or t == "here" or t == "yes" or t == "no" or t == "far") and v.TextColor3.R > 0.65 and v.TextColor3.G < 0.45 then
+                    spiritFound = true
+                    spiritBoxLatched = true
                 end
             end
 
@@ -2029,12 +1808,9 @@ local function scanEverything()
     if char then
         for _, tool in ipairs(char:GetChildren()) do
             if tool:IsA("Tool") and string.lower(tool.Name):find("emf", 1, true) then
-                for _, d in ipairs(tool:GetDescendants()) do
+                for _, d in ipairs(tool:GetChildren()) do
                     if d:IsA("TextLabel") then
                         local val = tonumber(d.Text:match("%d+%.?%d*"))
-                        if val and val > bestEMF and val <= 5.5 then bestEMF = val; bestEMFRoom = "Held EMF"; bestEMFPart = tool end
-                    elseif d:IsA("NumberValue") or d:IsA("IntValue") then
-                        local val = tonumber(d.Value)
                         if val and val > bestEMF and val <= 5.5 then bestEMF = val; bestEMFRoom = "Held EMF"; bestEMFPart = tool end
                     end
                 end
@@ -2051,7 +1827,7 @@ local function scanEverything()
         end
     end
 
-    local thermo = readThermometer()
+    local thermo = readThermometerQuick()
     thermoTemp = thermo
 
     if thermo and thermo <= 0 then
@@ -2241,7 +2017,7 @@ EvidenceBtn.MouseButton1Click:Connect(function()
 end)
 
 -- ==========================================
--- 15. THREADED LOOPS
+-- 15. LIGHTWEIGHT THREADED LOOPS
 -- ==========================================
 task.spawn(function()
     while true do
@@ -2258,7 +2034,7 @@ task.spawn(function()
                 if stam and stam:IsA("NumberValue") then stam.Value = math.max(stam.Value, 200) end
             end
         end
-        task.wait(0.25)
+        task.wait(0.3)
     end
 end)
 
@@ -2267,14 +2043,14 @@ task.spawn(function()
         pcall(scanEverything)
         if roomOn then pcall(applyCoolestRoomESP) end
         if espOn or ghostOn or genEspOn or orbOn or slsEspOn or emfEspOn then pcall(syncESP) end
-        task.wait(0.7)
+        task.wait(1.0)
     end
 end)
 
 task.spawn(function()
     while true do
         pcall(updateUI)
-        task.wait(0.75)
+        task.wait(1.0)
     end
 end)
 
@@ -2355,7 +2131,7 @@ task.spawn(function()
                 if huntActive then TimerLbl.Text = string.format("Hunting: %.0fs", tick() - huntStart) end
             end
 
-            if unkillableEnabled and aiAutoTrigger and not platformManualOn then
+            if unkillableEnabled and aiAutoTrigger then
                 if (hunting or ghostNearTrigger) then
                     lastSeenHunt = tick()
                     if not autoLifted and not isPlatformLifted then
@@ -2367,14 +2143,14 @@ task.spawn(function()
                 end
             end
         end
-        task.wait(0.35)
+        task.wait(0.4)
     end
 end)
 
 task.spawn(function()
     while true do
         if freePassOn then pcall(applyJournalGamepassUnlock) end
-        task.wait(1.2)
+        task.wait(2.0)
     end
 end)
 
@@ -2392,4 +2168,4 @@ RemoveBtn.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
-print("TAROT UI v55.0 Loaded Successfully!")
+print("TAROT UI v56.0 Loaded Successfully!")
