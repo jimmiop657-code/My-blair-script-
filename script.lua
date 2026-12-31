@@ -1,4 +1,4 @@
-print("TAROT UI v61.3 Loading...")
+print("TAROT UI v62 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -59,7 +59,7 @@ local roomTrackedKey = nil
 local roomBoxPart, roomBoxHighlight = nil,nil
 local platformY = 10
 local triggerDistance = 45
-local wallSize = 60
+local wallSize = 70
 local unkillableEnabled = false
 local aiAutoTrigger = true
 local autoLifted = false
@@ -72,7 +72,6 @@ local EvGui, EvPanel = nil,nil
 local UnkGui = nil
 local cachedGhosts, cachedCursed, cachedGenerators, cachedOrbs, cachedSLS, cachedBooks, cachedEMF, cachedTemps, cachedUV, cachedSpiritResp = {},{},{},{},{},{},{},{},{},{}
 local lastObjectPositions = {}
-
 local updateColdestRoom, clearRoomESP, applyCoolestRoomESP, syncESP, openEvidencePanel, createUnkPanel
 
 for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence","TarotUnkPanel"}) do
@@ -96,7 +95,7 @@ end
 local function housePath(v)
     if not v then return false end
     local f = string.lower(v:GetFullName())
-    return f:find("outside",1,true) or f:find("van",1,true) or f:find("lobby",1,true) or f:find("template",1,true) or f:find("storage",1,true)
+    return f:find("outside",1,true) or f:find("van",1,true) or f:find("lobby",1,true) or f:find("template",1,true) or f:find("storage",1,true) or f:find("map",1,true) or f:find("classic",1,true)
 end
 local function getPart(v)
     if not v then return nil end
@@ -121,7 +120,8 @@ end
 local function isGhost(v)
     if not v or insideTool(v) then return false end
     local nl = string.lower(tostring(v.Name))
-    if nl:find("monitor") or nl:find("snowman") or nl:find("camera") or nl:find("writing") or nl:find("book") or nl:find("door") or nl:find("table") or nl:find("chair") or nl:find("prop") or nl:find("item") or nl:find("boo") or nl:find("doll") or nl:find("music") or nl:find("tarot") or nl:find("board") or nl:find("anomaly") or nl:find("sls") or nl:find("orb") or nl:find("salt") or nl:find("generator") or nl:find("breaker") or nl:find("fuse") or nl:find("circle") or nl:find("altar") or nl:find("hunting") or nl:find("barrier") or nl:find("node") or nl:find("mesh") or nl:find("porcelain") or nl:find("trigger") or nl:find("sensor") or nl:find("tarotinvisible") or nl:find("tarotroom") then return false end
+    if nl:find("classic") or nl:find("map") or nl:find("room") or nl:find("kitchen") or nl:find("bath") or nl:find("garage") or nl:find("living") or nl:find("bed") or nl:find("hall") or nl:find("door") or nl:find("window") or nl:find("wall") or nl:find("floor") or nl:find("roof") or nl:find("van") or nl:find("lobby") then return false end
+    if nl:find("monitor") or nl:find("snowman") or nl:find("camera") or nl:find("writing") or nl:find("book") or nl:find("table") or nl:find("chair") or nl:find("prop") or nl:find("item") or nl:find("boo") or nl:find("doll") or nl:find("music") or nl:find("tarot") or nl:find("board") or nl:find("anomaly") or nl:find("sls") or nl:find("orb") or nl:find("salt") or nl:find("generator") or nl:find("breaker") or nl:find("fuse") or nl:find("circle") or nl:find("altar") or nl:find("hunting") or nl:find("barrier") or nl:find("node") or nl:find("mesh") or nl:find("porcelain") or nl:find("trigger") or nl:find("sensor") or nl:find("tarotinvisible") or nl:find("tarotroom") then return false end
     if not (v:IsA("Model") or v:IsA("BasePart")) then return false end
     if v:IsA("Model") then
         local ok, attrs = pcall(function() return v:GetAttributes() end)
@@ -189,7 +189,7 @@ LTitle.Size = UDim2.new(1,0,0,26)
 LTitle.Position = UDim2.new(0,0,0,8)
 LTitle.BackgroundTransparency = 1
 LTitle.TextColor3 = Color3.fromRGB(255,190,235)
-LTitle.Text = "TAROT UI v61.3 Loading..."
+LTitle.Text = "TAROT UI v62 Loading..."
 LTitle.Font = Enum.Font.GothamBold
 LTitle.TextSize = 16
 local LSub = Instance.new("TextLabel",LF)
@@ -294,7 +294,7 @@ Title.Size = UDim2.new(0,185,1,0)
 Title.Position = UDim2.new(0,10,0,0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(248,238,255)
-Title.Text = "TAROT UI  v61.3"
+Title.Text = "TAROT UI  v62"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
@@ -507,8 +507,9 @@ local function createWall(cf)
     p.Size = Vector3.new(wallSize,4,wallSize)
     p.Position = Vector3.new(wallCenterXZ.X, wallTopY - 2, wallCenterXZ.Z)
     p.Anchored = true
-    p.CanCollide = true
+    p.CanCollide = false
     p.CanTouch = false
+    p.CanQuery = false
     p.Transparency = 1
     p.CastShadow = false
     p.Material = Enum.Material.SmoothPlastic
@@ -608,7 +609,6 @@ createUnkPanel = function()
     UnkGui.Name = "TarotUnkPanel"
     UnkGui.ResetOnSpawn = false
     UnkGui.DisplayOrder = 30
-
     local f = Instance.new("Frame", UnkGui)
     f.Name = "UnkFrame"
     f.Size = UDim2.new(0, 224, 0, 182)
@@ -993,7 +993,7 @@ _,my = toggleRow(MainP,"Free Gamepasses (Journal Cameras & Sanity)",my,function(
 _,my = toggleRow(MainP,"Infinite Stamina",my,function(v) infiniteStaminaOn=v end)
 _,my = toggleRow(MainP,"Double Stamina",my,function(v) doubleStaminaOn=v end)
 
--- UNKILLABLE ROW: ON/OFF SWITCH + ^ BUTTON (visible only when ON)
+-- UNKILLABLE ROW
 local UnkRow = Instance.new("Frame", MainP)
 UnkRow.Size = UDim2.new(1, -8, 0, 34)
 UnkRow.Position = UDim2.new(0, 4, 0, my)
@@ -1061,7 +1061,7 @@ UnkArrow.Active = true
 UnkArrow.Visible = false
 Instance.new("UICorner", UnkArrow).CornerRadius = UDim.new(0, 5)
 
-local function setUnkillableUI(on)
+local function setUnkUI(on)
     if on then
         UnkSwitch.BackgroundColor3 = Color3.fromRGB(195, 45, 125)
         UnkDot.Position = UDim2.new(1, -13, 0, 2)
@@ -1084,19 +1084,14 @@ end
 
 UnkSwitchBtn.MouseButton1Click:Connect(function()
     unkillableEnabled = not unkillableEnabled
-    setUnkillableUI(unkillableEnabled)
-    if unkillableEnabled and aiAutoTrigger then
-        -- AI will auto lift when ghost is near
-    end
+    setUnkUI(unkillableEnabled)
 end)
-
 UnkArrow.MouseButton1Click:Connect(function()
     if not unkillableEnabled then return end
     if not UnkGui then createUnkPanel() end
     UnkGui.Enabled = not UnkGui.Enabled
     UnkArrow.Text = UnkGui.Enabled and "v" or "^"
 end)
-
 my = my + 40
 
 _,my = toggleRow(MainP,"Hunting Alert",my,function(v)
@@ -1438,7 +1433,7 @@ syncESP = function()
     if espOn then for _,v in ipairs(cachedCursed) do local p=getPart(v); if p then local nm=CURSED_NAMES[norm(v.Name)] or v.Name; addESP(p,nm,"cursed",v,nm) end end end
     if genEspOn then for _,v in ipairs(cachedGenerators) do local p=getPart(v); if p then addESP(p,v.Name,"cursed",v,v.Name) end end end
     if orbOn then for _,v in ipairs(cachedOrbs) do local p=getPart(v); if p then addESP(p,"Ghost Orb","orb",v,"Ghost Orb") end end end
-    if slsEspOn then for _,v in ipairs(cachedSLS) do local p=getPart(v); if p then addESP(p,"SLS Anomaly","sls",v,"SLS Anomaly") end end end
+    if slsEspOn then for _,v in ipairs(cachedSLS) do local p=getPart(v); if p and near(p,45) then addESP(p,"SLS Anomaly","sls",v,"SLS Anomaly") end end end
     if emfEspOn then for _,v in ipairs(cachedEMF) do local p=v.Parent and getPart(v.Parent); if p then addESP(p,"EMF 5","emf",v.Parent or p,"EMF 5") end end end
     if writingEspOn then for _,v in ipairs(cachedBooks) do local p=getPart(v); if p then addESP(p,"Ghost Writing","cursed",v,"Ghost Writing") end end end
     if roomOn then applyCoolestRoomESP() end
@@ -1703,16 +1698,21 @@ RemoveBtn.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
--- ==================== LOOPS ====================
+-- ==================== OPTIMIZED LOOPS ====================
 task.spawn(function()
     updateCaches()
-    while task.wait(1.5) do
-        updateCaches(); updateColdestRoom(); syncESP(); updateEvidence(); updateSmart()
+    while task.wait(2.5) do
+        updateCaches()
+        updateColdestRoom()
+        syncESP()
+        updateEvidence()
+        updateSmart()
         if freePassOn then unlockGamepasses() end
     end
 end)
+
 task.spawn(function()
-    while task.wait(0.5) do
+    while task.wait(0.8) do
         if huntOn then
             local hunting = false
             local st = getHuntState()
