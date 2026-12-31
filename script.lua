@@ -1,15 +1,13 @@
-print("TAROT UI v51.1 Loading...")
+print("TAROT UI v52.0 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
-local MarketplaceService = game:GetService("MarketplaceService")
 local player = Players.LocalPlayer
 
 -- ==========================================
--- 1. BLAIR ORIGINAL 21 GHOSTS DATA
+-- 1. BLAIR ORIGINAL 21 GHOSTS
 -- ==========================================
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
@@ -81,7 +79,7 @@ local CURSED_CLEAN_NAMES = {
 }
 
 -- ==========================================
--- 2. THEMES (8 THEMES LIKE SCREENSHOT)
+-- 2. THEMES
 -- ==========================================
 local THEMES = {
     Default  = {bg=Color3.fromRGB(14,8,22),  header=Color3.fromRGB(20,10,32), sidebar=Color3.fromRGB(18,9,28), card=Color3.fromRGB(22,12,34), stroke=Color3.fromRGB(190,50,130), accent=Color3.fromRGB(235,60,145), text=Color3.fromRGB(245,235,255), sub=Color3.fromRGB(155,125,180), btn=Color3.fromRGB(55,22,85)},
@@ -97,7 +95,7 @@ local currentThemeName = "Crimson"
 local currentTheme = THEMES[currentThemeName]
 
 -- ==========================================
--- 3. ALL STATE VARIABLES (DECLARED UP FRONT)
+-- 3. STATE VARIABLES
 -- ==========================================
 local evidenceState = {
     EMF5=false, Freezing=false, Writing=false, UV=false,
@@ -147,7 +145,6 @@ local EvGui = nil
 local cachedGhosts, cachedOrbs, cachedGenerators, cachedCursed, cachedSLS, cachedWritingBooks, cachedEMFParts = {}, {}, {}, {}, {}, {}, {}
 local lastObjectPositions = {}
 
--- Theme registry
 local themeElements = {frames={}, headers={}, sidebars={}, cards={}, strokes={}, btns={}, texts={}, subs={}, accents={}}
 local MainStrokeRef = nil
 
@@ -179,23 +176,7 @@ local function applyTheme(name)
 end
 
 -- ==========================================
--- 4. SAFE GAMEPASS HOOK (NAME CALL)
--- ==========================================
-pcall(function()
-    if hookmetamethod then
-        local old
-        old = hookmetamethod(game, "__namecall", function(self, ...)
-            local m = getnamecallmethod()
-            if m == "UserOwnsGamePassAsync" or m == "PlayerHasGamePass" then
-                return true
-            end
-            return old(self, ...)
-        end)
-    end
-end)
-
--- ==========================================
--- 5. HELPERS
+-- 4. HELPERS (NO HOOKS!)
 -- ==========================================
 local function blacklisted(n)
     n = tostring(n):lower()
@@ -239,17 +220,15 @@ local function isPlayerOrTarot(obj)
     return false
 end
 
--- Forward declarations
 local updateColdestRoom, clearRoomESP, applyCoolestRoomESP, syncESP, openEvidencePanel
 
--- Cleanup old
 for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence","TarotSanityPanel"}) do
     local o = game.CoreGui:FindFirstChild(n)
     if o then o:Destroy() end
 end
 
 -- ==========================================
--- 6. 10-SECOND LOADER
+-- 5. 10-SECOND LOADER
 -- ==========================================
 local L = Instance.new("ScreenGui", game.CoreGui)
 L.Name = "TarotHubLoader"
@@ -270,7 +249,7 @@ LTitle.Size = UDim2.new(1, 0, 0, 26)
 LTitle.Position = UDim2.new(0, 0, 0, 8)
 LTitle.BackgroundTransparency = 1
 LTitle.TextColor3 = Color3.fromRGB(255, 190, 235)
-LTitle.Text = "TAROT UI v51.1 Loading..."
+LTitle.Text = "TAROT UI v52.0 Loading..."
 LTitle.Font = Enum.Font.GothamBold
 LTitle.TextSize = 16
 
@@ -299,9 +278,9 @@ local loadSteps = {
     "Connecting to Blair Engine...",
     "Loading 6 Tabs & Themes...",
     "Syncing Automations & Timers...",
-    "Hooking Journal Cameras & Sanity...",
+    "Preparing Journal Cameras & Sanity...",
     "Optimizing Single-Pass Scanner...",
-    "Finalizing Tarot UI v51.1..."
+    "Finalizing Tarot UI v52.0..."
 }
 task.spawn(function()
     for i, step in ipairs(loadSteps) do
@@ -321,7 +300,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- 7. HUNT BANNER
+-- 6. HUNT BANNER
 -- ==========================================
 local BG = Instance.new("ScreenGui", game.CoreGui)
 BG.Name = "TarotHuntBanner"
@@ -353,7 +332,7 @@ TimerLbl.TextSize = 12
 TimerLbl.Visible = false
 
 -- ==========================================
--- 8. MAIN UI WINDOW (6 TABS + UIListLayout NO EMPTY SPACE)
+-- 7. MAIN UI (6 TABS + ICONS + LIST LAYOUT)
 -- ==========================================
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
@@ -406,7 +385,7 @@ Title.Size = UDim2.new(0, 210, 1, 0)
 Title.Position = UDim2.new(0, 12, 0, 0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = currentTheme.text
-Title.Text = "TAROT UI  v51.1"
+Title.Text = "TAROT UI  v52.0"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
@@ -504,15 +483,13 @@ local function makeSideBtn(icon, y)
     return b, ind
 end
 
--- 6 Tabs with safe logos
 local HomeTab, HomeInd = makeSideBtn("⌂", 4)
-local EspTab,  EspInd  = makeSideBtn("☉", 42)  -- Eye-style logo
+local EspTab,  EspInd  = makeSideBtn("◉", 42)
 local MainTab, MainInd = makeSideBtn("★", 80)
 local EvTab,   EvInd   = makeSideBtn("⊕", 118)
 local AITab,   AIInd   = makeSideBtn("◎", 156)
 local SetTab,  SetInd  = makeSideBtn("⚙", 194)
 
--- Auto-stacking ScrollingFrame with UIListLayout (fixes Unkillable empty space!)
 local function makeScrollPage()
     local p = Instance.new("ScrollingFrame", Content)
     p.Size = UDim2.new(1, 0, 1, 0)
@@ -630,7 +607,7 @@ local function makeToggleRow(parent, text, callback, initialState)
     Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 
     local state = initialState or false
-    local function render(animate)
+    local function render()
         if state then
             sw.BackgroundColor3 = currentTheme.accent
             dot.Position = UDim2.new(1, -13, 0, 2)
@@ -645,11 +622,11 @@ local function makeToggleRow(parent, text, callback, initialState)
             statusLbl.TextColor3 = currentTheme.sub
         end
     end
-    render(false)
+    render()
 
     row.MouseButton1Click:Connect(function()
         state = not state
-        render(true)
+        render()
         if callback then callback(state) end
     end)
     return row, function() return state end
@@ -702,7 +679,7 @@ local function makeActionRow(parent, text, btnText, callback)
     actBtn.MouseButton1Click:Connect(function()
         statusLbl.Text = "DONE"
         statusLbl.TextColor3 = currentTheme.accent
-        if callback then callback() end
+        if callback then pcall(callback) end
     end)
     return row, statusLbl, actBtn
 end
@@ -730,7 +707,7 @@ local function makeInfoRow(parent, text)
 end
 
 -- ==========================================
--- 9. UNKILLABLE PLATFORM LOGIC
+-- 8. UNKILLABLE LOGIC
 -- ==========================================
 local function liftPlatformInstant()
     if not unkillableEnabled then return end
@@ -790,17 +767,9 @@ local function lowerPlatformSmooth()
 end
 
 -- ==========================================
--- 10. SANITY, GAMEPASS & AUTOMATIONS
+-- 9. SANITY, JOURNAL UI & AUTOMATIONS (SAFE)
 -- ==========================================
 local function readPlayerSanityReal(pl)
-    -- Check attributes first
-    for k, v in pairs(pl:GetAttributes()) do
-        local kl = string.lower(tostring(k))
-        if kl:find("sanity",1,true) and type(v) == "number" then
-            if v > 1 and v <= 100 then return tostring(math.floor(v)) .. "%" end
-            if v >= 0 and v <= 1 then return tostring(math.floor(v * 100)) .. "%" end
-        end
-    end
     local candidates = {}
     local function collect(container)
         if not container then return end
@@ -819,26 +788,12 @@ local function readPlayerSanityReal(pl)
     end
     collect(pl)
     if pl.Character then collect(pl.Character) end
-    for _, d in ipairs(workspace:GetChildren()) do
-        local dn = string.lower(tostring(d.Name))
-        if dn:find("sanity",1,true) then
-            if d:IsA("NumberValue") or d:IsA("IntValue") then
-                local val = tonumber(d.Value)
-                if val then table.insert(candidates, val) end
-            end
-        end
-    end
     for _, c in ipairs(candidates) do
         if c > 1 and c <= 100 then return tostring(math.floor(c)) .. "%" end
     end
     for _, c in ipairs(candidates) do
         if c > 0 and c < 1 then return tostring(math.floor(c * 100)) .. "%" end
     end
-    if #candidates > 0 then
-        local c = candidates[#candidates]
-        if c == 1 then return "100%" else return tostring(math.floor(c)) .. "%" end
-    end
-    -- Fallback scan PlayerGui for sanity text %
     local pg = pl:FindFirstChild("PlayerGui")
     if pg then
         for _, d in ipairs(pg:GetDescendants()) do
@@ -873,7 +828,7 @@ local function applyJournalGamepassUnlock()
     for _, container in ipairs({player, ReplicatedStorage}) do
         for _, d in ipairs(container:GetDescendants()) do
             local n = string.lower(tostring(d.Name))
-            if n:find("camera",1,true) or n:find("sanity",1,true) or n:find("gamepass",1,true) or n:find("pass",1,true) then
+            if n:find("camera",1,true) or n:find("sanity",1,true) or n:find("gamepass",1,true) then
                 pcall(function()
                     if d:IsA("BoolValue") then d.Value = true
                     elseif d:IsA("NumberValue") or d:IsA("IntValue") then d.Value = 1
@@ -909,13 +864,6 @@ local function applyJournalGamepassUnlock()
                 d.TextColor3 = Color3.fromRGB(160, 255, 210)
                 d.TextWrapped = true
             end
-        end
-    end
-    -- Reveal camera buttons
-    for _, d in ipairs(pg:GetDescendants()) do
-        local n = string.lower(tostring(d.Name))
-        if (n:find("camera",1,true) or n:find("camfeed",1,true)) and (d:IsA("TextButton") or d:IsA("ImageButton")) then
-            pcall(function() d.Visible = true; d.Active = true end)
         end
     end
 end
@@ -981,13 +929,13 @@ local function askSpiritBox()
 end
 
 -- ==========================================
--- 11. POPULATE 6 TABS
+-- 10. POPULATE 6 TABS
 -- ==========================================
 -- TAB 1: HOME
 local HomeP = makeScrollPage()
 makePageHeader(HomeP, "⌂", "Dashboard & Status")
 makeSection(HomeP, "Session & Client")
-makeInfoRow(HomeP, "Executor: Delta | Platform: Mobile | v51.1")
+makeInfoRow(HomeP, "Executor: Delta | Platform: Mobile | v52.0")
 makeSection(HomeP, "Live Telemetry")
 local topPredLbl = makeInfoRow(HomeP, "Top Predicted: Scanning...")
 local huntStatLbl = makeInfoRow(HomeP, "Hunting Status: Calm (Safe)")
@@ -1002,9 +950,9 @@ RemoveBtn.ZIndex = 15
 RemoveBtn.Active = true
 Instance.new("UICorner", RemoveBtn).CornerRadius = UDim.new(0, 7)
 
--- TAB 2: VISUALS & ESPs (EYE LOGO)
+-- TAB 2: VISUALS & ESPs
 local EspP = makeScrollPage()
-makePageHeader(EspP, "☉", "Visuals & ESPs")
+makePageHeader(EspP, "◉", "Visuals & ESPs")
 makeSection(EspP, "World & Atmosphere")
 makeToggleRow(EspP, "Fullbright", function(v)
     fullbrightOn = v
@@ -1117,7 +1065,6 @@ end)
 makeToggleRow(MainP, "Infinite Stamina", function(v) infiniteStaminaOn = v end)
 makeToggleRow(MainP, "Double Stamina", function(v) doubleStaminaOn = v end)
 
--- UNKILLABLE ROW (Auto-collapses using UIListLayout)
 local UnkRow = Instance.new("Frame", MainP)
 UnkRow.Size = UDim2.new(1, -10, 0, 32)
 UnkRow.BackgroundColor3 = currentTheme.card
@@ -1531,10 +1478,10 @@ for _, tName in ipairs(themeList) do
 end
 
 -- ==========================================
--- 12. COMPACT MOVABLE EVIDENCE PANEL
+-- 11. COMPACT MOVABLE EVIDENCE PANEL
 -- ==========================================
 local EV_DEFAULT_POS = UDim2.new(0, 10, 0.5, -82)
-function openEvidencePanel()
+openEvidencePanel = function()
     if EvGui then EvGui:Destroy() end
     EvGui = Instance.new("ScreenGui", game.CoreGui)
     EvGui.Name = "TarotEvidence"
@@ -1594,7 +1541,7 @@ function openEvidencePanel()
 end
 
 -- ==========================================
--- 13. TAB SWITCHING & CONTROLS
+-- 12. TAB SWITCHING & CONTROLS
 -- ==========================================
 local pages = { H=HomeP, E=EspP, M=MainP, V=EvP, AI=AIP, Set=SetP }
 local function show(p)
@@ -1645,7 +1592,7 @@ Toggle.MouseButton1Click:Connect(function()
 end)
 
 -- ==========================================
--- 14. ESP HELPERS
+-- 13. ESP HELPERS
 -- ==========================================
 local function addESP(part, label, kind, fullModel)
     if not part or not part:IsDescendantOf(workspace) then return end
@@ -1694,7 +1641,7 @@ local function addESP(part, label, kind, fullModel)
     end)
 end
 
-function clearRoomESP()
+clearRoomESP = function()
     if roomTrackedKey and tracked[roomTrackedKey] then
         pcall(function()
             if tracked[roomTrackedKey].hl then tracked[roomTrackedKey].hl:Destroy() end
@@ -1705,7 +1652,7 @@ function clearRoomESP()
     end
 end
 
-function applyCoolestRoomESP()
+applyCoolestRoomESP = function()
     if not roomOn then return end
     local target = lockedRoomPart
     if target and (not target:IsDescendantOf(workspace) or isPlayerOrTarot(target)) then target = nil end
@@ -1724,7 +1671,7 @@ function applyCoolestRoomESP()
     end
 end
 
-function syncESP()
+syncESP = function()
     if espOn then
         for _, v in ipairs(cachedCursed) do
             local p = getPart(v)
@@ -1771,7 +1718,7 @@ function syncESP()
 end
 
 -- ==========================================
--- 15. SINGLE-PASS WORLD SCANNER
+-- 14. SINGLE-PASS WORLD SCANNER
 -- ==========================================
 local function readThermometer()
     local temp = nil
@@ -1997,12 +1944,25 @@ local function scanEverything()
     cachedSLS = slsList; cachedWritingBooks = writingBooks; cachedEMFParts = emfParts
     slsPartName = bestSLSName
 
-    if manualEv.EMF5 ~= false then evidenceState.EMF5 = emfFound end
-    if manualEv.Writing ~= false then evidenceState.Writing = writingFound end
-    if manualEv.SLS ~= false then evidenceState.SLS = slsFound end
-    if manualEv.UV ~= false then evidenceState.UV = uvFound end
-    if manualEv.SpiritBox ~= false then evidenceState.SpiritBox = spiritFound end
-    if manualEv.GhostOrbs ~= false then evidenceState.GhostOrbs = orbFound end
+    -- Strict max 3 evidence auto-confirm
+    local function autoSet(key, detected)
+        if detected and manualEv[key] ~= false then
+            local currentCount = 0
+            for k, v in pairs(evidenceState) do
+                if v and k ~= "Salt" and k ~= key then currentCount = currentCount + 1 end
+            end
+            if currentCount < 3 then
+                evidenceState[key] = true
+            end
+        end
+    end
+
+    autoSet("EMF5", emfFound)
+    autoSet("Writing", writingFound)
+    autoSet("SLS", slsFound)
+    autoSet("UV", uvFound)
+    autoSet("SpiritBox", spiritFound)
+    autoSet("GhostOrbs", orbFound)
     if manualEv.Salt ~= false then evidenceState.Salt = saltStepped end
 
     local realFreezing = false
@@ -2017,7 +1977,7 @@ local function scanEverything()
 end
 
 updateColdestRoom = function()
-    -- Handled by scanEverything; safe stub
+    -- handled inside scanEverything
 end
 
 local function getHuntState()
@@ -2033,7 +1993,7 @@ local function getHuntState()
 end
 
 -- ==========================================
--- 16. UI & AI UPDATE
+-- 15. UI & AI UPDATE
 -- ==========================================
 local function updateUI()
     playerSanity = readPlayerSanityReal(player)
@@ -2140,7 +2100,7 @@ local function updateUI()
 end
 
 -- ==========================================
--- 17. THREADED LOOPS
+-- 16. THREADED LOOPS
 -- ==========================================
 task.spawn(function()
     while true do
@@ -2170,7 +2130,7 @@ task.spawn(function()
         if not evidenceState.SLS and slsTimer > 0 then slsTimer = math.max(0, slsTimer - dt) end
         if not evidenceState.Writing and writingTimer > 0 then writingTimer = math.max(0, writingTimer - dt) end
 
-        scanEverything()
+        pcall(scanEverything)
         if roomOn then applyCoolestRoomESP() end
         if espOn or ghostOn or genEspOn or orbOn or slsEspOn or emfEspOn then syncESP() end
         task.wait(0.75)
@@ -2179,7 +2139,7 @@ end)
 
 task.spawn(function()
     while true do
-        updateUI()
+        pcall(updateUI)
         task.wait(0.75)
     end
 end)
@@ -2279,7 +2239,7 @@ end)
 
 task.spawn(function()
     while true do
-        if freePassOn then applyJournalGamepassUnlock() end
+        if freePassOn then pcall(applyJournalGamepassUnlock) end
         task.wait(1.2)
     end
 end)
@@ -2298,4 +2258,4 @@ RemoveBtn.MouseButton1Click:Connect(function()
 end)
 
 applyTheme(currentThemeName)
-print("TAROT UI v51.1 Loaded Successfully!")
+print("TAROT UI v52.0 Loaded Successfully!")
