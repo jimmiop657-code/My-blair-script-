@@ -1,4 +1,4 @@
-print("TAROT UI v59.0 Loading...")
+print("TAROT UI v60.0 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
 
 -- ==========================================
--- 1. BLAIR GHOSTS (22 with Harbinger)
+-- 1. BLAIR GHOSTS (22 with Perchta)
 -- ==========================================
 local GHOST_DATA = {
     ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
@@ -31,7 +31,7 @@ local GHOST_DATA = {
     ["Phantom"] = {"UV","GhostOrbs","SLS"},
     ["Oni"] = {"Writing","UV","SLS"},
     ["Krasue"] = {"Freezing","UV","EMF5"},
-    ["Perchta"] = {"Freezing","Writing","UV"},
+    ["Perchta"] = {"Freezing","UV","Writing"},
 }
 
 local GHOST_TRAITS = {
@@ -56,14 +56,14 @@ local GHOST_TRAITS = {
     ["Phantom"] = "Sanity drain / slow invisibility",
     ["Oni"] = "Active / throws props / visible hunts",
     ["Krasue"] = "Floating / cold / EMF activity",
-    ["Perchta"] = "Rare variant / cold + writing + UV",
+    ["Perchta"] = "New ghost (not standard model) / Freezing + UV + Writing",
 }
 
 local BLAIR_GHOST_MODELS = {
     "banshee","demon","faejkur","harrow","lament","mare","nook",
     "poltergeist","revenant","shade","spirit","strigoi","vuult",
-    "wraith","yama","yurei","zozo","jiangshi","phantom","oni","krasue","Perchta",
-    "harbinger","clown","dreamlurker","martyr","cryptic","smiley",
+    "wraith","yama","yurei","zozo","jiangshi","phantom","oni","krasue",
+    "clown","dreamlurker","martyr","cryptic","smiley",
     "harold","ikiryo","hunchback","gunch","scarecrow","skull trooper",
     "headless","evil santa","krampus","huntress"
 }
@@ -87,13 +87,12 @@ local CURSED = {
     MusicBox=true, ["Music Box"]=true
 }
 
--- normalized cursed lookup (fixes Boo Boo Doll)
 local CURSED_LOOKUP = {}
 for k in pairs(CURSED) do CURSED_LOOKUP[string.lower(tostring(k)):gsub("[_%-%s]","")] = true end
 for k in pairs(CURSED_CLEAN_NAMES) do CURSED_LOOKUP[string.lower(tostring(k)):gsub("[_%-%s]","")] = true end
 
 -- ==========================================
--- 2. STATE VARIABLES
+-- 2. STATE VARIABLES & FORWARD DECLS
 -- ==========================================
 local evidenceState = {
     EMF5=false, Freezing=false, Writing=false, UV=false,
@@ -115,8 +114,7 @@ local curSpeed = 16
 
 local huntStart, huntActive, lastSeenHunt = 0, false, 0
 local coldestRoomName, coldestRoomTemp, thermoTemp = "N/A", 10, nil
-local currentRoomParts = {}
-local currentRoomRoot = nil
+local currentRoomParts, currentRoomRoot = {}, nil
 local roomLocked, lockedRoomTemp, lockedRoomName, lockedRoomPart, lockedRoomRoot = false, 10, "", nil, nil
 local roomTrackedKey = nil
 local roomBoxPart, roomBoxHighlight, roomBoxBillboard = nil, nil, nil
@@ -138,6 +136,9 @@ local EvGui, EvPanel = nil, nil
 local UnkGui = nil
 local cachedGhosts, cachedCursed, cachedGenerators, cachedOrbs, cachedSLS, cachedBooks, cachedEMF, cachedTemps, cachedUV, cachedSpiritResp = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 local lastObjectPositions = {}
+
+-- Forward declarations for functions used in UI callbacks
+local updateColdestRoom, clearRoomESP, applyCoolestRoomESP, syncESP, openEvidencePanel, createUnkPanel
 
 for _, n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence","TarotSanityPanel","TarotUnkPanel","TarotWallPlatform"}) do
     local o = game.CoreGui:FindFirstChild(n)
@@ -233,6 +234,23 @@ local function getActualGhostName(model)
     if not model then return "Ghost" end
     local raw = tostring(model.Name)
     local nl = string.lower(raw)
+    if model:IsA("Model") then
+        local okAttr, attrs = pcall(function() return model:GetAttributes() end)
+        if okAttr and attrs then
+            for k, a in pairs(attrs) do
+                local kl = string.lower(tostring(k))
+                if (kl:find("ghosttype") or kl:find("ghostname") or kl:find("type")) and type(a)=="string" and #a>0 then
+                    return a
+                end
+            end
+        end
+        for _, d in ipairs(model:GetDescendants()) do
+            if d:IsA("StringValue") then
+                local dn = string.lower(d.Name)
+                if (dn:find("ghost") or dn:find("type") or dn:find("name")) and #d.Value > 0 then return d.Value end
+            end
+        end
+    end
     if nl ~= "ghost" and nl ~= "ghostmodel" and nl ~= "ghostentity" and nl ~= "blairghost" then
         for _, gn in ipairs(BLAIR_GHOST_MODELS) do
             local gl = string.lower(gn)
@@ -243,12 +261,6 @@ local function getActualGhostName(model)
         if nl ~= "ghost" then return raw end
     end
     if model:IsA("Model") then
-        for _, d in ipairs(model:GetDescendants()) do
-            if d:IsA("StringValue") then
-                local dn = string.lower(d.Name)
-                if (dn:find("ghost") or dn:find("type")) and #d.Value > 0 then return d.Value end
-            end
-        end
         for _, c in ipairs(model:GetChildren()) do
             if c:IsA("Model") and string.lower(c.Name) ~= "ghost" then
                 for _, gn in ipairs(BLAIR_GHOST_MODELS) do
@@ -311,7 +323,7 @@ LTitle.Size = UDim2.new(1, 0, 0, 26)
 LTitle.Position = UDim2.new(0, 0, 0, 8)
 LTitle.BackgroundTransparency = 1
 LTitle.TextColor3 = Color3.fromRGB(255, 190, 235)
-LTitle.Text = "TAROT UI v59.0 Loading..."
+LTitle.Text = "TAROT UI v60.0 Loading..."
 LTitle.Font = Enum.Font.GothamBold
 LTitle.TextSize = 16
 
@@ -341,7 +353,7 @@ local loadSteps = {
     "Loading Invisible Wall Platform...",
     "Fixing Strict Ghost & SLS Filter...",
     "Syncing Room Freezing Lock...",
-    "Finalizing Tarot UI v59.0..."
+    "Finalizing Tarot UI v60.0..."
 }
 task.spawn(function()
     for i, step in ipairs(loadSteps) do
@@ -390,7 +402,7 @@ TimerLbl.TextSize = 12
 TimerLbl.Visible = false
 
 -- ==========================================
--- 6. MAIN UI (unchanged from v58)
+-- 6. MAIN UI (v58 unchanged)
 -- ==========================================
 local Gui = Instance.new("ScreenGui", game.CoreGui)
 Gui.Name = "TarotHubUI"
@@ -438,7 +450,7 @@ Title.Size = UDim2.new(0, 185, 1, 0)
 Title.Position = UDim2.new(0, 10, 0, 0)
 Title.BackgroundTransparency = 1
 Title.TextColor3 = Color3.fromRGB(248, 238, 255)
-Title.Text = "TAROT UI  v59.0"
+Title.Text = "TAROT UI  v60.0"
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
@@ -777,8 +789,207 @@ local function lowerPlatformSmooth()
     end)
 end
 
+createUnkPanel = function()
+    if UnkGui then UnkGui:Destroy() end
+    UnkGui = Instance.new("ScreenGui", game.CoreGui)
+    UnkGui.Name = "TarotUnkPanel"
+    UnkGui.ResetOnSpawn = false
+    UnkGui.DisplayOrder = 30
+
+    local f = Instance.new("Frame", UnkGui)
+    f.Name = "UnkFrame"
+    f.Size = UDim2.new(0, 224, 0, 182)
+    f.Position = UDim2.new(1, -244, 0.32, 0)
+    f.BackgroundColor3 = Color3.fromRGB(18, 9, 28)
+    f.Active = true
+    f.Draggable = true
+    Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
+    local st = Instance.new("UIStroke", f)
+    st.Color = Color3.fromRGB(190, 50, 130)
+    st.Thickness = 1.5
+
+    local hdr = Instance.new("Frame", f)
+    hdr.Size = UDim2.new(1, 0, 0, 24)
+    hdr.BackgroundColor3 = Color3.fromRGB(26, 13, 42)
+    Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 10)
+    local ht = Instance.new("TextLabel", hdr)
+    ht.Size = UDim2.new(1, -28, 1, 0)
+    ht.Position = UDim2.new(0, 8, 0, 0)
+    ht.BackgroundTransparency = 1
+    ht.Text = "Unkillable Wall Settings"
+    ht.TextColor3 = Color3.fromRGB(255, 160, 225)
+    ht.Font = Enum.Font.GothamBold
+    ht.TextSize = 11
+    ht.TextXAlignment = Enum.TextXAlignment.Left
+    local cl = Instance.new("TextButton", hdr)
+    cl.Size = UDim2.new(0, 20, 0, 20)
+    cl.Position = UDim2.new(1, -22, 0, 2)
+    cl.BackgroundColor3 = Color3.fromRGB(65, 20, 40)
+    cl.Text = "X"
+    cl.TextColor3 = Color3.new(1,1,1)
+    cl.Font = Enum.Font.GothamBold
+    cl.TextSize = 10
+    cl.Active = true
+    Instance.new("UICorner", cl).CornerRadius = UDim.new(0, 4)
+    cl.MouseButton1Click:Connect(function()
+        if UnkGui then UnkGui.Enabled = false end
+    end)
+
+    local aiBtn = Instance.new("TextButton", f)
+    aiBtn.Size = UDim2.new(1, -14, 0, 22)
+    aiBtn.Position = UDim2.new(0, 7, 0, 28)
+    aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
+    aiBtn.TextColor3 = Color3.new(1,1,1)
+    aiBtn.Text = "AI Auto Trigger: " .. (aiAutoTrigger and "ON" or "OFF")
+    aiBtn.Font = Enum.Font.GothamBold
+    aiBtn.TextSize = 10
+    aiBtn.Active = true
+    Instance.new("UICorner", aiBtn).CornerRadius = UDim.new(0, 5)
+
+    local yLbl = Instance.new("TextLabel", f)
+    yLbl.Size = UDim2.new(1, -12, 0, 16)
+    yLbl.Position = UDim2.new(0, 8, 0, 53)
+    yLbl.BackgroundTransparency = 1
+    yLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
+    yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
+    yLbl.Font = Enum.Font.GothamBold
+    yLbl.TextSize = 10
+    yLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local ym = Instance.new("TextButton", f)
+    ym.Size = UDim2.new(0, 66, 0, 20)
+    ym.Position = UDim2.new(0, 8, 0, 71)
+    ym.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    ym.Text = "-10 Y"
+    ym.TextColor3 = Color3.new(1,1,1)
+    ym.Font = Enum.Font.GothamBold
+    ym.TextSize = 10
+    ym.Active = true
+    Instance.new("UICorner", ym).CornerRadius = UDim.new(0, 5)
+
+    local yp = Instance.new("TextButton", f)
+    yp.Size = UDim2.new(0, 66, 0, 20)
+    yp.Position = UDim2.new(0, 80, 0, 71)
+    yp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    yp.Text = "+10 Y"
+    yp.TextColor3 = Color3.new(1,1,1)
+    yp.Font = Enum.Font.GothamBold
+    yp.TextSize = 10
+    yp.Active = true
+    Instance.new("UICorner", yp).CornerRadius = UDim.new(0, 5)
+
+    local wLbl = Instance.new("TextLabel", f)
+    wLbl.Size = UDim2.new(1, -12, 0, 16)
+    wLbl.Position = UDim2.new(0, 8, 0, 95)
+    wLbl.BackgroundTransparency = 1
+    wLbl.TextColor3 = Color3.fromRGB(160, 255, 200)
+    wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
+    wLbl.Font = Enum.Font.GothamBold
+    wLbl.TextSize = 10
+    wLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local wm = Instance.new("TextButton", f)
+    wm.Size = UDim2.new(0, 66, 0, 20)
+    wm.Position = UDim2.new(0, 8, 0, 113)
+    wm.BackgroundColor3 = Color3.fromRGB(30, 90, 55)
+    wm.Text = "-20 Size"
+    wm.TextColor3 = Color3.new(1,1,1)
+    wm.Font = Enum.Font.GothamBold
+    wm.TextSize = 10
+    wm.Active = true
+    Instance.new("UICorner", wm).CornerRadius = UDim.new(0, 5)
+
+    local wp = Instance.new("TextButton", f)
+    wp.Size = UDim2.new(0, 66, 0, 20)
+    wp.Position = UDim2.new(0, 80, 0, 113)
+    wp.BackgroundColor3 = Color3.fromRGB(30, 90, 55)
+    wp.Text = "+20 Size"
+    wp.TextColor3 = Color3.new(1,1,1)
+    wp.Font = Enum.Font.GothamBold
+    wp.TextSize = 10
+    wp.Active = true
+    Instance.new("UICorner", wp).CornerRadius = UDim.new(0, 5)
+
+    local dLbl = Instance.new("TextLabel", f)
+    dLbl.Size = UDim2.new(1, -12, 0, 16)
+    dLbl.Position = UDim2.new(0, 8, 0, 137)
+    dLbl.BackgroundTransparency = 1
+    dLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
+    dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
+    dLbl.Font = Enum.Font.GothamBold
+    dLbl.TextSize = 10
+    dLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local dm = Instance.new("TextButton", f)
+    dm.Size = UDim2.new(0, 66, 0, 20)
+    dm.Position = UDim2.new(0, 8, 0, 155)
+    dm.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    dm.Text = "-5 Dist"
+    dm.TextColor3 = Color3.new(1,1,1)
+    dm.Font = Enum.Font.GothamBold
+    dm.TextSize = 10
+    dm.Active = true
+    Instance.new("UICorner", dm).CornerRadius = UDim.new(0, 5)
+
+    local dp = Instance.new("TextButton", f)
+    dp.Size = UDim2.new(0, 66, 0, 20)
+    dp.Position = UDim2.new(0, 80, 0, 155)
+    dp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
+    dp.Text = "+5 Dist"
+    dp.TextColor3 = Color3.new(1,1,1)
+    dp.Font = Enum.Font.GothamBold
+    dp.TextSize = 10
+    dp.Active = true
+    Instance.new("UICorner", dp).CornerRadius = UDim.new(0, 5)
+
+    aiBtn.MouseButton1Click:Connect(function()
+        aiAutoTrigger = not aiAutoTrigger
+        aiBtn.Text = "AI Auto Trigger: " .. (aiAutoTrigger and "ON" or "OFF")
+        aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
+        if not aiAutoTrigger and autoLifted then lowerPlatformSmooth() end
+    end)
+    ym.MouseButton1Click:Connect(function()
+        platformY = math.max(5, platformY - 10)
+        yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
+        if isPlatformLifted and savedGroundCFrame then
+            wallTopY = savedGroundCFrame.Position.Y + platformY
+            updateWallVisuals()
+            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X, wallTopY + 3.2, hrp.Position.Z) end
+        end
+    end)
+    yp.MouseButton1Click:Connect(function()
+        platformY = math.min(250, platformY + 10)
+        yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
+        if isPlatformLifted and savedGroundCFrame then
+            wallTopY = savedGroundCFrame.Position.Y + platformY
+            updateWallVisuals()
+            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X, wallTopY + 3.2, hrp.Position.Z) end
+        end
+    end)
+    wm.MouseButton1Click:Connect(function()
+        wallSize = math.max(20, wallSize - 20)
+        wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
+        if isPlatformLifted then updateWallVisuals() end
+    end)
+    wp.MouseButton1Click:Connect(function()
+        wallSize = math.min(200, wallSize + 20)
+        wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
+        if isPlatformLifted then updateWallVisuals() end
+    end)
+    dm.MouseButton1Click:Connect(function()
+        triggerDistance = math.max(5, triggerDistance - 5)
+        dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
+    end)
+    dp.MouseButton1Click:Connect(function()
+        triggerDistance = math.min(250, triggerDistance + 5)
+        dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
+    end)
+end
+
 -- ==========================================
--- 8. SANITY & CAMERA ACCESS (same as v58)
+-- 8. SANITY & CAMERA ACCESS
 -- ==========================================
 local function readPlayerSanityReal(pl)
     local okA, attrs = pcall(function() return pl:GetAttributes() end)
@@ -901,7 +1112,7 @@ local function applyJournalGamepassUnlock()
 end
 
 -- ==========================================
--- 9. TABS (same layout as v58)
+-- 9. POPULATE TABS (same v58)
 -- ==========================================
 local HomeP = makeScrollPage(360)
 local hy = makeSection(HomeP, "Session & Client", 4)
@@ -917,7 +1128,7 @@ execLbl.Size = UDim2.new(1, -14, 1, 0)
 execLbl.Position = UDim2.new(0, 8, 0, 0)
 execLbl.BackgroundTransparency = 1
 execLbl.TextColor3 = Color3.fromRGB(225, 210, 245)
-execLbl.Text = "Executor: Delta | Mobile | v59.0 | 22 GHOSTS"
+execLbl.Text = "Executor: Delta | Mobile | v60.0 | 22 GHOSTS"
 execLbl.Font = Enum.Font.GothamBold
 execLbl.TextSize = 10
 execLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1146,11 +1357,9 @@ _, my = makeToggleRow(MainP, "Hunting Alert", my, function(v)
         huntActive = false
         TimerLbl.Visible = false
         Banner.BackgroundColor3 = Color3.fromRGB(28, 18, 38)
+        BStroke.Color = Color3.fromRGB(220, 50, 90)
         BText.Text = "No Hunt Detected"
         BText.TextColor3 = Color3.fromRGB(230, 220, 240)
-    else
-        Banner.BackgroundColor3 = Color3.fromRGB(28, 18, 38)
-        BText.Text = "No Hunt Detected"
     end
 end)
 _, my = makeToggleRow(MainP, "Freezing / Coolest Room ESP", my, function(v)
@@ -1386,7 +1595,7 @@ ResetUIBtn.MouseButton1Click:Connect(function()
 end)
 
 -- ==========================================
--- 11. CACHE + ESP + EVIDENCE FUNCTIONS
+-- 11. CACHE + ESP + ROOM FUNCTIONS
 -- ==========================================
 local function updateCaches()
     cachedGhosts, cachedCursed, cachedGenerators, cachedOrbs, cachedSLS, cachedBooks, cachedEMF, cachedTemps, cachedUV, cachedSpiritResp = {},{},{},{},{},{},{},{},{},{}
@@ -1398,7 +1607,9 @@ local function updateCaches()
             if v:IsA("Model") or v:IsA("BasePart") then
                 if isGhostModelStrict(v) then table.insert(cachedGhosts, v) end
                 if not bad then
-                    if CURSED_LOOKUP[norm] then table.insert(cachedCursed, v) end
+                    if CURSED_LOOKUP[norm] or norm:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("booboodoll",1,true) then
+                        table.insert(cachedCursed, v)
+                    end
                     if norm:find("generator") or norm:find("breaker") or norm:find("fusebox") or norm:find("electrical") then
                         table.insert(cachedGenerators, v)
                     end
@@ -1473,8 +1684,7 @@ local function addESP(part, label, kind, fullModel, extraName)
     end)
 end
 
--- FULL BLUE ROOM BOX
-local function clearRoomESP()
+clearRoomESP = function()
     clearTrackedESP()
     if roomBoxBillboard then pcall(function() roomBoxBillboard:Destroy() end); roomBoxBillboard = nil end
     if roomBoxHighlight then pcall(function() roomBoxHighlight:Destroy() end); roomBoxHighlight = nil end
@@ -1485,7 +1695,7 @@ local function clearRoomESP()
     roomTrackedKey = nil
 end
 
-local function applyCoolestRoomESP()
+applyCoolestRoomESP = function()
     if not roomOn then return end
     local root = lockedRoomRoot or currentRoomRoot
     local parts = currentRoomParts
@@ -1498,7 +1708,7 @@ local function applyCoolestRoomESP()
     if not part and #parts > 0 then part = parts[1] end
     if not part then return end
 
-    -- full blue room box from bounding parts
+    -- Full blue room box
     if not roomBoxPart then
         local minV, maxV = nil, nil
         for _, p in ipairs(parts) do
@@ -1563,6 +1773,7 @@ local function scanCursedESP()
         if p then
             local norm = normalizeName(v.Name)
             local nm = CURSED_CLEAN_NAMES[norm] or CURSED_CLEAN_NAMES[string.lower(v.Name)] or v.Name
+            if norm:find("booboo",1,true) or string.lower(v.Name):find("boo boo",1,true) then nm = "Boo Boo Doll" end
             addESP(p, nm, "cursed", v, nm)
         end
     end
@@ -1613,7 +1824,7 @@ local function scanWritingESP()
     end
 end
 
-function syncESP()
+syncESP = function()
     clearTrackedESP()
     if ghostOn then scanGhostsESP() end
     if espOn then scanCursedESP() end
@@ -1694,7 +1905,7 @@ local function findHouseColdest()
     return bestPart, bestVal, bestName, bestRoot, bestParts
 end
 
-function updateColdestRoom()
+updateColdestRoom = function()
     local thermo = readThermometer()
     thermoTemp = thermo
     local houseP, houseT, houseN, houseRoot, houseParts = findHouseColdest()
@@ -2072,213 +2283,10 @@ local function nearestGhostDistance()
 end
 
 -- ==========================================
--- 15. UNKILLABLE PANEL
--- ==========================================
-function createUnkPanel()
-    if UnkGui then UnkGui:Destroy() end
-    UnkGui = Instance.new("ScreenGui", game.CoreGui)
-    UnkGui.Name = "TarotUnkPanel"
-    UnkGui.ResetOnSpawn = false
-    UnkGui.DisplayOrder = 30
-
-    local f = Instance.new("Frame", UnkGui)
-    f.Name = "UnkFrame"
-    f.Size = UDim2.new(0, 224, 0, 182)
-    f.Position = UDim2.new(1, -244, 0.32, 0)
-    f.BackgroundColor3 = Color3.fromRGB(18, 9, 28)
-    f.Active = true
-    f.Draggable = true
-    Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
-    local st = Instance.new("UIStroke", f)
-    st.Color = Color3.fromRGB(190, 50, 130)
-    st.Thickness = 1.5
-
-    local hdr = Instance.new("Frame", f)
-    hdr.Size = UDim2.new(1, 0, 0, 24)
-    hdr.BackgroundColor3 = Color3.fromRGB(26, 13, 42)
-    Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 10)
-    local ht = Instance.new("TextLabel", hdr)
-    ht.Size = UDim2.new(1, -28, 1, 0)
-    ht.Position = UDim2.new(0, 8, 0, 0)
-    ht.BackgroundTransparency = 1
-    ht.Text = "Unkillable Wall Settings"
-    ht.TextColor3 = Color3.fromRGB(255, 160, 225)
-    ht.Font = Enum.Font.GothamBold
-    ht.TextSize = 11
-    ht.TextXAlignment = Enum.TextXAlignment.Left
-    local cl = Instance.new("TextButton", hdr)
-    cl.Size = UDim2.new(0, 20, 0, 20)
-    cl.Position = UDim2.new(1, -22, 0, 2)
-    cl.BackgroundColor3 = Color3.fromRGB(65, 20, 40)
-    cl.Text = "X"
-    cl.TextColor3 = Color3.new(1,1,1)
-    cl.Font = Enum.Font.GothamBold
-    cl.TextSize = 10
-    cl.Active = true
-    Instance.new("UICorner", cl).CornerRadius = UDim.new(0, 4)
-    cl.MouseButton1Click:Connect(function()
-        if UnkGui then UnkGui.Enabled = false end
-    end)
-
-    local aiBtn = Instance.new("TextButton", f)
-    aiBtn.Size = UDim2.new(1, -14, 0, 22)
-    aiBtn.Position = UDim2.new(0, 7, 0, 28)
-    aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
-    aiBtn.TextColor3 = Color3.new(1,1,1)
-    aiBtn.Text = "AI Auto Trigger: " .. (aiAutoTrigger and "ON" or "OFF")
-    aiBtn.Font = Enum.Font.GothamBold
-    aiBtn.TextSize = 10
-    aiBtn.Active = true
-    Instance.new("UICorner", aiBtn).CornerRadius = UDim.new(0, 5)
-
-    local yLbl = Instance.new("TextLabel", f)
-    yLbl.Size = UDim2.new(1, -12, 0, 16)
-    yLbl.Position = UDim2.new(0, 8, 0, 53)
-    yLbl.BackgroundTransparency = 1
-    yLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
-    yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
-    yLbl.Font = Enum.Font.GothamBold
-    yLbl.TextSize = 10
-    yLbl.TextXAlignment = Enum.TextXAlignment.Left
-
-    local ym = Instance.new("TextButton", f)
-    ym.Size = UDim2.new(0, 66, 0, 20)
-    ym.Position = UDim2.new(0, 8, 0, 71)
-    ym.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
-    ym.Text = "-10 Y"
-    ym.TextColor3 = Color3.new(1,1,1)
-    ym.Font = Enum.Font.GothamBold
-    ym.TextSize = 10
-    ym.Active = true
-    Instance.new("UICorner", ym).CornerRadius = UDim.new(0, 5)
-
-    local yp = Instance.new("TextButton", f)
-    yp.Size = UDim2.new(0, 66, 0, 20)
-    yp.Position = UDim2.new(0, 80, 0, 71)
-    yp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
-    yp.Text = "+10 Y"
-    yp.TextColor3 = Color3.new(1,1,1)
-    yp.Font = Enum.Font.GothamBold
-    yp.TextSize = 10
-    yp.Active = true
-    Instance.new("UICorner", yp).CornerRadius = UDim.new(0, 5)
-
-    local wLbl = Instance.new("TextLabel", f)
-    wLbl.Size = UDim2.new(1, -12, 0, 16)
-    wLbl.Position = UDim2.new(0, 8, 0, 95)
-    wLbl.BackgroundTransparency = 1
-    wLbl.TextColor3 = Color3.fromRGB(160, 255, 200)
-    wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
-    wLbl.Font = Enum.Font.GothamBold
-    wLbl.TextSize = 10
-    wLbl.TextXAlignment = Enum.TextXAlignment.Left
-
-    local wm = Instance.new("TextButton", f)
-    wm.Size = UDim2.new(0, 66, 0, 20)
-    wm.Position = UDim2.new(0, 8, 0, 113)
-    wm.BackgroundColor3 = Color3.fromRGB(30, 90, 55)
-    wm.Text = "-20 Size"
-    wm.TextColor3 = Color3.new(1,1,1)
-    wm.Font = Enum.Font.GothamBold
-    wm.TextSize = 10
-    wm.Active = true
-    Instance.new("UICorner", wm).CornerRadius = UDim.new(0, 5)
-
-    local wp = Instance.new("TextButton", f)
-    wp.Size = UDim2.new(0, 66, 0, 20)
-    wp.Position = UDim2.new(0, 80, 0, 113)
-    wp.BackgroundColor3 = Color3.fromRGB(30, 90, 55)
-    wp.Text = "+20 Size"
-    wp.TextColor3 = Color3.new(1,1,1)
-    wp.Font = Enum.Font.GothamBold
-    wp.TextSize = 10
-    wp.Active = true
-    Instance.new("UICorner", wp).CornerRadius = UDim.new(0, 5)
-
-    local dLbl = Instance.new("TextLabel", f)
-    dLbl.Size = UDim2.new(1, -12, 0, 16)
-    dLbl.Position = UDim2.new(0, 8, 0, 137)
-    dLbl.BackgroundTransparency = 1
-    dLbl.TextColor3 = Color3.fromRGB(255, 190, 235)
-    dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
-    dLbl.Font = Enum.Font.GothamBold
-    dLbl.TextSize = 10
-    dLbl.TextXAlignment = Enum.TextXAlignment.Left
-
-    local dm = Instance.new("TextButton", f)
-    dm.Size = UDim2.new(0, 66, 0, 20)
-    dm.Position = UDim2.new(0, 8, 0, 155)
-    dm.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
-    dm.Text = "-5 Dist"
-    dm.TextColor3 = Color3.new(1,1,1)
-    dm.Font = Enum.Font.GothamBold
-    dm.TextSize = 10
-    dm.Active = true
-    Instance.new("UICorner", dm).CornerRadius = UDim.new(0, 5)
-
-    local dp = Instance.new("TextButton", f)
-    dp.Size = UDim2.new(0, 66, 0, 20)
-    dp.Position = UDim2.new(0, 80, 0, 155)
-    dp.BackgroundColor3 = Color3.fromRGB(55, 22, 85)
-    dp.Text = "+5 Dist"
-    dp.TextColor3 = Color3.new(1,1,1)
-    dp.Font = Enum.Font.GothamBold
-    dp.TextSize = 10
-    dp.Active = true
-    Instance.new("UICorner", dp).CornerRadius = UDim.new(0, 5)
-
-    aiBtn.MouseButton1Click:Connect(function()
-        aiAutoTrigger = not aiAutoTrigger
-        aiBtn.Text = "AI Auto Trigger: " .. (aiAutoTrigger and "ON" or "OFF")
-        aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35, 140, 100) or Color3.fromRGB(55, 22, 85)
-        if not aiAutoTrigger and autoLifted then lowerPlatformSmooth() end
-    end)
-    ym.MouseButton1Click:Connect(function()
-        platformY = math.max(5, platformY - 10)
-        yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
-        if isPlatformLifted and savedGroundCFrame then
-            wallTopY = savedGroundCFrame.Position.Y + platformY
-            updateWallVisuals()
-            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X, wallTopY + 3.2, hrp.Position.Z) end
-        end
-    end)
-    yp.MouseButton1Click:Connect(function()
-        platformY = math.min(250, platformY + 10)
-        yLbl.Text = "Platform Y Height: " .. platformY .. " studs"
-        if isPlatformLifted and savedGroundCFrame then
-            wallTopY = savedGroundCFrame.Position.Y + platformY
-            updateWallVisuals()
-            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X, wallTopY + 3.2, hrp.Position.Z) end
-        end
-    end)
-    wm.MouseButton1Click:Connect(function()
-        wallSize = math.max(20, wallSize - 20)
-        wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
-        if isPlatformLifted then updateWallVisuals() end
-    end)
-    wp.MouseButton1Click:Connect(function()
-        wallSize = math.min(200, wallSize + 20)
-        wLbl.Text = "Invisible Wall Size: " .. wallSize .. " studs"
-        if isPlatformLifted then updateWallVisuals() end
-    end)
-    dm.MouseButton1Click:Connect(function()
-        triggerDistance = math.max(5, triggerDistance - 5)
-        dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
-    end)
-    dp.MouseButton1Click:Connect(function()
-        triggerDistance = math.min(250, triggerDistance + 5)
-        dLbl.Text = "Trigger Distance: " .. triggerDistance .. " studs"
-    end)
-end
-
--- ==========================================
--- 16. SIDEBAR TAB SWITCH
+-- 15. SIDEBAR TAB SWITCH
 -- ==========================================
 local pages = {HomeP=HomeP, MainP=MainP, EspP=EspP, EvP=EvP, MoreP=MoreP}
 local inds = {HomeInd=HomeInd, MainInd=MainInd, EspInd=EspInd, EvInd=EvInd, MoreInd=MoreInd}
-local tabBtns = {HomeTab=HomeTab, MainTab=MainTab, EspTab=EspTab, EvTab=EvTab, MoreTab=MoreTab}
 local function showTab(name)
     for k, p in pairs(pages) do p.Visible = (k == name) end
     for k, ind in pairs(inds) do ind.Visible = (k == name) end
@@ -2305,7 +2313,6 @@ Toggle.MouseButton1Click:Connect(function()
     Toggle.Visible = not Main.Visible
 end)
 
--- Show UI after 10s loader
 task.spawn(function()
     task.wait(10.0)
     Toggle.Visible = true
@@ -2313,7 +2320,6 @@ task.spawn(function()
     showTab("HomeP")
 end)
 
--- Remove button
 RemoveBtn.MouseButton1Click:Connect(function()
     for _, d in pairs(tracked) do pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end) end
     destroyWallPlatform(); clearRoomESP()
@@ -2326,7 +2332,7 @@ RemoveBtn.MouseButton1Click:Connect(function()
 end)
 
 -- ==========================================
--- 17. MAIN LOOP
+-- 16. MAIN LOOPS
 -- ==========================================
 task.spawn(function()
     updateCaches()
@@ -2340,10 +2346,8 @@ task.spawn(function()
     end
 end)
 
--- Flicker/object/sing/water detection + hunt + ghost labels + auto platform
 task.spawn(function()
     while task.wait(0.5) do
-        -- hunt detection
         if huntOn then
             local hunting = false
             local state = getHuntState()
@@ -2389,7 +2393,6 @@ task.spawn(function()
             huntStatLbl.Text = "Hunting Status: Alert OFF"
         end
 
-        -- ghost labels live update
         for key, d in pairs(tracked) do
             if d.isGhostKind and d.part and d.part.Parent then
                 local myPos = playerRootPos()
@@ -2401,7 +2404,6 @@ task.spawn(function()
             end
         end
 
-        -- flicker/objects/sing/water
         for _, s in ipairs(workspace:GetDescendants()) do
             if s:IsA("Sound") and s.IsPlaying then
                 local sn = string.lower(s.Name)
@@ -2428,7 +2430,6 @@ task.spawn(function()
             end
         end
 
-        -- auto unkillable wall
         if unkillableEnabled and aiAutoTrigger then
             local d = nearestGhostDistance()
             if not isPlatformLifted and d <= triggerDistance then
@@ -2439,7 +2440,6 @@ task.spawn(function()
             end
         end
 
-        -- speed enforcement
         local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
         if h and h.WalkSpeed ~= curSpeed and not isPlatformLifted then h.WalkSpeed = curSpeed end
         if infiniteStaminaOn then
