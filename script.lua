@@ -1,4 +1,4 @@
-print("TAROT UI v64 Loading...")
+print("TAROT UI v66 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -8,53 +8,53 @@ local player = Players.LocalPlayer
 
 -- ==================== 1. GHOST DATA ====================
 local GHOST_DATA = {
-    ["Banshee"] = {"Freezing","SLS","GhostOrbs"},
-    ["Demon"] = {"Freezing","Writing","SpiritBox"},
-    ["Faejkur"] = {"Freezing","Writing","EMF5"},
-    ["Harrow"] = {"Writing","GhostOrbs","SLS"},
-    ["Lament"] = {"EMF5","GhostOrbs","SpiritBox"},
-    ["Mare"] = {"Freezing","SpiritBox","SLS"},
-    ["Nook"] = {"Freezing","GhostOrbs","EMF5"},
-    ["Poltergeist"] = {"UV","GhostOrbs","SpiritBox"},
-    ["Revenant"] = {"EMF5","Writing","UV"},
-    ["Shade"] = {"EMF5","Writing","SLS"},
-    ["Spirit"] = {"Writing","UV","SpiritBox"},
-    ["Strigoi"] = {"UV","GhostOrbs","Water"},
-    ["Vuult"] = {"EMF5","GhostOrbs","SLS"},
-    ["Wraith"] = {"Freezing","GhostOrbs","SLS"},
-    ["Yama"] = {"Writing","SpiritBox","SLS"},
-    ["Yurei"] = {"Freezing","UV","SpiritBox"},
-    ["ZoZo"] = {"EMF5","UV","SpiritBox"},
-    ["Jiangshi"] = {"Freezing","UV","SLS"},
-    ["Phantom"] = {"UV","GhostOrbs","SLS"},
-    ["Oni"] = {"Writing","UV","SLS"},
-    ["Krasue"] = {"Freezing","UV","EMF5"},
-    ["Perchta"] = {"Writing","UV","Freezing"},
+    ["Banshee"]={"Freezing","SLS","GhostOrbs"},
+    ["Demon"]={"Freezing","Writing","SpiritBox"},
+    ["Faejkur"]={"Freezing","Writing","EMF5"},
+    ["Harrow"]={"Writing","GhostOrbs","SLS"},
+    ["Lament"]={"EMF5","GhostOrbs","SpiritBox"},
+    ["Mare"]={"Freezing","SpiritBox","SLS"},
+    ["Nook"]={"Freezing","GhostOrbs","EMF5"},
+    ["Poltergeist"]={"UV","GhostOrbs","SpiritBox"},
+    ["Revenant"]={"EMF5","Writing","UV"},
+    ["Shade"]={"EMF5","Writing","SLS"},
+    ["Spirit"]={"Writing","UV","SpiritBox"},
+    ["Strigoi"]={"UV","GhostOrbs","Water"},
+    ["Vuult"]={"EMF5","GhostOrbs","SLS"},
+    ["Wraith"]={"Freezing","GhostOrbs","SLS"},
+    ["Yama"]={"Writing","SpiritBox","SLS"},
+    ["Yurei"]={"Freezing","UV","SpiritBox"},
+    ["ZoZo"]={"EMF5","UV","SpiritBox"},
+    ["Jiangshi"]={"Freezing","UV","SLS"},
+    ["Phantom"]={"UV","GhostOrbs","SLS"},
+    ["Oni"]={"Writing","UV","SLS"},
+    ["Krasue"]={"Freezing","UV","EMF5"},
+    ["Perchta"]={"Writing","UV","Freezing"},
 }
 
 local GHOST_TRAITS = {
-    ["Banshee"] = "Targets one player / sings / freezing",
-    ["Demon"] = "Aggressive hunts / early hunt",
-    ["Faejkur"] = "Fast hunt / EMF burst / cold",
-    ["Harrow"] = "Teleports / SLS shifts / orbs",
-    ["Lament"] = "Orb heavy / spirit box response",
-    ["Mare"] = "Turns off lights / darkness / cold",
-    ["Nook"] = "Corner lurker / cold room / orbs",
-    ["Poltergeist"] = "Throws multiple objects at once",
-    ["Revenant"] = "Very fast during hunt, slow otherwise",
-    ["Shade"] = "Shy / avoids players / calm room",
-    ["Spirit"] = "Standard / responds to spirit box",
-    ["Strigoi"] = "Water / UV / aggressive",
-    ["Vuult"] = "Orb & SLS anomaly / EMF",
-    ["Wraith"] = "Flies / teleports / no footsteps",
-    ["Yama"] = "Light flickers / SLS / spirit box",
-    ["Yurei"] = "High sanity drain / freezing / UV",
-    ["ZoZo"] = "Spirit box signs / EMF / UV",
-    ["Jiangshi"] = "Slow stalker / cold room / UV",
-    ["Phantom"] = "Sanity drain / slow invisibility",
-    ["Oni"] = "Active / throws props / visible hunts",
-    ["Krasue"] = "Floating / cold / EMF activity",
-    ["Perchta"] = "New Blair entity (Writing / UV / Freezing)",
+    ["Banshee"]="Targets one player / sings / freezing",
+    ["Demon"]="Aggressive hunts / early hunt",
+    ["Faejkur"]="Fast hunt / EMF burst / cold",
+    ["Harrow"]="Teleports / SLS shifts / orbs",
+    ["Lament"]="Orb heavy / spirit box response",
+    ["Mare"]="Turns off lights / darkness / cold",
+    ["Nook"]="Corner lurker / cold room / orbs",
+    ["Poltergeist"]="Throws multiple objects at once",
+    ["Revenant"]="Very fast during hunt, slow otherwise",
+    ["Shade"]="Shy / avoids players / calm room",
+    ["Spirit"]="Standard / responds to spirit box",
+    ["Strigoi"]="Water / UV / aggressive",
+    ["Vuult"]="Orb & SLS anomaly / EMF",
+    ["Wraith"]="Flies / teleports / no footsteps",
+    ["Yama"]="Light flickers / SLS / spirit box",
+    ["Yurei"]="High sanity drain / freezing / UV",
+    ["ZoZo"]="Spirit box signs / EMF / UV",
+    ["Jiangshi"]="Slow stalker / cold room / UV",
+    ["Phantom"]="Sanity drain / slow invisibility",
+    ["Oni"]="Active / throws props / visible hunts",
+    ["Krasue"]="Floating / cold / EMF activity",
+    ["Perchta"]="New Blair entity (Writing / UV / Freezing)",
 }
 
 local GHOST_MODELS = {
@@ -75,38 +75,38 @@ local CURSED_MAP = {
 }
 
 -- ==================== 2. STATE ====================
-local evidenceState = {EMF5=false,Freezing=false,Writing=false,UV=false,GhostOrbs=false,SpiritBox=false,SLS=false,Water=false,Salt=false}
-local manualEv = {}
-local emfPartName, slsPartName = "N/A","N/A"
-local playerSanity, simulatedSanity = "100%",100
-local flickerCount, objectThrowCount, huntCount = 0,0,0
-local singingDetected, revenantHint, spiritBoxLatched = false,false,false
-local espOn, ghostOn, roomOn, orbOn, huntOn = false,false,false,false,false
-local fullbrightOn, smoothCamOn, genEspOn, slsEspOn, emfEspOn = false,false,false,false,true
-local infiniteStaminaOn, doubleStaminaOn, freePassOn = false,false,false
-local evidenceOn, curSpeed = false,16
-local huntStart, huntActive, lastSeenHunt = 0,false,0
-local coldestRoomName, coldestRoomTemp, thermoTemp = "N/A",10,nil
-local roomLocked, lockedRoomTemp, lockedRoomName, lockedRoomPart = false,10,"",nil
-local lockedRoomPos, roomTrackedKey = nil,nil
-local platformY, triggerDistance, wallSize = 10,45,60
-local unkillableEnabled, aiAutoTrigger, autoLifted, isPlatformLifted = false,true,false,false
-local savedGroundCFrame, wallPart, wallHighlight, wallBillboard, wallTopY, wallCenterXZ = nil,nil,nil,nil,nil,nil
-local camIndex = 0
-local tracked, EvGui, UnkGui = {},nil,nil
-local cachedGhosts, cachedOrbs, cachedGenerators, cachedCursed, cachedSLS, cachedWritingBooks, cachedEMFParts = {},{},{},{},{},{},{}
-local lastObjectPositions = {}
-local HOUSE_CONTAINERS = {}
-local updateColdestRoom, clearRoomESP, applyCoolestRoomESP, syncESP, openEvidencePanel, createUnkPanel
+local evidenceState={EMF5=false,Freezing=false,Writing=false,UV=false,GhostOrbs=false,SpiritBox=false,SLS=false,Water=false,Salt=false}
+local manualEv={}
+local emfPartName,slsPartName="N/A","N/A"
+local playerSanity,simulatedSanity="100%",100
+local flickerCount,objectThrowCount,huntCount=0,0,0
+local singingDetected,spiritBoxLatched=false,false
+local espOn,ghostOn,roomOn,orbOn,huntOn=false,false,false,false,false
+local fullbrightOn,smoothCamOn,genEspOn,slsEspOn,emfEspOn=false,false,false,false,true
+local infiniteStaminaOn,doubleStaminaOn,freePassOn=false,false,false
+local evidenceOn,curSpeed=false,16
+local huntStart,huntActive,lastSeenHunt=0,false,0
+local coldestRoomName,coldestRoomTemp,thermoTemp="N/A",10,nil
+local roomLocked,lockedRoomTemp,lockedRoomName,lockedRoomPart=false,10,"",nil
+local lockedRoomPos=nil
+local platformY,triggerDistance,wallSize=10,45,60
+local unkillableEnabled,aiAutoTrigger,autoLifted,isPlatformLifted=false,true,false,false
+local savedGroundCFrame,wallPart,wallHighlight,wallBillboard,wallTopY,wallCenterXZ=nil,nil,nil,nil,nil,nil
+local wallPlatformPart=nil
+local camIndex=0
+local tracked,EvGui,UnkGui={},nil,nil
+local cachedGhosts,cachedOrbs,cachedGenerators,cachedCursed,cachedSLS,cachedEMFParts={},{},{},{},{},{}
+local HOUSE_CONTAINERS={}
+local updateColdestRoom,clearRoomESP,applyCoolestRoomESP,syncESP,openEvidencePanel,createUnkPanel
 
 for _,n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence","TarotSanityPanel","TarotUnkPanel"}) do
-    local o = game.CoreGui:FindFirstChild(n); if o then o:Destroy() end
+    local o=game.CoreGui:FindFirstChild(n); if o then o:Destroy() end
 end
 for _,o in ipairs(workspace:GetChildren()) do
-    if o.Name=="TarotInvisibleWall" then pcall(function() o:Destroy() end) end
+    if o.Name=="TarotInvisibleWall" or o.Name=="TarotWallPlatform" then pcall(function() o:Destroy() end) end
 end
 
--- ==================== 3. ULTRA-FAST HELPERS ====================
+-- ==================== 3. FAST HELPERS ====================
 local function norm(n) return string.lower(tostring(n)):gsub("[_%-%s]","") end
 local function isPlayerOrTarot(o)
     if not o then return false end
@@ -118,15 +118,15 @@ local function getPart(v)
     if not v then return nil end
     if v:IsA("BasePart") and v.Position.Magnitude>0 then return v end
     if v:IsA("Model") then
-        local p = v.PrimaryPart or v:FindFirstChild("HumanoidRootPart") or v:FindFirstChildWhichIsA("BasePart",true)
+        local p=v.PrimaryPart or v:FindFirstChild("HumanoidRootPart") or v:FindFirstChildWhichIsA("BasePart",true)
         if p and p.Position.Magnitude>0 then return p end
     end
     return nil
 end
 
-local OUTSIDE_BLACKLIST = {"r15","r6","rig","dummy","npc","character","player","van","vehicle","car","truck","bus","tree","pine","bush","grass","leaf","leaves","plant","branch","trunk","fence","gate","porch","yard","garden","snow","snowman","snowball","sky","cloud","sun","moon","star","truss","scaffold","gift","present","christmas","sleigh","reindeer","santa","lobby","outside","exterior","border","boundary","baseplate","terrain","monitor","tarotinvisiblewall"}
+local OUTSIDE_BLACKLIST={"r15","r6","rig","dummy","npc","character","player","van","vehicle","car","truck","bus","tree","pine","bush","grass","leaf","leaves","plant","branch","trunk","fence","gate","porch","yard","garden","snow","snowman","snowball","sky","cloud","sun","moon","star","truss","scaffold","gift","present","christmas","sleigh","reindeer","santa","lobby","outside","exterior","border","boundary","baseplate","terrain","monitor","tarotinvisiblewall","tarotwallplatform"}
 local function isBlacklistedName(n)
-    local nl = string.lower(tostring(n))
+    local nl=string.lower(tostring(n))
     for _,bad in ipairs(OUTSIDE_BLACKLIST) do
         if nl==bad or nl:find(bad,1,true) then return true end
     end
@@ -136,28 +136,48 @@ end
 local function isGhostModelFast(v)
     if not v then return false end
     if not (v:IsA("Model") or v:IsA("BasePart")) then return false end
-    local nl = string.lower(tostring(v.Name))
+    local nl=string.lower(tostring(v.Name))
     if isBlacklistedName(v.Name) then return false end
+    if nl:find("monitor") or nl:find("snowman") or nl:find("camera") or nl:find("writing") or nl:find("book") or nl:find("door") or nl:find("table") or nl:find("chair") or nl:find("prop") or nl:find("item") or nl:find("boo") or nl:find("doll") or nl:find("music") or nl:find("tarot") or nl:find("board") or nl:find("anomaly") or nl:find("sls") or nl:find("orb") or nl:find("salt") or nl:find("generator") or nl:find("breaker") or nl:find("fuse") or nl:find("circle") or nl:find("altar") or nl:find("hunting") or nl:find("barrier") or nl:find("node") or nl:find("mesh") or nl:find("porcelain") or nl:find("trigger") or nl:find("sensor") then return false end
+    if nl=="ghost" or nl=="ghostmodel" or nl=="ghostentity" or nl=="blairghost" then return v:IsA("Model") end
     for _,gn in ipairs(GHOST_MODELS) do
-        local gl = string.lower(gn)
+        local gl=string.lower(gn)
         if nl==gl or nl:find(gl,1,true) then
             if gl=="spirit" and (nl:find("box",1,true) or nl:find("board",1,true) or nl:find("camera",1,true)) then return false end
             return v:IsA("Model")
         end
     end
-    if nl=="ghost" or nl=="ghostmodel" or nl=="ghostentity" or nl=="blairghost" then return v:IsA("Model") end
+    if v:IsA("Model") then
+        local okA,attrs=pcall(function() return v:GetAttributes() end)
+        if okA and attrs then
+            for k,a in pairs(attrs) do
+                local kl=string.lower(tostring(k))
+                if kl:find("ghost",1,true) or kl:find("entity",1,true) then
+                    if type(a)=="string" and #a>0 then return true end
+                    if a==true then return true end
+                end
+            end
+        end
+        if v:FindFirstChildOfClass("Humanoid") then return true end
+    end
     return false
 end
 
 local function getGhostName(v)
-    local raw = tostring(v.Name)
-    local nl = string.lower(raw)
+    local raw=tostring(v.Name)
+    local nl=string.lower(raw)
     if v:IsA("Model") then
-        local ok,attrs = pcall(function() return v:GetAttributes() end)
+        local ok,attrs=pcall(function() return v:GetAttributes() end)
         if ok and attrs then
             for k,a in pairs(attrs) do
-                local kl = string.lower(tostring(k))
+                local kl=string.lower(tostring(k))
                 if (kl:find("ghosttype") or kl:find("ghostname") or kl:find("type")) and type(a)=="string" and #a>0 then return a end
+            end
+        end
+        for _,d in ipairs(v:GetChildren()) do
+            if d:IsA("StringValue") then
+                local dn=string.lower(d.Name)
+                if (dn:find("ghost") or dn:find("type") or dn:find("name")) and #d.Value>0 then return d.Value end
             end
         end
     end
@@ -168,476 +188,508 @@ local function getGhostName(v)
 end
 
 local function collectHouseContainers()
-    HOUSE_CONTAINERS = {}
+    HOUSE_CONTAINERS={}
     for _,c in ipairs(workspace:GetChildren()) do
-        local nl = string.lower(tostring(c.Name))
+        local nl=string.lower(tostring(c.Name))
         if nl:find("house",1,true) or nl:find("map",1,true) or nl:find("interior",1,true) or nl:find("building",1,true) or nl:find("world",1,true) then
             table.insert(HOUSE_CONTAINERS,c)
         end
     end
     if #HOUSE_CONTAINERS==0 then table.insert(HOUSE_CONTAINERS,workspace) end
 end
-
 local function getScanRoots()
-    local roots = {}
-    for _,c in ipairs(HOUSE_CONTAINERS) do
-        if c and c.Parent then table.insert(roots,c) end
-    end
+    local roots={}
+    for _,c in ipairs(HOUSE_CONTAINERS) do if c and c.Parent then table.insert(roots,c) end end
     if #roots==0 then table.insert(roots,workspace) end
     return roots
 end
 
+-- Player inside house check (for hunt gate stop)
+local function isPlayerInsideHouse()
+    local char=player.Character
+    local hrp=char and char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return false end
+    local pos=hrp.Position
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Exclude
+    local ex={}
+    table.insert(ex,char)
+    if wallPart then table.insert(ex,wallPart) end
+    if wallPlatformPart then table.insert(ex,wallPlatformPart) end
+    params.FilterDescendantsInstances=ex
+    local ray=workspace:Raycast(pos+Vector3.new(0,3,0),Vector3.new(0,60,0),params)
+    if ray and ray.Instance then
+        local rn=string.lower(ray.Instance.Name)
+        if rn:find("truss") or rn:find("sky") or rn:find("cloud") or rn:find("tree") or rn:find("leaf") or rn:find("snow") then return false end
+        return true
+    end
+    return false
+end
+
 -- ==================== 4. LOADER ====================
-local L = Instance.new("ScreenGui",game.CoreGui)
-L.Name = "TarotHubLoader"; L.ResetOnSpawn = false; L.DisplayOrder = 200
-local LF = Instance.new("Frame",L)
-LF.Size = UDim2.new(0,300,0,92); LF.Position = UDim2.new(0.5,-150,0.5,-46)
-LF.BackgroundColor3 = Color3.fromRGB(14,7,22)
-Instance.new("UICorner",LF).CornerRadius = UDim.new(0,14)
-local LSt = Instance.new("UIStroke",LF); LSt.Color = Color3.fromRGB(215,55,145); LSt.Thickness = 2
-local LTitle = Instance.new("TextLabel",LF)
-LTitle.Size = UDim2.new(1,0,0,26); LTitle.Position = UDim2.new(0,0,0,8); LTitle.BackgroundTransparency = 1
-LTitle.TextColor3 = Color3.fromRGB(255,190,235); LTitle.Text = "TAROT UI v64 Loading..."
-LTitle.Font = Enum.Font.GothamBold; LTitle.TextSize = 16
-local LSub = Instance.new("TextLabel",LF)
-LSub.Size = UDim2.new(1,-20,0,16); LSub.Position = UDim2.new(0,10,0,33); LSub.BackgroundTransparency = 1
-LSub.TextColor3 = Color3.fromRGB(165,140,195); LSub.Text = "Initializing... 0%"
-LSub.Font = Enum.Font.Gotham; LSub.TextSize = 10
-local LBg = Instance.new("Frame",LF)
-LBg.Size = UDim2.new(0,250,0,10); LBg.Position = UDim2.new(0.5,-125,0,62); LBg.BackgroundColor3 = Color3.fromRGB(42,20,64)
-Instance.new("UICorner",LBg).CornerRadius = UDim.new(1,0)
-local LFill = Instance.new("Frame",LBg)
-LFill.Size = UDim2.new(0,0,1,0); LFill.BackgroundColor3 = Color3.fromRGB(235,60,145)
-Instance.new("UICorner",LFill).CornerRadius = UDim.new(1,0)
+local L=Instance.new("ScreenGui",game.CoreGui)
+L.Name="TarotHubLoader"; L.ResetOnSpawn=false; L.DisplayOrder=200
+local LF=Instance.new("Frame",L)
+LF.Size=UDim2.new(0,300,0,92); LF.Position=UDim2.new(0.5,-150,0.5,-46)
+LF.BackgroundColor3=Color3.fromRGB(14,7,22)
+Instance.new("UICorner",LF).CornerRadius=UDim.new(0,14)
+local LSt=Instance.new("UIStroke",LF); LSt.Color=Color3.fromRGB(215,55,145); LSt.Thickness=2
+local LTitle=Instance.new("TextLabel",LF)
+LTitle.Size=UDim2.new(1,0,0,26); LTitle.Position=UDim2.new(0,0,0,8); LTitle.BackgroundTransparency=1
+LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v66 Loading..."
+LTitle.Font=Enum.Font.GothamBold; LTitle.TextSize=16
+local LSub=Instance.new("TextLabel",LF)
+LSub.Size=UDim2.new(1,-20,0,16); LSub.Position=UDim2.new(0,10,0,33); LSub.BackgroundTransparency=1
+LSub.TextColor3=Color3.fromRGB(165,140,195); LSub.Text="Initializing... 0%"
+LSub.Font=Enum.Font.Gotham; LSub.TextSize=10
+local LBg=Instance.new("Frame",LF)
+LBg.Size=UDim2.new(0,250,0,10); LBg.Position=UDim2.new(0.5,-125,0,62); LBg.BackgroundColor3=Color3.fromRGB(42,20,64)
+Instance.new("UICorner",LBg).CornerRadius=UDim.new(1,0)
+local LFill=Instance.new("Frame",LBg)
+LFill.Size=UDim2.new(0,0,1,0); LFill.BackgroundColor3=Color3.fromRGB(235,60,145)
+Instance.new("UICorner",LFill).CornerRadius=UDim.new(1,0)
 TweenService:Create(LFill,TweenInfo.new(7.5),{Size=UDim2.new(1,0,1,0)}):Play()
 task.spawn(function()
     for i,s in ipairs({"Connecting...","Building House Index...","Syncing Evidence...","Initializing Wall...","Finalizing..."}) do
-        LSub.Text = s.." ("..math.floor(i/5*95).."%)"; task.wait(1.3)
+        LSub.Text=s.." ("..math.floor(i/5*95).."%)"; task.wait(1.3)
     end
     task.wait(0.2); L:Destroy()
 end)
 
 -- ==================== 5. BANNER ====================
-local BG = Instance.new("ScreenGui",game.CoreGui)
-BG.Name = "TarotHuntBanner"; BG.ResetOnSpawn = false
-local Banner = Instance.new("Frame",BG)
-Banner.Size = UDim2.new(0,280,0,34); Banner.Position = UDim2.new(0.5,-140,0,8)
-Banner.BackgroundColor3 = Color3.fromRGB(28,18,38); Banner.BackgroundTransparency = 0.08; Banner.Visible = false
-Instance.new("UICorner",Banner).CornerRadius = UDim.new(0,8)
-local BStroke = Instance.new("UIStroke",Banner); BStroke.Color = Color3.fromRGB(220,50,90); BStroke.Thickness = 2
-local BText = Instance.new("TextLabel",Banner)
-BText.Size = UDim2.new(1,0,1,0); BText.BackgroundTransparency = 1
-BText.TextColor3 = Color3.fromRGB(230,220,240); BText.Text = "No Hunt Detected"
-BText.Font = Enum.Font.GothamBold; BText.TextSize = 12
-local TimerLbl = Instance.new("TextLabel",BG)
-TimerLbl.Size = UDim2.new(0,200,0,18); TimerLbl.Position = UDim2.new(0.5,-100,0,43)
-TimerLbl.BackgroundTransparency = 1; TimerLbl.TextColor3 = Color3.fromRGB(255,100,130)
-TimerLbl.Font = Enum.Font.GothamBold; TimerLbl.TextSize = 12; TimerLbl.Visible = false
+local BG=Instance.new("ScreenGui",game.CoreGui)
+BG.Name="TarotHuntBanner"; BG.ResetOnSpawn=false
+local Banner=Instance.new("Frame",BG)
+Banner.Size=UDim2.new(0,280,0,34); Banner.Position=UDim2.new(0.5,-140,0,8)
+Banner.BackgroundColor3=Color3.fromRGB(28,18,38); Banner.BackgroundTransparency=0.08; Banner.Visible=false
+Instance.new("UICorner",Banner).CornerRadius=UDim.new(0,8)
+local BStroke=Instance.new("UIStroke",Banner); BStroke.Color=Color3.fromRGB(220,50,90); BStroke.Thickness=2
+local BText=Instance.new("TextLabel",Banner)
+BText.Size=UDim2.new(1,0,1,0); BText.BackgroundTransparency=1
+BText.TextColor3=Color3.fromRGB(230,220,240); BText.Text="No Hunt Detected"
+BText.Font=Enum.Font.GothamBold; BText.TextSize=12
+local TimerLbl=Instance.new("TextLabel",BG)
+TimerLbl.Size=UDim2.new(0,200,0,18); TimerLbl.Position=UDim2.new(0.5,-100,0,43)
+TimerLbl.BackgroundTransparency=1; TimerLbl.TextColor3=Color3.fromRGB(255,100,130)
+TimerLbl.Font=Enum.Font.GothamBold; TimerLbl.TextSize=12; TimerLbl.Visible=false
 
 -- ==================== 6. UI ====================
-local Gui = Instance.new("ScreenGui",game.CoreGui)
-Gui.Name = "TarotHubUI"; Gui.ResetOnSpawn = false; Gui.DisplayOrder = 20
-Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+local Gui=Instance.new("ScreenGui",game.CoreGui)
+Gui.Name="TarotHubUI"; Gui.ResetOnSpawn=false; Gui.DisplayOrder=20
+Gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 
-local Toggle = Instance.new("TextButton",Gui)
-Toggle.Size = UDim2.new(0,44,0,44); Toggle.Position = UDim2.new(0,20,0,80)
-Toggle.BackgroundColor3 = Color3.fromRGB(24,12,38); Toggle.TextColor3 = Color3.fromRGB(245,90,165)
-Toggle.Text = "T"; Toggle.Font = Enum.Font.GothamBold; Toggle.TextSize = 21
-Toggle.Visible = false; Toggle.ZIndex = 100
-Instance.new("UICorner",Toggle).CornerRadius = UDim.new(1,0)
-local TStroke = Instance.new("UIStroke",Toggle); TStroke.Color = Color3.fromRGB(205,55,140); TStroke.Thickness = 2
+local Toggle=Instance.new("TextButton",Gui)
+Toggle.Size=UDim2.new(0,44,0,44); Toggle.Position=UDim2.new(0,20,0,80)
+Toggle.BackgroundColor3=Color3.fromRGB(24,12,38); Toggle.TextColor3=Color3.fromRGB(245,90,165)
+Toggle.Text="T"; Toggle.Font=Enum.Font.GothamBold; Toggle.TextSize=21
+Toggle.Visible=false; Toggle.ZIndex=100
+Instance.new("UICorner",Toggle).CornerRadius=UDim.new(1,0)
+local TStroke=Instance.new("UIStroke",Toggle); TStroke.Color=Color3.fromRGB(205,55,140); TStroke.Thickness=2
 
-local MAIN_DEFAULT_POS = UDim2.new(0.5,-196,0.5,-148)
-local Main = Instance.new("Frame",Gui)
-Main.Size = UDim2.new(0,392,0,296); Main.Position = MAIN_DEFAULT_POS
-Main.BackgroundColor3 = Color3.fromRGB(14,8,22); Main.BackgroundTransparency = 0.02
-Main.Active = false; Main.Visible = false; Main.ZIndex = 10
-Instance.new("UICorner",Main).CornerRadius = UDim.new(0,12)
-local MainStroke = Instance.new("UIStroke",Main); MainStroke.Color = Color3.fromRGB(190,50,130); MainStroke.Thickness = 1.8
+local MAIN_DEFAULT_POS=UDim2.new(0.5,-196,0.5,-148)
+local Main=Instance.new("Frame",Gui)
+Main.Size=UDim2.new(0,392,0,296); Main.Position=MAIN_DEFAULT_POS
+Main.BackgroundColor3=Color3.fromRGB(14,8,22); Main.BackgroundTransparency=0.02
+Main.Active=false; Main.Visible=false; Main.ZIndex=10
+Instance.new("UICorner",Main).CornerRadius=UDim.new(0,12)
+local MainStroke=Instance.new("UIStroke",Main); MainStroke.Color=Color3.fromRGB(190,50,130); MainStroke.Thickness=1.8
 
-local Header = Instance.new("Frame",Main)
-Header.Size = UDim2.new(1,0,0,38); Header.BackgroundColor3 = Color3.fromRGB(20,10,32); Header.ZIndex = 11
-Instance.new("UICorner",Header).CornerRadius = UDim.new(0,12)
-local Title = Instance.new("TextLabel",Header)
-Title.Size = UDim2.new(0,185,1,0); Title.Position = UDim2.new(0,10,0,0); Title.BackgroundTransparency = 1
-Title.TextColor3 = Color3.fromRGB(248,238,255); Title.Text = "TAROT UI  v64"
-Title.Font = Enum.Font.GothamBold; Title.TextSize = 13; Title.TextXAlignment = Enum.TextXAlignment.Left; Title.ZIndex = 12
+local Header=Instance.new("Frame",Main)
+Header.Size=UDim2.new(1,0,0,38); Header.BackgroundColor3=Color3.fromRGB(20,10,32); Header.ZIndex=11
+Instance.new("UICorner",Header).CornerRadius=UDim.new(0,12)
+local Title=Instance.new("TextLabel",Header)
+Title.Size=UDim2.new(0,185,1,0); Title.Position=UDim2.new(0,10,0,0); Title.BackgroundTransparency=1
+Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v66"
+Title.Font=Enum.Font.GothamBold; Title.TextSize=13; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.ZIndex=12
 
-local MinBtn = Instance.new("TextButton",Header)
-MinBtn.Size = UDim2.new(0,26,0,26); MinBtn.Position = UDim2.new(1,-58,0,6)
-MinBtn.BackgroundColor3 = Color3.fromRGB(34,18,50); MinBtn.Text = "-"
-MinBtn.TextColor3 = Color3.fromRGB(225,205,245); MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 16; MinBtn.ZIndex = 15
-Instance.new("UICorner",MinBtn).CornerRadius = UDim.new(0,6)
+local MinBtn=Instance.new("TextButton",Header)
+MinBtn.Size=UDim2.new(0,26,0,26); MinBtn.Position=UDim2.new(1,-58,0,6)
+MinBtn.BackgroundColor3=Color3.fromRGB(34,18,50); MinBtn.Text="-"
+MinBtn.TextColor3=Color3.fromRGB(225,205,245); MinBtn.Font=Enum.Font.GothamBold; MinBtn.TextSize=16; MinBtn.ZIndex=15
+Instance.new("UICorner",MinBtn).CornerRadius=UDim.new(0,6)
 
-local CloseBtn = Instance.new("TextButton",Header)
-CloseBtn.Size = UDim2.new(0,26,0,26); CloseBtn.Position = UDim2.new(1,-28,0,6)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(60,18,36); CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.fromRGB(255,110,140); CloseBtn.Font = Enum.Font.GothamBold; CloseBtn.TextSize = 13; CloseBtn.ZIndex = 15
-Instance.new("UICorner",CloseBtn).CornerRadius = UDim.new(0,6)
+local CloseBtn=Instance.new("TextButton",Header)
+CloseBtn.Size=UDim2.new(0,26,0,26); CloseBtn.Position=UDim2.new(1,-28,0,6)
+CloseBtn.BackgroundColor3=Color3.fromRGB(60,18,36); CloseBtn.Text="X"
+CloseBtn.TextColor3=Color3.fromRGB(255,110,140); CloseBtn.Font=Enum.Font.GothamBold; CloseBtn.TextSize=13; CloseBtn.ZIndex=15
+Instance.new("UICorner",CloseBtn).CornerRadius=UDim.new(0,6)
 
-local HeaderLine = Instance.new("Frame",Main)
-HeaderLine.Size = UDim2.new(1,0,0,1); HeaderLine.Position = UDim2.new(0,0,0,38)
-HeaderLine.BackgroundColor3 = Color3.fromRGB(65,28,88); HeaderLine.BorderSizePixel = 0; HeaderLine.ZIndex = 11
+local HeaderLine=Instance.new("Frame",Main)
+HeaderLine.Size=UDim2.new(1,0,0,1); HeaderLine.Position=UDim2.new(0,0,0,38)
+HeaderLine.BackgroundColor3=Color3.fromRGB(65,28,88); HeaderLine.BorderSizePixel=0; HeaderLine.ZIndex=11
 
-local Sidebar = Instance.new("Frame",Main)
-Sidebar.Size = UDim2.new(0,50,1,-39); Sidebar.Position = UDim2.new(0,0,0,39)
-Sidebar.BackgroundColor3 = Color3.fromRGB(18,9,28); Sidebar.ZIndex = 15
-Instance.new("UICorner",Sidebar).CornerRadius = UDim.new(0,10)
+local Sidebar=Instance.new("Frame",Main)
+Sidebar.Size=UDim2.new(0,50,1,-39); Sidebar.Position=UDim2.new(0,0,0,39)
+Sidebar.BackgroundColor3=Color3.fromRGB(18,9,28); Sidebar.ZIndex=15
+Instance.new("UICorner",Sidebar).CornerRadius=UDim.new(0,10)
 
-local SideLine = Instance.new("Frame",Main)
-SideLine.Size = UDim2.new(0,1,1,-39); SideLine.Position = UDim2.new(0,50,0,39)
-SideLine.BackgroundColor3 = Color3.fromRGB(55,25,78); SideLine.BorderSizePixel = 0; SideLine.ZIndex = 11
+local SideLine=Instance.new("Frame",Main)
+SideLine.Size=UDim2.new(0,1,1,-39); SideLine.Position=UDim2.new(0,50,0,39)
+SideLine.BackgroundColor3=Color3.fromRGB(55,25,78); SideLine.BorderSizePixel=0; SideLine.ZIndex=11
 
-local Content = Instance.new("Frame",Main)
-Content.Size = UDim2.new(1,-58,1,-46); Content.Position = UDim2.new(0,55,0,44)
-Content.BackgroundTransparency = 1; Content.ClipsDescendants = true; Content.ZIndex = 12
+local Content=Instance.new("Frame",Main)
+Content.Size=UDim2.new(1,-58,1,-46); Content.Position=UDim2.new(0,55,0,44)
+Content.BackgroundTransparency=1; Content.ClipsDescendants=true; Content.ZIndex=12
 
 local function makeSideBtn(icon,y)
-    local b = Instance.new("TextButton",Sidebar)
-    b.Size = UDim2.new(0,36,0,36); b.Position = UDim2.new(0,7,0,y)
-    b.BackgroundColor3 = Color3.fromRGB(30,15,46); b.TextColor3 = Color3.fromRGB(220,190,245)
-    b.Text = icon; b.Font = Enum.Font.GothamBold; b.TextSize = 16
-    b.ZIndex = 20; b.Active = true; b.AutoButtonColor = false
-    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
-    local ind = Instance.new("Frame",b)
-    ind.Size = UDim2.new(0,3,0,20); ind.Position = UDim2.new(0,-4,0,8)
-    ind.BackgroundColor3 = Color3.fromRGB(245,70,135); ind.BorderSizePixel = 0; ind.Visible = false; ind.ZIndex = 21
+    local b=Instance.new("TextButton",Sidebar)
+    b.Size=UDim2.new(0,36,0,36); b.Position=UDim2.new(0,7,0,y)
+    b.BackgroundColor3=Color3.fromRGB(30,15,46); b.TextColor3=Color3.fromRGB(220,190,245)
+    b.Text=icon; b.Font=Enum.Font.GothamBold; b.TextSize=16
+    b.ZIndex=20; b.Active=true; b.AutoButtonColor=false
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    local ind=Instance.new("Frame",b)
+    ind.Size=UDim2.new(0,3,0,20); ind.Position=UDim2.new(0,-4,0,8)
+    ind.BackgroundColor3=Color3.fromRGB(245,70,135); ind.BorderSizePixel=0; ind.Visible=false; ind.ZIndex=21
     return b,ind
 end
-local HomeTab,HomeInd = makeSideBtn("H",8)
-local MainTab,MainInd = makeSideBtn("*",50)
-local EspTab,EspInd = makeSideBtn("O",92)
-local EvTab,EvInd = makeSideBtn("+",134)
-local MoreTab,MoreInd = makeSideBtn("G",176)
+local HomeTab,HomeInd=makeSideBtn("H",8)
+local MainTab,MainInd=makeSideBtn("*",50)
+local EspTab,EspInd=makeSideBtn("O",92)
+local EvTab,EvInd=makeSideBtn("+",134)
+local MoreTab,MoreInd=makeSideBtn("G",176)
 
 local function makeScrollPage(h)
-    local p = Instance.new("ScrollingFrame",Content)
-    p.Size = UDim2.new(1,0,1,0); p.BackgroundTransparency = 1; p.BorderSizePixel = 0
-    p.ScrollBarThickness = 3; p.ScrollBarImageColor3 = Color3.fromRGB(190,60,140)
-    p.CanvasSize = UDim2.new(0,0,0,h or 480); p.AutomaticCanvasSize = Enum.AutomaticSize.None
-    p.ScrollingDirection = Enum.ScrollingDirection.Y; p.ScrollingEnabled = true
-    p.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable; p.Visible = false; p.Active = true; p.ZIndex = 13
+    local p=Instance.new("ScrollingFrame",Content)
+    p.Size=UDim2.new(1,0,1,0); p.BackgroundTransparency=1; p.BorderSizePixel=0
+    p.ScrollBarThickness=3; p.ScrollBarImageColor3=Color3.fromRGB(190,60,140)
+    p.CanvasSize=UDim2.new(0,0,0,h or 480); p.AutomaticCanvasSize=Enum.AutomaticSize.None
+    p.ScrollingDirection=Enum.ScrollingDirection.Y; p.ScrollingEnabled=true
+    p.ElasticBehavior=Enum.ElasticBehavior.WhenScrollable; p.Visible=false; p.Active=true; p.ZIndex=13
     return p
 end
 
 local function makeSection(parent,txt,y)
-    local l = Instance.new("TextLabel",parent)
-    l.Size = UDim2.new(1,-10,0,18); l.Position = UDim2.new(0,5,0,y)
-    l.BackgroundTransparency = 1; l.TextColor3 = Color3.fromRGB(155,125,180)
-    l.Text = string.upper(txt); l.Font = Enum.Font.GothamBold; l.TextSize = 10
-    l.TextXAlignment = Enum.TextXAlignment.Left; l.ZIndex = 14
+    local l=Instance.new("TextLabel",parent)
+    l.Size=UDim2.new(1,-10,0,18); l.Position=UDim2.new(0,5,0,y)
+    l.BackgroundTransparency=1; l.TextColor3=Color3.fromRGB(155,125,180)
+    l.Text=string.upper(txt); l.Font=Enum.Font.GothamBold; l.TextSize=10
+    l.TextXAlignment=Enum.TextXAlignment.Left; l.ZIndex=14
     return y+20
 end
 
 local function makeToggleRow(parent,txt,y,cb,init)
-    local row = Instance.new("TextButton",parent)
-    row.Size = UDim2.new(1,-8,0,34); row.Position = UDim2.new(0,4,0,y)
-    row.BackgroundColor3 = Color3.fromRGB(22,12,34); row.Text = ""
-    row.Active = true; row.AutoButtonColor = false; row.ZIndex = 14
-    Instance.new("UICorner",row).CornerRadius = UDim.new(0,8)
-    local stroke = Instance.new("UIStroke",row); stroke.Color = Color3.fromRGB(48,26,70); stroke.Thickness = 1
-    local t = Instance.new("TextLabel",row)
-    t.Size = UDim2.new(1,-96,1,0); t.Position = UDim2.new(0,10,0,0); t.BackgroundTransparency = 1
-    t.TextColor3 = Color3.fromRGB(232,220,242); t.Text = txt
-    t.Font = Enum.Font.GothamBold; t.TextSize = 11; t.TextXAlignment = Enum.TextXAlignment.Left; t.ZIndex = 15
-    local st = Instance.new("TextLabel",row)
-    st.Size = UDim2.new(0,38,1,0); st.Position = UDim2.new(1,-50,0,0); st.BackgroundTransparency = 1
-    st.TextColor3 = Color3.fromRGB(155,130,180); st.Text = "OFF"
-    st.Font = Enum.Font.GothamBold; st.TextSize = 9; st.TextXAlignment = Enum.TextXAlignment.Right; st.ZIndex = 15
-    local sw = Instance.new("Frame",row)
-    sw.Size = UDim2.new(0,30,0,15); sw.Position = UDim2.new(1,-36,0,9.5)
-    sw.BackgroundColor3 = Color3.fromRGB(42,24,62); sw.ZIndex = 15
-    Instance.new("UICorner",sw).CornerRadius = UDim.new(1,0)
-    local dot = Instance.new("Frame",sw)
-    dot.Size = UDim2.new(0,11,0,11); dot.Position = UDim2.new(0,2,0,2)
-    dot.BackgroundColor3 = Color3.fromRGB(140,115,165); dot.BorderSizePixel = 0; dot.ZIndex = 16
-    Instance.new("UICorner",dot).CornerRadius = UDim.new(1,0)
-    local state = init or false
+    local row=Instance.new("TextButton",parent)
+    row.Size=UDim2.new(1,-8,0,34); row.Position=UDim2.new(0,4,0,y)
+    row.BackgroundColor3=Color3.fromRGB(22,12,34); row.Text=""
+    row.Active=true; row.AutoButtonColor=false; row.ZIndex=14
+    Instance.new("UICorner",row).CornerRadius=UDim.new(0,8)
+    local stroke=Instance.new("UIStroke",row); stroke.Color=Color3.fromRGB(48,26,70); stroke.Thickness=1
+    local t=Instance.new("TextLabel",row)
+    t.Size=UDim2.new(1,-96,1,0); t.Position=UDim2.new(0,10,0,0); t.BackgroundTransparency=1
+    t.TextColor3=Color3.fromRGB(232,220,242); t.Text=txt
+    t.Font=Enum.Font.GothamBold; t.TextSize=11; t.TextXAlignment=Enum.TextXAlignment.Left; t.ZIndex=15
+    local st=Instance.new("TextLabel",row)
+    st.Size=UDim2.new(0,38,1,0); st.Position=UDim2.new(1,-50,0,0); st.BackgroundTransparency=1
+    st.TextColor3=Color3.fromRGB(155,130,180); st.Text="OFF"
+    st.Font=Enum.Font.GothamBold; st.TextSize=9; st.TextXAlignment=Enum.TextXAlignment.Right; st.ZIndex=15
+    local sw=Instance.new("Frame",row)
+    sw.Size=UDim2.new(0,30,0,15); sw.Position=UDim2.new(1,-36,0,9.5)
+    sw.BackgroundColor3=Color3.fromRGB(42,24,62); sw.ZIndex=15
+    Instance.new("UICorner",sw).CornerRadius=UDim.new(1,0)
+    local dot=Instance.new("Frame",sw)
+    dot.Size=UDim2.new(0,11,0,11); dot.Position=UDim2.new(0,2,0,2)
+    dot.BackgroundColor3=Color3.fromRGB(140,115,165); dot.BorderSizePixel=0; dot.ZIndex=16
+    Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
+    local state=init or false
     local function render()
         if state then
-            sw.BackgroundColor3 = Color3.fromRGB(195,45,125)
-            dot.Position = UDim2.new(1,-13,0,2); dot.BackgroundColor3 = Color3.new(1,1,1)
-            st.Text = "ON"; st.TextColor3 = Color3.fromRGB(255,95,155)
+            sw.BackgroundColor3=Color3.fromRGB(195,45,125)
+            dot.Position=UDim2.new(1,-13,0,2); dot.BackgroundColor3=Color3.new(1,1,1)
+            st.Text="ON"; st.TextColor3=Color3.fromRGB(255,95,155)
         else
-            sw.BackgroundColor3 = Color3.fromRGB(42,24,62)
-            dot.Position = UDim2.new(0,2,0,2); dot.BackgroundColor3 = Color3.fromRGB(140,115,165)
-            st.Text = "OFF"; st.TextColor3 = Color3.fromRGB(150,125,175)
+            sw.BackgroundColor3=Color3.fromRGB(42,24,62)
+            dot.Position=UDim2.new(0,2,0,2); dot.BackgroundColor3=Color3.fromRGB(140,115,165)
+            st.Text="OFF"; st.TextColor3=Color3.fromRGB(150,125,175)
         end
     end
     render()
-    row.MouseButton1Click:Connect(function() state = not state; render(); if cb then cb(state) end end)
+    row.MouseButton1Click:Connect(function() state=not state; render(); if cb then cb(state) end end)
     return row,y+40
 end
 
--- ==================== 7. WALL ====================
+-- ==================== 7. UNKILLABLE WALL (ANCHOR-FREE) ====================
 local function destroyWall()
     if wallBillboard then pcall(function() wallBillboard:Destroy() end); wallBillboard=nil end
     if wallHighlight then pcall(function() wallHighlight:Destroy() end); wallHighlight=nil end
     if wallPart then pcall(function() wallPart:Destroy() end); wallPart=nil end
+    if wallPlatformPart then pcall(function() wallPlatformPart:Destroy() end); wallPlatformPart=nil end
     for _,o in ipairs(workspace:GetChildren()) do
-        if o.Name=="TarotInvisibleWall" then pcall(function() o:Destroy() end) end
+        if o.Name=="TarotInvisibleWall" or o.Name=="TarotWallPlatform" then pcall(function() o:Destroy() end) end
     end
 end
 
 local function updateWall()
     if not wallPart then return end
-    local c = wallCenterXZ or Vector3.new(0,0,0)
-    wallPart.Size = Vector3.new(wallSize,4,wallSize)
-    wallPart.Position = Vector3.new(c.X,wallTopY-2,c.Z)
-    wallPart.Anchored = true
+    local c=wallCenterXZ or Vector3.new(0,0,0)
+    wallPart.Size=Vector3.new(wallSize,4,wallSize)
+    wallPart.Position=Vector3.new(c.X,wallTopY-2,c.Z)
+    wallPart.Anchored=true
+    if wallPlatformPart then
+        wallPlatformPart.Size=Vector3.new(wallSize,1,wallSize)
+        wallPlatformPart.Position=Vector3.new(c.X,wallTopY+3,wallCenterXZ.Z)
+    end
     if wallBillboard then
-        local l = wallBillboard:FindFirstChildWhichIsA("TextLabel")
-        if l then l.Text = string.format("Unkillable Wall | %d studs",wallSize) end
+        local l=wallBillboard:FindFirstChildWhichIsA("TextLabel")
+        if l then l.Text=string.format("Unkillable Wall | %d studs",wallSize) end
     end
 end
 
 local function createWall(cf)
     destroyWall()
-    wallTopY = cf.Position.Y + platformY
-    wallCenterXZ = Vector3.new(cf.Position.X,0,cf.Position.Z)
-    local p = Instance.new("Part")
-    p.Name = "TarotInvisibleWall"
-    p.Size = Vector3.new(wallSize,4,wallSize)
-    p.Position = Vector3.new(wallCenterXZ.X,wallTopY-2,wallCenterXZ.Z)
-    p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false
-    p.Transparency = 1; p.CastShadow = false; p.Material = Enum.Material.SmoothPlastic
-    pcall(function() p.Parent = workspace end)
-    wallPart = p
-    local hl = Instance.new("Highlight")
-    hl.Adornee = p; hl.FillColor = Color3.fromRGB(0,255,90); hl.OutlineColor = Color3.fromRGB(0,255,0)
-    hl.FillTransparency = 0.72; hl.OutlineTransparency = 0; hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    hl.Parent = p; wallHighlight = hl
-    local bb = Instance.new("BillboardGui")
-    bb.Adornee = p; bb.Size = UDim2.new(0,180,0,20); bb.StudsOffset = Vector3.new(0,3,0)
-    bb.AlwaysOnTop = true; bb.Parent = p
-    local tl = Instance.new("TextLabel",bb)
-    tl.Size = UDim2.new(1,0,1,0); tl.BackgroundTransparency = 1; tl.TextColor3 = Color3.fromRGB(80,255,120)
-    tl.TextStrokeTransparency = 0.3; tl.Text = string.format("Unkillable Wall | %d studs",wallSize)
-    tl.Font = Enum.Font.GothamBold; tl.TextSize = 11
-    wallBillboard = bb
+    wallTopY=cf.Position.Y+platformY
+    wallCenterXZ=Vector3.new(cf.Position.X,0,cf.Position.Z)
+    local p=Instance.new("Part")
+    p.Name="TarotInvisibleWall"
+    p.Size=Vector3.new(wallSize,4,wallSize)
+    p.Position=Vector3.new(wallCenterXZ.X,wallTopY-2,wallCenterXZ.Z)
+    p.Anchored=true; p.CanCollide=true; p.CanTouch=false; p.CanQuery=false
+    p.Transparency=1; p.CastShadow=false; p.Material=Enum.Material.SmoothPlastic
+    pcall(function() p.Parent=workspace end)
+    wallPart=p
+    local hl=Instance.new("Highlight")
+    hl.Adornee=p; hl.FillColor=Color3.fromRGB(0,255,90); hl.OutlineColor=Color3.fromRGB(0,255,0)
+    hl.FillTransparency=0.72; hl.OutlineTransparency=0; hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+    hl.Parent=p; wallHighlight=hl
+    local bb=Instance.new("BillboardGui")
+    bb.Adornee=p; bb.Size=UDim2.new(0,180,0,20); bb.StudsOffset=Vector3.new(0,3,0)
+    bb.AlwaysOnTop=true; bb.Parent=p
+    local tl=Instance.new("TextLabel",bb)
+    tl.Size=UDim2.new(1,0,1,0); tl.BackgroundTransparency=1; tl.TextColor3=Color3.fromRGB(80,255,120)
+    tl.TextStrokeTransparency=0.3; tl.Text=string.format("Unkillable Wall | %d studs",wallSize)
+    tl.Font=Enum.Font.GothamBold; tl.TextSize=11
+    wallBillboard=bb
+    -- Walkable platform on top
+    local plat=Instance.new("Part")
+    plat.Name="TarotWallPlatform"
+    plat.Size=Vector3.new(wallSize,1,wallSize)
+    plat.Position=Vector3.new(wallCenterXZ.X,wallTopY+3,wallCenterXZ.Z)
+    plat.Anchored=true; plat.CanCollide=true; plat.CanTouch=false; plat.CanQuery=false
+    plat.Transparency=1; plat.CastShadow=false
+    pcall(function() plat.Parent=workspace end)
+    wallPlatformPart=plat
 end
 
 local function liftInstant()
     if not unkillableEnabled then return end
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local h = char and char:FindFirstChildOfClass("Humanoid")
+    local char=player.Character
+    local hrp=char and char:FindFirstChild("HumanoidRootPart")
+    local h=char and char:FindFirstChildOfClass("Humanoid")
     if not hrp or not h then return end
-    if not isPlatformLifted then savedGroundCFrame = hrp.CFrame; isPlatformLifted = true end
+    if not isPlatformLifted then savedGroundCFrame=hrp.CFrame; isPlatformLifted=true end
     createWall(savedGroundCFrame)
-    local tp = Vector3.new(savedGroundCFrame.Position.X,wallTopY+3.2,savedGroundCFrame.Position.Z)
-    hrp.Anchored = true
-    hrp.CFrame = CFrame.new(tp,tp+savedGroundCFrame.LookVector*5)
-    hrp.AssemblyLinearVelocity = Vector3.new(0,0,0)
-    h.PlatformStand = false
+    local tp=Vector3.new(savedGroundCFrame.Position.X,wallTopY+5,savedGroundCFrame.Position.Z)
+    hrp.Anchored=false
+    hrp.CFrame=CFrame.new(tp,tp+savedGroundCFrame.LookVector*5)
+    hrp.AssemblyLinearVelocity=Vector3.new(0,0,0)
+    h.PlatformStand=false
     pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead,false) end)
-    h.BreakJointsOnDeath = false
-    h.MaxHealth = 1000000000; h.Health = 1000000000; h.WalkSpeed = curSpeed
+    h.BreakJointsOnDeath=false
+    h.MaxHealth=1000000000; h.Health=1000000000; h.WalkSpeed=curSpeed
 end
 
 local function lowerInstant()
     destroyWall()
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local h = char and char:FindFirstChildOfClass("Humanoid")
-    isPlatformLifted = false; autoLifted = false; wallTopY = nil; wallCenterXZ = nil
+    local char=player.Character
+    local hrp=char and char:FindFirstChild("HumanoidRootPart")
+    local h=char and char:FindFirstChildOfClass("Humanoid")
+    isPlatformLifted=false; autoLifted=false; wallTopY=nil; wallCenterXZ=nil
     if hrp then
-        hrp.Anchored = false
-        if savedGroundCFrame then hrp.CFrame = savedGroundCFrame end
-        hrp.AssemblyLinearVelocity = Vector3.new(0,0,0)
+        hrp.Anchored=false
+        if savedGroundCFrame then hrp.CFrame=savedGroundCFrame end
+        hrp.AssemblyLinearVelocity=Vector3.new(0,0,0)
     end
     if h then
-        h.PlatformStand = false
+        h.PlatformStand=false
         pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead,true) end)
-        h.MaxHealth = 100; h.Health = 100
+        h.MaxHealth=100; h.Health=100
     end
-    savedGroundCFrame = nil
+    savedGroundCFrame=nil
 end
 
 local function lowerSmooth()
     if not isPlatformLifted then return end
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local h = char and char:FindFirstChildOfClass("Humanoid")
+    local char=player.Character
+    local hrp=char and char:FindFirstChild("HumanoidRootPart")
+    local h=char and char:FindFirstChildOfClass("Humanoid")
     if not hrp then lowerInstant(); return end
-    autoLifted = false
-    hrp.Anchored = false
+    autoLifted=false
+    hrp.Anchored=false
     task.spawn(function()
-        local s = hrp.CFrame
-        local e = savedGroundCFrame or (s - Vector3.new(0,platformY,0))
+        local s=hrp.CFrame
+        local e=savedGroundCFrame or (s-Vector3.new(0,platformY,0))
         for i=1,8 do
             if not hrp or not hrp.Parent or autoLifted or not unkillableEnabled then break end
-            hrp.CFrame = s:Lerp(e,i/8)
-            if h then h.Health = h.MaxHealth end
+            hrp.CFrame=s:Lerp(e,i/8)
+            if h then h.Health=h.MaxHealth end
             task.wait(0.07)
         end
         if hrp and hrp.Parent and not autoLifted then lowerInstant() end
     end)
 end
 
-createUnkPanel = function()
+createUnkPanel=function()
     if UnkGui then UnkGui:Destroy() end
-    UnkGui = Instance.new("ScreenGui",game.CoreGui)
-    UnkGui.Name = "TarotUnkPanel"; UnkGui.ResetOnSpawn = false; UnkGui.DisplayOrder = 30
-    local f = Instance.new("Frame",UnkGui)
-    f.Size = UDim2.new(0,224,0,182); f.Position = UDim2.new(1,-244,0.32,0)
-    f.BackgroundColor3 = Color3.fromRGB(18,9,28); f.Active = true; f.Draggable = true
-    Instance.new("UICorner",f).CornerRadius = UDim.new(0,10)
-    local st = Instance.new("UIStroke",f); st.Color = Color3.fromRGB(190,50,130); st.Thickness = 1.5
-    local hdr = Instance.new("Frame",f)
-    hdr.Size = UDim2.new(1,0,0,24); hdr.BackgroundColor3 = Color3.fromRGB(26,13,42)
-    Instance.new("UICorner",hdr).CornerRadius = UDim.new(0,10)
-    local ht = Instance.new("TextLabel",hdr)
-    ht.Size = UDim2.new(1,-28,1,0); ht.Position = UDim2.new(0,8,0,0); ht.BackgroundTransparency = 1
-    ht.Text = "Unkillable Wall Settings"; ht.TextColor3 = Color3.fromRGB(255,160,225)
-    ht.Font = Enum.Font.GothamBold; ht.TextSize = 11; ht.TextXAlignment = Enum.TextXAlignment.Left
-    local cl = Instance.new("TextButton",hdr)
-    cl.Size = UDim2.new(0,20,0,20); cl.Position = UDim2.new(1,-22,0,2)
-    cl.BackgroundColor3 = Color3.fromRGB(65,20,40); cl.Text = "X"; cl.TextColor3 = Color3.new(1,1,1)
-    cl.Font = Enum.Font.GothamBold; cl.TextSize = 10; cl.Active = true
-    Instance.new("UICorner",cl).CornerRadius = UDim.new(0,4)
-    cl.MouseButton1Click:Connect(function() if UnkGui then UnkGui.Enabled = false end end)
+    UnkGui=Instance.new("ScreenGui",game.CoreGui)
+    UnkGui.Name="TarotUnkPanel"; UnkGui.ResetOnSpawn=false; UnkGui.DisplayOrder=30
+    local f=Instance.new("Frame",UnkGui)
+    f.Size=UDim2.new(0,224,0,182); f.Position=UDim2.new(1,-244,0.32,0)
+    f.BackgroundColor3=Color3.fromRGB(18,9,28); f.Active=true; f.Draggable=true
+    Instance.new("UICorner",f).CornerRadius=UDim.new(0,10)
+    local st=Instance.new("UIStroke",f); st.Color=Color3.fromRGB(190,50,130); st.Thickness=1.5
+    local hdr=Instance.new("Frame",f)
+    hdr.Size=UDim2.new(1,0,0,24); hdr.BackgroundColor3=Color3.fromRGB(26,13,42)
+    Instance.new("UICorner",hdr).CornerRadius=UDim.new(0,10)
+    local ht=Instance.new("TextLabel",hdr)
+    ht.Size=UDim2.new(1,-28,1,0); ht.Position=UDim2.new(0,8,0,0); ht.BackgroundTransparency=1
+    ht.Text="Unkillable Wall Settings"; ht.TextColor3=Color3.fromRGB(255,160,225)
+    ht.Font=Enum.Font.GothamBold; ht.TextSize=11; ht.TextXAlignment=Enum.TextXAlignment.Left
+    local cl=Instance.new("TextButton",hdr)
+    cl.Size=UDim2.new(0,20,0,20); cl.Position=UDim2.new(1,-22,0,2)
+    cl.BackgroundColor3=Color3.fromRGB(65,20,40); cl.Text="X"; cl.TextColor3=Color3.new(1,1,1)
+    cl.Font=Enum.Font.GothamBold; cl.TextSize=10; cl.Active=true
+    Instance.new("UICorner",cl).CornerRadius=UDim.new(0,4)
+    cl.MouseButton1Click:Connect(function() if UnkGui then UnkGui.Enabled=false end end)
 
-    local aiBtn = Instance.new("TextButton",f)
-    aiBtn.Size = UDim2.new(1,-14,0,22); aiBtn.Position = UDim2.new(0,7,0,28)
-    aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35,140,100) or Color3.fromRGB(55,22,85)
-    aiBtn.TextColor3 = Color3.new(1,1,1); aiBtn.Text = "AI Auto Trigger: "..(aiAutoTrigger and "ON" or "OFF")
-    aiBtn.Font = Enum.Font.GothamBold; aiBtn.TextSize = 10; aiBtn.Active = true
-    Instance.new("UICorner",aiBtn).CornerRadius = UDim.new(0,5)
+    local aiBtn=Instance.new("TextButton",f)
+    aiBtn.Size=UDim2.new(1,-14,0,22); aiBtn.Position=UDim2.new(0,7,0,28)
+    aiBtn.BackgroundColor3=aiAutoTrigger and Color3.fromRGB(35,140,100) or Color3.fromRGB(55,22,85)
+    aiBtn.TextColor3=Color3.new(1,1,1); aiBtn.Text="AI Auto Trigger: "..(aiAutoTrigger and "ON" or "OFF")
+    aiBtn.Font=Enum.Font.GothamBold; aiBtn.TextSize=10; aiBtn.Active=true
+    Instance.new("UICorner",aiBtn).CornerRadius=UDim.new(0,5)
 
-    local yLbl = Instance.new("TextLabel",f)
-    yLbl.Size = UDim2.new(1,-12,0,16); yLbl.Position = UDim2.new(0,8,0,53); yLbl.BackgroundTransparency = 1
-    yLbl.TextColor3 = Color3.fromRGB(255,190,235); yLbl.Text = "Platform Y Height: "..platformY.." studs"
-    yLbl.Font = Enum.Font.GothamBold; yLbl.TextSize = 10; yLbl.TextXAlignment = Enum.TextXAlignment.Left
+    local yLbl=Instance.new("TextLabel",f)
+    yLbl.Size=UDim2.new(1,-12,0,16); yLbl.Position=UDim2.new(0,8,0,53); yLbl.BackgroundTransparency=1
+    yLbl.TextColor3=Color3.fromRGB(255,190,235); yLbl.Text="Platform Y Height: "..platformY.." studs"
+    yLbl.Font=Enum.Font.GothamBold; yLbl.TextSize=10; yLbl.TextXAlignment=Enum.TextXAlignment.Left
 
-    local ym = Instance.new("TextButton",f)
-    ym.Size = UDim2.new(0,66,0,20); ym.Position = UDim2.new(0,8,0,71)
-    ym.BackgroundColor3 = Color3.fromRGB(55,22,85); ym.Text = "-10 Y"; ym.TextColor3 = Color3.new(1,1,1)
-    ym.Font = Enum.Font.GothamBold; ym.TextSize = 10; ym.Active = true
-    Instance.new("UICorner",ym).CornerRadius = UDim.new(0,5)
+    local ym=Instance.new("TextButton",f)
+    ym.Size=UDim2.new(0,66,0,20); ym.Position=UDim2.new(0,8,0,71)
+    ym.BackgroundColor3=Color3.fromRGB(55,22,85); ym.Text="-10 Y"; ym.TextColor3=Color3.new(1,1,1)
+    ym.Font=Enum.Font.GothamBold; ym.TextSize=10; ym.Active=true
+    Instance.new("UICorner",ym).CornerRadius=UDim.new(0,5)
 
-    local yp = Instance.new("TextButton",f)
-    yp.Size = UDim2.new(0,66,0,20); yp.Position = UDim2.new(0,80,0,71)
-    yp.BackgroundColor3 = Color3.fromRGB(55,22,85); yp.Text = "+10 Y"; yp.TextColor3 = Color3.new(1,1,1)
-    yp.Font = Enum.Font.GothamBold; yp.TextSize = 10; yp.Active = true
-    Instance.new("UICorner",yp).CornerRadius = UDim.new(0,5)
+    local yp=Instance.new("TextButton",f)
+    yp.Size=UDim2.new(0,66,0,20); yp.Position=UDim2.new(0,80,0,71)
+    yp.BackgroundColor3=Color3.fromRGB(55,22,85); yp.Text="+10 Y"; yp.TextColor3=Color3.new(1,1,1)
+    yp.Font=Enum.Font.GothamBold; yp.TextSize=10; yp.Active=true
+    Instance.new("UICorner",yp).CornerRadius=UDim.new(0,5)
 
-    local wLbl = Instance.new("TextLabel",f)
-    wLbl.Size = UDim2.new(1,-12,0,16); wLbl.Position = UDim2.new(0,8,0,95); wLbl.BackgroundTransparency = 1
-    wLbl.TextColor3 = Color3.fromRGB(160,255,200); wLbl.Text = "Invisible Wall Size: "..wallSize.." studs"
-    wLbl.Font = Enum.Font.GothamBold; wLbl.TextSize = 10; wLbl.TextXAlignment = Enum.TextXAlignment.Left
+    local wLbl=Instance.new("TextLabel",f)
+    wLbl.Size=UDim2.new(1,-12,0,16); wLbl.Position=UDim2.new(0,8,0,95); wLbl.BackgroundTransparency=1
+    wLbl.TextColor3=Color3.fromRGB(160,255,200); wLbl.Text="Invisible Wall Size: "..wallSize.." studs"
+    wLbl.Font=Enum.Font.GothamBold; wLbl.TextSize=10; wLbl.TextXAlignment=Enum.TextXAlignment.Left
 
-    local wm = Instance.new("TextButton",f)
-    wm.Size = UDim2.new(0,66,0,20); wm.Position = UDim2.new(0,8,0,113)
-    wm.BackgroundColor3 = Color3.fromRGB(30,90,55); wm.Text = "-20 Size"; wm.TextColor3 = Color3.new(1,1,1)
-    wm.Font = Enum.Font.GothamBold; wm.TextSize = 10; wm.Active = true
-    Instance.new("UICorner",wm).CornerRadius = UDim.new(0,5)
+    local wm=Instance.new("TextButton",f)
+    wm.Size=UDim2.new(0,66,0,20); wm.Position=UDim2.new(0,8,0,113)
+    wm.BackgroundColor3=Color3.fromRGB(30,90,55); wm.Text="-20 Size"; wm.TextColor3=Color3.new(1,1,1)
+    wm.Font=Enum.Font.GothamBold; wm.TextSize=10; wm.Active=true
+    Instance.new("UICorner",wm).CornerRadius=UDim.new(0,5)
 
-    local wp = Instance.new("TextButton",f)
-    wp.Size = UDim2.new(0,66,0,20); wp.Position = UDim2.new(0,80,0,113)
-    wp.BackgroundColor3 = Color3.fromRGB(30,90,55); wp.Text = "+20 Size"; wp.TextColor3 = Color3.new(1,1,1)
-    wp.Font = Enum.Font.GothamBold; wp.TextSize = 10; wp.Active = true
-    Instance.new("UICorner",wp).CornerRadius = UDim.new(0,5)
+    local wp=Instance.new("TextButton",f)
+    wp.Size=UDim2.new(0,66,0,20); wp.Position=UDim2.new(0,80,0,113)
+    wp.BackgroundColor3=Color3.fromRGB(30,90,55); wp.Text="+20 Size"; wp.TextColor3=Color3.new(1,1,1)
+    wp.Font=Enum.Font.GothamBold; wp.TextSize=10; wp.Active=true
+    Instance.new("UICorner",wp).CornerRadius=UDim.new(0,5)
 
-    local dLbl = Instance.new("TextLabel",f)
-    dLbl.Size = UDim2.new(1,-12,0,16); dLbl.Position = UDim2.new(0,8,0,137); dLbl.BackgroundTransparency = 1
-    dLbl.TextColor3 = Color3.fromRGB(255,190,235); dLbl.Text = "Trigger Distance: "..triggerDistance.." studs"
-    dLbl.Font = Enum.Font.GothamBold; dLbl.TextSize = 10; dLbl.TextXAlignment = Enum.TextXAlignment.Left
+    local dLbl=Instance.new("TextLabel",f)
+    dLbl.Size=UDim2.new(1,-12,0,16); dLbl.Position=UDim2.new(0,8,0,137); dLbl.BackgroundTransparency=1
+    dLbl.TextColor3=Color3.fromRGB(255,190,235); dLbl.Text="Trigger Distance: "..triggerDistance.." studs"
+    dLbl.Font=Enum.Font.GothamBold; dLbl.TextSize=10; dLbl.TextXAlignment=Enum.TextXAlignment.Left
 
-    local dm = Instance.new("TextButton",f)
-    dm.Size = UDim2.new(0,66,0,20); dm.Position = UDim2.new(0,8,0,155)
-    dm.BackgroundColor3 = Color3.fromRGB(55,22,85); dm.Text = "-5 Dist"; dm.TextColor3 = Color3.new(1,1,1)
-    dm.Font = Enum.Font.GothamBold; dm.TextSize = 10; dm.Active = true
-    Instance.new("UICorner",dm).CornerRadius = UDim.new(0,5)
+    local dm=Instance.new("TextButton",f)
+    dm.Size=UDim2.new(0,66,0,20); dm.Position=UDim2.new(0,8,0,155)
+    dm.BackgroundColor3=Color3.fromRGB(55,22,85); dm.Text="-5 Dist"; dm.TextColor3=Color3.new(1,1,1)
+    dm.Font=Enum.Font.GothamBold; dm.TextSize=10; dm.Active=true
+    Instance.new("UICorner",dm).CornerRadius=UDim.new(0,5)
 
-    local dp = Instance.new("TextButton",f)
-    dp.Size = UDim2.new(0,66,0,20); dp.Position = UDim2.new(0,80,0,155)
-    dp.BackgroundColor3 = Color3.fromRGB(55,22,85); dp.Text = "+5 Dist"; dp.TextColor3 = Color3.new(1,1,1)
-    dp.Font = Enum.Font.GothamBold; dp.TextSize = 10; dp.Active = true
-    Instance.new("UICorner",dp).CornerRadius = UDim.new(0,5)
+    local dp=Instance.new("TextButton",f)
+    dp.Size=UDim2.new(0,66,0,20); dp.Position=UDim2.new(0,80,0,155)
+    dp.BackgroundColor3=Color3.fromRGB(55,22,85); dp.Text="+5 Dist"; dp.TextColor3=Color3.new(1,1,1)
+    dp.Font=Enum.Font.GothamBold; dp.TextSize=10; dp.Active=true
+    Instance.new("UICorner",dp).CornerRadius=UDim.new(0,5)
 
     aiBtn.MouseButton1Click:Connect(function()
-        aiAutoTrigger = not aiAutoTrigger
-        aiBtn.Text = "AI Auto Trigger: "..(aiAutoTrigger and "ON" or "OFF")
-        aiBtn.BackgroundColor3 = aiAutoTrigger and Color3.fromRGB(35,140,100) or Color3.fromRGB(55,22,85)
+        aiAutoTrigger=not aiAutoTrigger
+        aiBtn.Text="AI Auto Trigger: "..(aiAutoTrigger and "ON" or "OFF")
+        aiBtn.BackgroundColor3=aiAutoTrigger and Color3.fromRGB(35,140,100) or Color3.fromRGB(55,22,85)
         if not aiAutoTrigger and autoLifted then lowerSmooth() end
     end)
     ym.MouseButton1Click:Connect(function()
-        platformY = math.max(5,platformY-10); yLbl.Text = "Platform Y Height: "..platformY.." studs"
+        platformY=math.max(5,platformY-10); yLbl.Text="Platform Y Height: "..platformY.." studs"
         if isPlatformLifted and savedGroundCFrame then
-            wallTopY = savedGroundCFrame.Position.Y + platformY; updateWall()
-            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X,wallTopY+3.2,hrp.Position.Z) end
+            wallTopY=savedGroundCFrame.Position.Y+platformY; updateWall()
+            local hrp=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then hrp.CFrame=CFrame.new(hrp.Position.X,wallTopY+5,hrp.Position.Z) end
         end
     end)
     yp.MouseButton1Click:Connect(function()
-        platformY = math.min(250,platformY+10); yLbl.Text = "Platform Y Height: "..platformY.." studs"
+        platformY=math.min(250,platformY+10); yLbl.Text="Platform Y Height: "..platformY.." studs"
         if isPlatformLifted and savedGroundCFrame then
-            wallTopY = savedGroundCFrame.Position.Y + platformY; updateWall()
-            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-            if hrp then hrp.CFrame = CFrame.new(hrp.Position.X,wallTopY+3.2,hrp.Position.Z) end
+            wallTopY=savedGroundCFrame.Position.Y+platformY; updateWall()
+            local hrp=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then hrp.CFrame=CFrame.new(hrp.Position.X,wallTopY+5,hrp.Position.Z) end
         end
     end)
     wm.MouseButton1Click:Connect(function()
-        wallSize = math.max(20,wallSize-20); wLbl.Text = "Invisible Wall Size: "..wallSize.." studs"
+        wallSize=math.max(20,wallSize-20); wLbl.Text="Invisible Wall Size: "..wallSize.." studs"
         if isPlatformLifted then updateWall() end
     end)
     wp.MouseButton1Click:Connect(function()
-        wallSize = math.min(200,wallSize+20); wLbl.Text = "Invisible Wall Size: "..wallSize.." studs"
+        wallSize=math.min(200,wallSize+20); wLbl.Text="Invisible Wall Size: "..wallSize.." studs"
         if isPlatformLifted then updateWall() end
     end)
     dm.MouseButton1Click:Connect(function()
-        triggerDistance = math.max(5,triggerDistance-5); dLbl.Text = "Trigger Distance: "..triggerDistance.." studs"
+        triggerDistance=math.max(5,triggerDistance-5); dLbl.Text="Trigger Distance: "..triggerDistance.." studs"
     end)
     dp.MouseButton1Click:Connect(function()
-        triggerDistance = math.min(250,triggerDistance+5); dLbl.Text = "Trigger Distance: "..triggerDistance.." studs"
+        triggerDistance=math.min(250,triggerDistance+5); dLbl.Text="Trigger Distance: "..triggerDistance.." studs"
     end)
 end
 
 -- ==================== 8. SANITY ====================
 local function readSanityReal(pl)
-    local okA,attrs = pcall(function() return pl:GetAttributes() end)
+    local okA,attrs=pcall(function() return pl:GetAttributes() end)
     if okA and attrs then
         for k,v in pairs(attrs) do
-            local kl = string.lower(tostring(k))
+            local kl=string.lower(tostring(k))
             if kl:find("sanity",1,true) and type(v)=="number" then
                 if v>1 and v<=100 then return math.floor(v).."%" end
                 if v>0 and v<=1 then return math.floor(v*100).."%" end
             end
         end
     end
-    if huntActive then simulatedSanity = math.max(10,simulatedSanity-0.5)
-    elseif simulatedSanity<100 then simulatedSanity = math.min(100,simulatedSanity+0.2) end
+    if huntActive then simulatedSanity=math.max(10,simulatedSanity-0.5)
+    elseif simulatedSanity<100 then simulatedSanity=math.min(100,simulatedSanity+0.2) end
     return math.floor(simulatedSanity).."%"
 end
 
 local function switchCam()
-    local cams = {}
+    local cams={}
     for _,v in ipairs(workspace:GetChildren()) do
-        local nl = string.lower(tostring(v.Name))
+        local nl=string.lower(tostring(v.Name))
         if nl:find("camera",1,true) and v:IsA("BasePart") and v.Name~="TarotInvisibleWall" then
             table.insert(cams,v)
         end
     end
     if #cams>0 then
-        camIndex = (camIndex % #cams) + 1
-        local cam = workspace.CurrentCamera
+        camIndex=(camIndex%#cams)+1
+        local cam=workspace.CurrentCamera
         if cam and cams[camIndex] then
-            cam.CameraSubject = cams[camIndex]
-            cam.CameraType = Enum.CameraType.Custom
+            cam.CameraSubject=cams[camIndex]; cam.CameraType=Enum.CameraType.Custom
         end
     end
 end
 
 local function unlockGamepasses()
     if not freePassOn then return end
-    local pg = player:FindFirstChild("PlayerGui")
+    local pg=player:FindFirstChild("PlayerGui")
     if not pg then return end
     for _,d in ipairs(pg:GetDescendants()) do
         if d:IsA("TextButton") then
-            local t = string.lower(d.Text)
+            local t=string.lower(d.Text)
             if t:find("purchase",1,true) then
-                d.Text = "OPEN"; d.BackgroundColor3 = Color3.fromRGB(35,140,100); d.Active = true
+                d.Text="OPEN"; d.BackgroundColor3=Color3.fromRGB(35,140,100); d.Active=true
                 if not d:GetAttribute("TarotCamBound") then
                     d:SetAttribute("TarotCamBound",true)
                     d.MouseButton1Click:Connect(switchCam)
@@ -648,298 +700,298 @@ local function unlockGamepasses()
 end
 
 -- ==================== 9. TABS ====================
-local HomeP = makeScrollPage(360)
-local hy = makeSection(HomeP,"Session & Client",4)
-local execCard = Instance.new("Frame",HomeP)
-execCard.Size = UDim2.new(1,-8,0,30); execCard.Position = UDim2.new(0,4,0,hy)
-execCard.BackgroundColor3 = Color3.fromRGB(22,12,34); execCard.ZIndex = 14
-Instance.new("UICorner",execCard).CornerRadius = UDim.new(0,8)
-local execLbl = Instance.new("TextLabel",execCard)
-execLbl.Size = UDim2.new(1,-14,1,0); execLbl.Position = UDim2.new(0,8,0,0); execLbl.BackgroundTransparency = 1
-execLbl.TextColor3 = Color3.fromRGB(225,210,245); execLbl.Text = "Executor: Delta | Mobile | v64 | LIGHTWEIGHT"
-execLbl.Font = Enum.Font.GothamBold; execLbl.TextSize = 10; execLbl.TextXAlignment = Enum.TextXAlignment.Left; execLbl.ZIndex = 15
-hy = hy + 36
+local HomeP=makeScrollPage(360)
+local hy=makeSection(HomeP,"Session & Client",4)
+local execCard=Instance.new("Frame",HomeP)
+execCard.Size=UDim2.new(1,-8,0,30); execCard.Position=UDim2.new(0,4,0,hy)
+execCard.BackgroundColor3=Color3.fromRGB(22,12,34); execCard.ZIndex=14
+Instance.new("UICorner",execCard).CornerRadius=UDim.new(0,8)
+local execLbl=Instance.new("TextLabel",execCard)
+execLbl.Size=UDim2.new(1,-14,1,0); execLbl.Position=UDim2.new(0,8,0,0); execLbl.BackgroundTransparency=1
+execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v66 | ANCHOR-FREE WALL"
+execLbl.Font=Enum.Font.GothamBold; execLbl.TextSize=10; execLbl.TextXAlignment=Enum.TextXAlignment.Left; execLbl.ZIndex=15
+hy=hy+36
 
-local ResetUIBtn = Instance.new("TextButton",HomeP)
-ResetUIBtn.Size = UDim2.new(1,-8,0,30); ResetUIBtn.Position = UDim2.new(0,4,0,hy)
-ResetUIBtn.BackgroundColor3 = Color3.fromRGB(45,22,75); ResetUIBtn.TextColor3 = Color3.fromRGB(235,210,255)
-ResetUIBtn.Text = "Reset Evidence Panel Position"
-ResetUIBtn.Font = Enum.Font.GothamBold; ResetUIBtn.TextSize = 11; ResetUIBtn.ZIndex = 15; ResetUIBtn.Active = true
-Instance.new("UICorner",ResetUIBtn).CornerRadius = UDim.new(0,8)
-hy = hy + 36
+local ResetUIBtn=Instance.new("TextButton",HomeP)
+ResetUIBtn.Size=UDim2.new(1,-8,0,30); ResetUIBtn.Position=UDim2.new(0,4,0,hy)
+ResetUIBtn.BackgroundColor3=Color3.fromRGB(45,22,75); ResetUIBtn.TextColor3=Color3.fromRGB(235,210,255)
+ResetUIBtn.Text="Reset Evidence Panel Position"
+ResetUIBtn.Font=Enum.Font.GothamBold; ResetUIBtn.TextSize=11; ResetUIBtn.ZIndex=15; ResetUIBtn.Active=true
+Instance.new("UICorner",ResetUIBtn).CornerRadius=UDim.new(0,8)
+hy=hy+36
 
-hy = makeSection(HomeP,"Live Telemetry",hy)
-local topPredLbl = Instance.new("TextLabel",HomeP)
-topPredLbl.Size = UDim2.new(1,-8,0,30); topPredLbl.Position = UDim2.new(0,4,0,hy)
-topPredLbl.BackgroundColor3 = Color3.fromRGB(22,12,34); topPredLbl.TextColor3 = Color3.fromRGB(255,190,230)
-topPredLbl.Text = "Top Predicted: Scanning..."
-topPredLbl.Font = Enum.Font.GothamBold; topPredLbl.TextSize = 11; topPredLbl.TextXAlignment = Enum.TextXAlignment.Left; topPredLbl.ZIndex = 14
-Instance.new("UICorner",topPredLbl).CornerRadius = UDim.new(0,8)
-hy = hy + 36
+hy=makeSection(HomeP,"Live Telemetry",hy)
+local topPredLbl=Instance.new("TextLabel",HomeP)
+topPredLbl.Size=UDim2.new(1,-8,0,30); topPredLbl.Position=UDim2.new(0,4,0,hy)
+topPredLbl.BackgroundColor3=Color3.fromRGB(22,12,34); topPredLbl.TextColor3=Color3.fromRGB(255,190,230)
+topPredLbl.Text="Top Predicted: Scanning..."
+topPredLbl.Font=Enum.Font.GothamBold; topPredLbl.TextSize=11; topPredLbl.TextXAlignment=Enum.TextXAlignment.Left; topPredLbl.ZIndex=14
+Instance.new("UICorner",topPredLbl).CornerRadius=UDim.new(0,8)
+hy=hy+36
 
-local huntStatLbl = Instance.new("TextLabel",HomeP)
-huntStatLbl.Size = UDim2.new(1,-8,0,30); huntStatLbl.Position = UDim2.new(0,4,0,hy)
-huntStatLbl.BackgroundColor3 = Color3.fromRGB(22,12,34); huntStatLbl.TextColor3 = Color3.fromRGB(190,235,210)
-huntStatLbl.Text = "Hunting Status: Calm (Safe)"
-huntStatLbl.Font = Enum.Font.GothamBold; huntStatLbl.TextSize = 11; huntStatLbl.TextXAlignment = Enum.TextXAlignment.Left; huntStatLbl.ZIndex = 14
-Instance.new("UICorner",huntStatLbl).CornerRadius = UDim.new(0,8)
-hy = hy + 40
+local huntStatLbl=Instance.new("TextLabel",HomeP)
+huntStatLbl.Size=UDim2.new(1,-8,0,30); huntStatLbl.Position=UDim2.new(0,4,0,hy)
+huntStatLbl.BackgroundColor3=Color3.fromRGB(22,12,34); huntStatLbl.TextColor3=Color3.fromRGB(190,235,210)
+huntStatLbl.Text="Hunting Status: Calm (Safe)"
+huntStatLbl.Font=Enum.Font.GothamBold; huntStatLbl.TextSize=11; huntStatLbl.TextXAlignment=Enum.TextXAlignment.Left; huntStatLbl.ZIndex=14
+Instance.new("UICorner",huntStatLbl).CornerRadius=UDim.new(0,8)
+hy=hy+40
 
-local RemoveBtn = Instance.new("TextButton",HomeP)
-RemoveBtn.Size = UDim2.new(1,-8,0,32); RemoveBtn.Position = UDim2.new(0,4,0,hy)
-RemoveBtn.BackgroundColor3 = Color3.fromRGB(140,25,55); RemoveBtn.TextColor3 = Color3.new(1,1,1)
-RemoveBtn.Text = "Unload / Remove Tarot UI"
-RemoveBtn.Font = Enum.Font.GothamBold; RemoveBtn.TextSize = 12; RemoveBtn.ZIndex = 15; RemoveBtn.Active = true
-Instance.new("UICorner",RemoveBtn).CornerRadius = UDim.new(0,8)
+local RemoveBtn=Instance.new("TextButton",HomeP)
+RemoveBtn.Size=UDim2.new(1,-8,0,32); RemoveBtn.Position=UDim2.new(0,4,0,hy)
+RemoveBtn.BackgroundColor3=Color3.fromRGB(140,25,55); RemoveBtn.TextColor3=Color3.new(1,1,1)
+RemoveBtn.Text="Unload / Remove Tarot UI"
+RemoveBtn.Font=Enum.Font.GothamBold; RemoveBtn.TextSize=12; RemoveBtn.ZIndex=15; RemoveBtn.Active=true
+Instance.new("UICorner",RemoveBtn).CornerRadius=UDim.new(0,8)
 
 -- MAIN
-local MainP = makeScrollPage(540)
-local my = makeSection(MainP,"Movement & Player Modifiers",4)
-local SpeedRow = Instance.new("Frame",MainP)
-SpeedRow.Size = UDim2.new(1,-8,0,30); SpeedRow.Position = UDim2.new(0,4,0,my)
-SpeedRow.BackgroundColor3 = Color3.fromRGB(22,12,34); SpeedRow.ZIndex = 14
-Instance.new("UICorner",SpeedRow).CornerRadius = UDim.new(0,8)
-local speedLbl = Instance.new("TextLabel",SpeedRow)
-speedLbl.Size = UDim2.new(1,-14,1,0); speedLbl.Position = UDim2.new(0,8,0,0); speedLbl.BackgroundTransparency = 1
-speedLbl.TextColor3 = Color3.fromRGB(232,220,242); speedLbl.Text = "Speed Multiplier: 16"
-speedLbl.Font = Enum.Font.GothamBold; speedLbl.TextSize = 11; speedLbl.TextXAlignment = Enum.TextXAlignment.Left; speedLbl.ZIndex = 15
-my = my + 36
+local MainP=makeScrollPage(540)
+local my=makeSection(MainP,"Movement & Player Modifiers",4)
+local SpeedRow=Instance.new("Frame",MainP)
+SpeedRow.Size=UDim2.new(1,-8,0,30); SpeedRow.Position=UDim2.new(0,4,0,my)
+SpeedRow.BackgroundColor3=Color3.fromRGB(22,12,34); SpeedRow.ZIndex=14
+Instance.new("UICorner",SpeedRow).CornerRadius=UDim.new(0,8)
+local speedLbl=Instance.new("TextLabel",SpeedRow)
+speedLbl.Size=UDim2.new(1,-14,1,0); speedLbl.Position=UDim2.new(0,8,0,0); speedLbl.BackgroundTransparency=1
+speedLbl.TextColor3=Color3.fromRGB(232,220,242); speedLbl.Text="Speed Multiplier: 16"
+speedLbl.Font=Enum.Font.GothamBold; speedLbl.TextSize=11; speedLbl.TextXAlignment=Enum.TextXAlignment.Left; speedLbl.ZIndex=15
+my=my+36
 
 local function applySpeed()
-    speedLbl.Text = "Speed Multiplier: "..curSpeed
-    local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-    if h then h.WalkSpeed = curSpeed end
+    speedLbl.Text="Speed Multiplier: "..curSpeed
+    local h=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.WalkSpeed=curSpeed end
 end
 
-local MinusS = Instance.new("TextButton",MainP)
-MinusS.Size = UDim2.new(0,86,0,26); MinusS.Position = UDim2.new(0,4,0,my)
-MinusS.BackgroundColor3 = Color3.fromRGB(62,24,92); MinusS.TextColor3 = Color3.new(1,1,1)
-MinusS.Text = "-10 Speed"; MinusS.Font = Enum.Font.GothamBold; MinusS.TextSize = 11; MinusS.ZIndex = 15; MinusS.Active = true
-Instance.new("UICorner",MinusS).CornerRadius = UDim.new(0,6)
+local MinusS=Instance.new("TextButton",MainP)
+MinusS.Size=UDim2.new(0,86,0,26); MinusS.Position=UDim2.new(0,4,0,my)
+MinusS.BackgroundColor3=Color3.fromRGB(62,24,92); MinusS.TextColor3=Color3.new(1,1,1)
+MinusS.Text="-10 Speed"; MinusS.Font=Enum.Font.GothamBold; MinusS.TextSize=11; MinusS.ZIndex=15; MinusS.Active=true
+Instance.new("UICorner",MinusS).CornerRadius=UDim.new(0,6)
 
-local PlusS = Instance.new("TextButton",MainP)
-PlusS.Size = UDim2.new(0,86,0,26); PlusS.Position = UDim2.new(0,96,0,my)
-PlusS.BackgroundColor3 = Color3.fromRGB(62,24,92); PlusS.TextColor3 = Color3.new(1,1,1)
-PlusS.Text = "+10 Speed"; PlusS.Font = Enum.Font.GothamBold; PlusS.TextSize = 11; PlusS.ZIndex = 15; PlusS.Active = true
-Instance.new("UICorner",PlusS).CornerRadius = UDim.new(0,6)
+local PlusS=Instance.new("TextButton",MainP)
+PlusS.Size=UDim2.new(0,86,0,26); PlusS.Position=UDim2.new(0,96,0,my)
+PlusS.BackgroundColor3=Color3.fromRGB(62,24,92); PlusS.TextColor3=Color3.new(1,1,1)
+PlusS.Text="+10 Speed"; PlusS.Font=Enum.Font.GothamBold; PlusS.TextSize=11; PlusS.ZIndex=15; PlusS.Active=true
+Instance.new("UICorner",PlusS).CornerRadius=UDim.new(0,6)
 
-MinusS.MouseButton1Click:Connect(function() curSpeed = math.max(10,curSpeed-10) applySpeed() end)
-PlusS.MouseButton1Click:Connect(function() curSpeed = math.min(60,curSpeed+10) applySpeed() end)
-my = my + 34
+MinusS.MouseButton1Click:Connect(function() curSpeed=math.max(10,curSpeed-10) applySpeed() end)
+PlusS.MouseButton1Click:Connect(function() curSpeed=math.min(60,curSpeed+10) applySpeed() end)
+my=my+34
 
-_,my = makeToggleRow(MainP,"Free Gamepasses (Journal Cameras & Sanity)",my,function(v) freePassOn=v; if v then unlockGamepasses() end end)
-_,my = makeToggleRow(MainP,"Infinite Stamina",my,function(v) infiniteStaminaOn=v end)
-_,my = makeToggleRow(MainP,"Double Stamina",my,function(v) doubleStaminaOn=v end)
+_,my=makeToggleRow(MainP,"Free Gamepasses (Journal Cameras & Sanity)",my,function(v) freePassOn=v; if v then unlockGamepasses() end end)
+_,my=makeToggleRow(MainP,"Infinite Stamina",my,function(v) infiniteStaminaOn=v end)
+_,my=makeToggleRow(MainP,"Double Stamina",my,function(v) doubleStaminaOn=v end)
 
 -- UNKILLABLE ROW
-local UnkRow = Instance.new("Frame",MainP)
-UnkRow.Size = UDim2.new(1,-8,0,34); UnkRow.Position = UDim2.new(0,4,0,my)
-UnkRow.BackgroundColor3 = Color3.fromRGB(22,12,34); UnkRow.ZIndex = 14
-Instance.new("UICorner",UnkRow).CornerRadius = UDim.new(0,8)
-local UnkStroke = Instance.new("UIStroke",UnkRow); UnkStroke.Color = Color3.fromRGB(48,26,70); UnkStroke.Thickness = 1
+local UnkRow=Instance.new("Frame",MainP)
+UnkRow.Size=UDim2.new(1,-8,0,34); UnkRow.Position=UDim2.new(0,4,0,my)
+UnkRow.BackgroundColor3=Color3.fromRGB(22,12,34); UnkRow.ZIndex=14
+Instance.new("UICorner",UnkRow).CornerRadius=UDim.new(0,8)
+local UnkStroke=Instance.new("UIStroke",UnkRow); UnkStroke.Color=Color3.fromRGB(48,26,70); UnkStroke.Thickness=1
 
-local UnkTxt = Instance.new("TextLabel",UnkRow)
-UnkTxt.Size = UDim2.new(1,-100,1,0); UnkTxt.Position = UDim2.new(0,10,0,0); UnkTxt.BackgroundTransparency = 1
-UnkTxt.TextColor3 = Color3.fromRGB(232,220,242); UnkTxt.Text = "Unkillable (Invisible Wall)"
-UnkTxt.Font = Enum.Font.GothamBold; UnkTxt.TextSize = 11; UnkTxt.TextXAlignment = Enum.TextXAlignment.Left; UnkTxt.ZIndex = 15
+local UnkTxt=Instance.new("TextLabel",UnkRow)
+UnkTxt.Size=UDim2.new(1,-100,1,0); UnkTxt.Position=UDim2.new(0,10,0,0); UnkTxt.BackgroundTransparency=1
+UnkTxt.TextColor3=Color3.fromRGB(232,220,242); UnkTxt.Text="Unkillable (Invisible Wall)"
+UnkTxt.Font=Enum.Font.GothamBold; UnkTxt.TextSize=11; UnkTxt.TextXAlignment=Enum.TextXAlignment.Left; UnkTxt.ZIndex=15
 
-local UnkSwitchLbl = Instance.new("TextLabel",UnkRow)
-UnkSwitchLbl.Size = UDim2.new(0,38,1,0); UnkSwitchLbl.Position = UDim2.new(1,-76,0,0); UnkSwitchLbl.BackgroundTransparency = 1
-UnkSwitchLbl.TextColor3 = Color3.fromRGB(150,125,175); UnkSwitchLbl.Text = "OFF"
-UnkSwitchLbl.Font = Enum.Font.GothamBold; UnkSwitchLbl.TextSize = 9; UnkSwitchLbl.TextXAlignment = Enum.TextXAlignment.Right; UnkSwitchLbl.ZIndex = 15
+local UnkSwitchLbl=Instance.new("TextLabel",UnkRow)
+UnkSwitchLbl.Size=UDim2.new(0,38,1,0); UnkSwitchLbl.Position=UDim2.new(1,-76,0,0); UnkSwitchLbl.BackgroundTransparency=1
+UnkSwitchLbl.TextColor3=Color3.fromRGB(150,125,175); UnkSwitchLbl.Text="OFF"
+UnkSwitchLbl.Font=Enum.Font.GothamBold; UnkSwitchLbl.TextSize=9; UnkSwitchLbl.TextXAlignment=Enum.TextXAlignment.Right; UnkSwitchLbl.ZIndex=15
 
-local UnkSwitchBtn = Instance.new("TextButton",UnkRow)
-UnkSwitchBtn.Size = UDim2.new(0,30,0,15); UnkSwitchBtn.Position = UDim2.new(1,-36,0,9.5)
-UnkSwitchBtn.BackgroundColor3 = Color3.fromRGB(42,24,62); UnkSwitchBtn.Text = ""; UnkSwitchBtn.AutoButtonColor = false
-UnkSwitchBtn.ZIndex = 16; UnkSwitchBtn.Active = true
-Instance.new("UICorner",UnkSwitchBtn).CornerRadius = UDim.new(1,0)
-local UnkSwitchDot = Instance.new("Frame",UnkSwitchBtn)
-UnkSwitchDot.Size = UDim2.new(0,11,0,11); UnkSwitchDot.Position = UDim2.new(0,2,0,2)
-UnkSwitchDot.BackgroundColor3 = Color3.fromRGB(140,115,165); UnkSwitchDot.BorderSizePixel = 0; UnkSwitchDot.ZIndex = 17
-Instance.new("UICorner",UnkSwitchDot).CornerRadius = UDim.new(1,0)
+local UnkSwitchBtn=Instance.new("TextButton",UnkRow)
+UnkSwitchBtn.Size=UDim2.new(0,30,0,15); UnkSwitchBtn.Position=UDim2.new(1,-36,0,9.5)
+UnkSwitchBtn.BackgroundColor3=Color3.fromRGB(42,24,62); UnkSwitchBtn.Text=""; UnkSwitchBtn.AutoButtonColor=false
+UnkSwitchBtn.ZIndex=16; UnkSwitchBtn.Active=true
+Instance.new("UICorner",UnkSwitchBtn).CornerRadius=UDim.new(1,0)
+local UnkSwitchDot=Instance.new("Frame",UnkSwitchBtn)
+UnkSwitchDot.Size=UDim2.new(0,11,0,11); UnkSwitchDot.Position=UDim2.new(0,2,0,2)
+UnkSwitchDot.BackgroundColor3=Color3.fromRGB(140,115,165); UnkSwitchDot.BorderSizePixel=0; UnkSwitchDot.ZIndex=17
+Instance.new("UICorner",UnkSwitchDot).CornerRadius=UDim.new(1,0)
 
-local UnkArrow = Instance.new("TextButton",UnkRow)
-UnkArrow.Size = UDim2.new(0,22,0,22); UnkArrow.Position = UDim2.new(1,-66,0,6)
-UnkArrow.BackgroundColor3 = Color3.fromRGB(45,22,75); UnkArrow.Text = "^"
-UnkArrow.TextColor3 = Color3.fromRGB(240,220,255); UnkArrow.Font = Enum.Font.GothamBold; UnkArrow.TextSize = 13
-UnkArrow.ZIndex = 17; UnkArrow.Active = true; UnkArrow.Visible = false
-Instance.new("UICorner",UnkArrow).CornerRadius = UDim.new(0,5)
+local UnkArrow=Instance.new("TextButton",UnkRow)
+UnkArrow.Size=UDim2.new(0,22,0,22); UnkArrow.Position=UDim2.new(1,-66,0,6)
+UnkArrow.BackgroundColor3=Color3.fromRGB(45,22,75); UnkArrow.Text="^"
+UnkArrow.TextColor3=Color3.fromRGB(240,220,255); UnkArrow.Font=Enum.Font.GothamBold; UnkArrow.TextSize=13
+UnkArrow.ZIndex=17; UnkArrow.Active=true; UnkArrow.Visible=false
+Instance.new("UICorner",UnkArrow).CornerRadius=UDim.new(0,5)
 
 local function setUnkUI(on)
     if on then
-        UnkSwitchBtn.BackgroundColor3 = Color3.fromRGB(195,45,125)
-        UnkSwitchDot.Position = UDim2.new(1,-13,0,2); UnkSwitchDot.BackgroundColor3 = Color3.new(1,1,1)
-        UnkSwitchLbl.Text = "ON"; UnkSwitchLbl.TextColor3 = Color3.fromRGB(255,95,155)
-        UnkArrow.Visible = true; UnkArrow.Text = "^"
+        UnkSwitchBtn.BackgroundColor3=Color3.fromRGB(195,45,125)
+        UnkSwitchDot.Position=UDim2.new(1,-13,0,2); UnkSwitchDot.BackgroundColor3=Color3.new(1,1,1)
+        UnkSwitchLbl.Text="ON"; UnkSwitchLbl.TextColor3=Color3.fromRGB(255,95,155)
+        UnkArrow.Visible=true; UnkArrow.Text="^"
     else
-        UnkSwitchBtn.BackgroundColor3 = Color3.fromRGB(42,24,62)
-        UnkSwitchDot.Position = UDim2.new(0,2,0,2); UnkSwitchDot.BackgroundColor3 = Color3.fromRGB(140,115,165)
-        UnkSwitchLbl.Text = "OFF"; UnkSwitchLbl.TextColor3 = Color3.fromRGB(150,125,175)
-        UnkArrow.Visible = false
-        if UnkGui then UnkGui.Enabled = false end
+        UnkSwitchBtn.BackgroundColor3=Color3.fromRGB(42,24,62)
+        UnkSwitchDot.Position=UDim2.new(0,2,0,2); UnkSwitchDot.BackgroundColor3=Color3.fromRGB(140,115,165)
+        UnkSwitchLbl.Text="OFF"; UnkSwitchLbl.TextColor3=Color3.fromRGB(150,125,175)
+        UnkArrow.Visible=false
+        if UnkGui then UnkGui.Enabled=false end
         if isPlatformLifted then lowerInstant() end
     end
 end
 
 UnkSwitchBtn.MouseButton1Click:Connect(function()
-    unkillableEnabled = not unkillableEnabled; setUnkUI(unkillableEnabled)
+    unkillableEnabled=not unkillableEnabled; setUnkUI(unkillableEnabled)
 end)
 UnkArrow.MouseButton1Click:Connect(function()
     if not unkillableEnabled then return end
     if not UnkGui then createUnkPanel() end
-    UnkGui.Enabled = not UnkGui.Enabled
-    UnkArrow.Text = UnkGui.Enabled and "v" or "^"
+    UnkGui.Enabled=not UnkGui.Enabled
+    UnkArrow.Text=UnkGui.Enabled and "v" or "^"
 end)
-my = my + 40
+my=my+40
 
-_,my = makeToggleRow(MainP,"Hunting Alert",my,function(v)
-    huntOn = v; Banner.Visible = v
+_,my=makeToggleRow(MainP,"Hunting Alert",my,function(v)
+    huntOn=v; Banner.Visible=v
     if not v then huntActive=false; TimerLbl.Visible=false end
 end)
-_,my = makeToggleRow(MainP,"Freezing / Coolest Room ESP",my,function(v)
-    roomOn = v
+_,my=makeToggleRow(MainP,"Freezing / Coolest Room ESP",my,function(v)
+    roomOn=v
     if not v then clearRoomESP(); roomLocked=false; lockedRoomPart=nil
     else updateColdestRoom(); applyCoolestRoomESP() end
 end)
 
 -- ESP TAB
-local EspP = makeScrollPage(500)
-local ey = makeSection(EspP,"World & Atmosphere",4)
-_,ey = makeToggleRow(EspP,"Fullbright",ey,function(v)
-    fullbrightOn = v
+local EspP=makeScrollPage(500)
+local ey=makeSection(EspP,"World & Atmosphere",4)
+_,ey=makeToggleRow(EspP,"Fullbright",ey,function(v)
+    fullbrightOn=v
     if v then Lighting.Brightness=2; Lighting.Ambient=Color3.fromRGB(200,200,210); Lighting.OutdoorAmbient=Color3.fromRGB(200,200,210)
     else Lighting.Brightness=1; Lighting.Ambient=Color3.fromRGB(70,70,70); Lighting.OutdoorAmbient=Color3.fromRGB(70,70,70) end
 end)
-_,ey = makeToggleRow(EspP,"Smooth Camera",ey,function(v)
-    smoothCamOn = v
-    local cam = workspace.CurrentCamera
-    if cam then cam.FieldOfView = v and 85 or 70 end
+_,ey=makeToggleRow(EspP,"Smooth Camera",ey,function(v)
+    smoothCamOn=v
+    local cam=workspace.CurrentCamera
+    if cam then cam.FieldOfView=v and 85 or 70 end
 end)
-_,ey = makeToggleRow(EspP,"Evidences UI Overlay",ey,function(v)
-    evidenceOn = v
+_,ey=makeToggleRow(EspP,"Evidences UI Overlay",ey,function(v)
+    evidenceOn=v
     if v then openEvidencePanel() else if EvGui then EvGui:Destroy(); EvGui=nil end end
 end)
-ey = makeSection(EspP,"Entity & Object ESPs",ey)
-_,ey = makeToggleRow(EspP,"ESP Ghost (Name + Studs + Speed)",ey,function(v) ghostOn=v; syncESP() end)
-_,ey = makeToggleRow(EspP,"ESP Coolest Room",ey,function(v)
-    roomOn = v
+ey=makeSection(EspP,"Entity & Object ESPs",ey)
+_,ey=makeToggleRow(EspP,"ESP Ghost (Name + Studs + Speed)",ey,function(v) ghostOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Coolest Room (Blue Box)",ey,function(v)
+    roomOn=v
     if not v then clearRoomESP(); roomLocked=false; lockedRoomPart=nil
     else updateColdestRoom(); applyCoolestRoomESP() end
 end)
-_,ey = makeToggleRow(EspP,"ESP Cursed Items",ey,function(v) espOn=v; syncESP() end)
-_,ey = makeToggleRow(EspP,"ESP Generator / Breaker",ey,function(v) genEspOn=v; syncESP() end)
-_,ey = makeToggleRow(EspP,"ESP Ghost Orbs",ey,function(v) orbOn=v; syncESP() end)
-_,ey = makeToggleRow(EspP,"ESP SLS / Anomaly",ey,function(v) slsEspOn=v; syncESP() end)
-_,ey = makeToggleRow(EspP,"ESP EMF 5 Part",ey,function(v) emfEspOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Cursed Items",ey,function(v) espOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Generator / Breaker",ey,function(v) genEspOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Ghost Orbs",ey,function(v) orbOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP SLS / Anomaly",ey,function(v) slsEspOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP EMF 5 Part",ey,function(v) emfEspOn=v; syncESP() end)
 
 -- EVIDENCE TAB
-local EvP = makeScrollPage(250)
-local evTitle = Instance.new("TextLabel",EvP)
-evTitle.Size = UDim2.new(1,-8,0,20); evTitle.Position = UDim2.new(0,4,0,4); evTitle.BackgroundTransparency = 1
-evTitle.TextColor3 = Color3.fromRGB(255,150,220); evTitle.Text = "EVIDENCE SCANNER (HOUSE ONLY)"
-evTitle.Font = Enum.Font.GothamBold; evTitle.TextSize = 11; evTitle.TextXAlignment = Enum.TextXAlignment.Left; evTitle.ZIndex = 14
+local EvP=makeScrollPage(250)
+local evTitle=Instance.new("TextLabel",EvP)
+evTitle.Size=UDim2.new(1,-8,0,20); evTitle.Position=UDim2.new(0,4,0,4); evTitle.BackgroundTransparency=1
+evTitle.TextColor3=Color3.fromRGB(255,150,220); evTitle.Text="EVIDENCE SCANNER (HOUSE ONLY)"
+evTitle.Font=Enum.Font.GothamBold; evTitle.TextSize=11; evTitle.TextXAlignment=Enum.TextXAlignment.Left; evTitle.ZIndex=14
 
-local EvidenceBtn = Instance.new("TextButton",EvP)
-EvidenceBtn.Size = UDim2.new(1,-8,0,30); EvidenceBtn.Position = UDim2.new(0,4,0,26)
-EvidenceBtn.BackgroundColor3 = Color3.fromRGB(55,18,85); EvidenceBtn.TextColor3 = Color3.new(1,1,1)
-EvidenceBtn.Text = "Evidence Panel: OFF"
-EvidenceBtn.Font = Enum.Font.GothamBold; EvidenceBtn.TextSize = 11; EvidenceBtn.ZIndex = 15; EvidenceBtn.Active = true
-Instance.new("UICorner",EvidenceBtn).CornerRadius = UDim.new(0,8)
+local EvidenceBtn=Instance.new("TextButton",EvP)
+EvidenceBtn.Size=UDim2.new(1,-8,0,30); EvidenceBtn.Position=UDim2.new(0,4,0,26)
+EvidenceBtn.BackgroundColor3=Color3.fromRGB(55,18,85); EvidenceBtn.TextColor3=Color3.new(1,1,1)
+EvidenceBtn.Text="Evidence Panel: OFF"
+EvidenceBtn.Font=Enum.Font.GothamBold; EvidenceBtn.TextSize=11; EvidenceBtn.ZIndex=15; EvidenceBtn.Active=true
+Instance.new("UICorner",EvidenceBtn).CornerRadius=UDim.new(0,8)
 
-local EvReadLbl = Instance.new("TextLabel",EvP)
-EvReadLbl.Size = UDim2.new(1,-8,0,160); EvReadLbl.Position = UDim2.new(0,4,0,60)
-EvReadLbl.BackgroundColor3 = Color3.fromRGB(20,11,32); EvReadLbl.TextColor3 = Color3.fromRGB(225,205,245)
-EvReadLbl.Text = "Scanning evidence..."
-EvReadLbl.Font = Enum.Font.GothamBold; EvReadLbl.TextSize = 10; EvReadLbl.TextWrapped = true
-EvReadLbl.TextXAlignment = Enum.TextXAlignment.Left; EvReadLbl.TextYAlignment = Enum.TextYAlignment.Top; EvReadLbl.ZIndex = 14
-Instance.new("UICorner",EvReadLbl).CornerRadius = UDim.new(0,8)
+local EvReadLbl=Instance.new("TextLabel",EvP)
+EvReadLbl.Size=UDim2.new(1,-8,0,160); EvReadLbl.Position=UDim2.new(0,4,0,60)
+EvReadLbl.BackgroundColor3=Color3.fromRGB(20,11,32); EvReadLbl.TextColor3=Color3.fromRGB(225,205,245)
+EvReadLbl.Text="Scanning evidence..."
+EvReadLbl.Font=Enum.Font.GothamBold; EvReadLbl.TextSize=10; EvReadLbl.TextWrapped=true
+EvReadLbl.TextXAlignment=Enum.TextXAlignment.Left; EvReadLbl.TextYAlignment=Enum.TextYAlignment.Top; EvReadLbl.ZIndex=14
+Instance.new("UICorner",EvReadLbl).CornerRadius=UDim.new(0,8)
 
 -- MORE TAB
-local MoreP = makeScrollPage(560)
-local moreHeader = Instance.new("TextLabel",MoreP)
-moreHeader.Size = UDim2.new(1,-8,0,20); moreHeader.Position = UDim2.new(0,4,0,4); moreHeader.BackgroundTransparency = 1
-moreHeader.TextColor3 = Color3.fromRGB(255,190,235); moreHeader.Text = "SMART GHOST GUESSER (22 BLAIR GHOSTS)"
-moreHeader.Font = Enum.Font.GothamBold; moreHeader.TextSize = 11; moreHeader.TextXAlignment = Enum.TextXAlignment.Left; moreHeader.ZIndex = 14
+local MoreP=makeScrollPage(560)
+local moreHeader=Instance.new("TextLabel",MoreP)
+moreHeader.Size=UDim2.new(1,-8,0,20); moreHeader.Position=UDim2.new(0,4,0,4); moreHeader.BackgroundTransparency=1
+moreHeader.TextColor3=Color3.fromRGB(255,190,235); moreHeader.Text="SMART GHOST GUESSER (22 BLAIR GHOSTS)"
+moreHeader.Font=Enum.Font.GothamBold; moreHeader.TextSize=11; moreHeader.TextXAlignment=Enum.TextXAlignment.Left; moreHeader.ZIndex=14
 
-local evList = {{"EMF5","EMF 5"},{"Writing","Ghost Writing"},{"UV","UV"},{"SLS","SLS/Anomaly"},{"GhostOrbs","Ghost Orb"},{"SpiritBox","Spirit Box"},{"Freezing","Freezing"},{"Salt","Disturbed Salt"},{"Water","Water"}}
-local evButtons = {}
-local yPos = 26
+local evList={{"EMF5","EMF 5"},{"Writing","Ghost Writing"},{"UV","UV"},{"SLS","SLS/Anomaly"},{"GhostOrbs","Ghost Orb"},{"SpiritBox","Spirit Box"},{"Freezing","Freezing"},{"Salt","Disturbed Salt"},{"Water","Water"}}
+local evButtons={}
+local yPos=26
 for _,item in ipairs(evList) do
-    local key,label = item[1],item[2]
-    local btn = Instance.new("TextButton",MoreP)
-    btn.Size = UDim2.new(1,-8,0,23); btn.Position = UDim2.new(0,4,0,yPos)
-    btn.BackgroundColor3 = Color3.fromRGB(28,15,44); btn.TextColor3 = Color3.fromRGB(225,210,240)
-    btn.Text = label..": NO"; btn.Font = Enum.Font.GothamBold; btn.TextSize = 10; btn.ZIndex = 15; btn.Active = true
-    Instance.new("UICorner",btn).CornerRadius = UDim.new(0,6)
+    local key,label=item[1],item[2]
+    local btn=Instance.new("TextButton",MoreP)
+    btn.Size=UDim2.new(1,-8,0,23); btn.Position=UDim2.new(0,4,0,yPos)
+    btn.BackgroundColor3=Color3.fromRGB(28,15,44); btn.TextColor3=Color3.fromRGB(225,210,240)
+    btn.Text=label..": NO"; btn.Font=Enum.Font.GothamBold; btn.TextSize=10; btn.ZIndex=15; btn.Active=true
+    Instance.new("UICorner",btn).CornerRadius=UDim.new(0,6)
     btn.MouseButton1Click:Connect(function()
-        local newVal = not (evidenceState[key] or false)
+        local newVal=not (evidenceState[key] or false)
         if newVal then
-            local count = 0
+            local count=0
             for k,v in pairs(evidenceState) do if v and k~="Salt" and k~=key then count=count+1 end end
             if count>=3 then return end
         end
-        evidenceState[key] = newVal; manualEv[key] = newVal
-        btn.Text = label..": "..(newVal and "YES" or "NO")
-        btn.BackgroundColor3 = newVal and Color3.fromRGB(35,140,100) or Color3.fromRGB(28,15,44)
+        evidenceState[key]=newVal; manualEv[key]=newVal
+        btn.Text=label..": "..(newVal and "YES" or "NO")
+        btn.BackgroundColor3=newVal and Color3.fromRGB(35,140,100) or Color3.fromRGB(28,15,44)
     end)
-    evButtons[key] = {btn=btn,label=label}
-    yPos = yPos+27
+    evButtons[key]={btn=btn,label=label}
+    yPos=yPos+27
 end
 
-local GuessLbl = Instance.new("TextLabel",MoreP)
-GuessLbl.Size = UDim2.new(1,-8,0,195); GuessLbl.Position = UDim2.new(0,4,0,yPos+6)
-GuessLbl.BackgroundColor3 = Color3.fromRGB(20,11,32); GuessLbl.TextColor3 = Color3.fromRGB(255,190,235)
-GuessLbl.Text = "Smart Ghost Guesser: Scanning..."
-GuessLbl.Font = Enum.Font.GothamBold; GuessLbl.TextSize = 10; GuessLbl.TextWrapped = true
-GuessLbl.TextXAlignment = Enum.TextXAlignment.Left; GuessLbl.TextYAlignment = Enum.TextYAlignment.Top; GuessLbl.ZIndex = 14
-Instance.new("UICorner",GuessLbl).CornerRadius = UDim.new(0,8)
+local GuessLbl=Instance.new("TextLabel",MoreP)
+GuessLbl.Size=UDim2.new(1,-8,0,195); GuessLbl.Position=UDim2.new(0,4,0,yPos+6)
+GuessLbl.BackgroundColor3=Color3.fromRGB(20,11,32); GuessLbl.TextColor3=Color3.fromRGB(255,190,235)
+GuessLbl.Text="Smart Ghost Guesser: Scanning..."
+GuessLbl.Font=Enum.Font.GothamBold; GuessLbl.TextSize=10; GuessLbl.TextWrapped=true
+GuessLbl.TextXAlignment=Enum.TextXAlignment.Left; GuessLbl.TextYAlignment=Enum.TextYAlignment.Top; GuessLbl.ZIndex=14
+Instance.new("UICorner",GuessLbl).CornerRadius=UDim.new(0,8)
 
 -- ==================== 10. EVIDENCE PANEL ====================
-local EV_DEFAULT_POS = UDim2.new(0,10,0.5,-82)
-openEvidencePanel = function()
+local EV_DEFAULT_POS=UDim2.new(0,10,0.5,-82)
+openEvidencePanel=function()
     if EvGui then EvGui:Destroy() end
-    EvGui = Instance.new("ScreenGui",game.CoreGui)
-    EvGui.Name = "TarotEvidence"; EvGui.ResetOnSpawn = false; EvGui.DisplayOrder = 40
-    local f = Instance.new("Frame",EvGui)
-    f.Name = "Panel"; f.Size = UDim2.new(0,176,0,168); f.Position = EV_DEFAULT_POS
-    f.BackgroundColor3 = Color3.fromRGB(18,6,28); f.BackgroundTransparency = 0.08
-    f.Active = true; f.Draggable = true
-    Instance.new("UICorner",f).CornerRadius = UDim.new(0,10)
-    local st = Instance.new("UIStroke",f); st.Color = Color3.fromRGB(195,50,135); st.Thickness = 1.5
-    local tt = Instance.new("TextLabel",f)
-    tt.Size = UDim2.new(1,-28,0,22); tt.Position = UDim2.new(0,8,0,4); tt.BackgroundTransparency = 1
-    tt.TextColor3 = Color3.fromRGB(255,150,255); tt.Text = "Evidence Panel"
-    tt.Font = Enum.Font.GothamBold; tt.TextSize = 12; tt.TextXAlignment = Enum.TextXAlignment.Left
-    local cb = Instance.new("TextButton",f)
-    cb.Size = UDim2.new(0,18,0,18); cb.Position = UDim2.new(1,-22,0,4)
-    cb.BackgroundColor3 = Color3.fromRGB(60,18,36); cb.Text = "X"; cb.TextColor3 = Color3.new(1,1,1)
-    cb.Font = Enum.Font.GothamBold; cb.TextSize = 10; cb.ZIndex = 5; cb.Active = true
-    Instance.new("UICorner",cb).CornerRadius = UDim.new(0,4)
+    EvGui=Instance.new("ScreenGui",game.CoreGui)
+    EvGui.Name="TarotEvidence"; EvGui.ResetOnSpawn=false; EvGui.DisplayOrder=40
+    local f=Instance.new("Frame",EvGui)
+    f.Name="Panel"; f.Size=UDim2.new(0,176,0,168); f.Position=EV_DEFAULT_POS
+    f.BackgroundColor3=Color3.fromRGB(18,6,28); f.BackgroundTransparency=0.08
+    f.Active=true; f.Draggable=true
+    Instance.new("UICorner",f).CornerRadius=UDim.new(0,10)
+    local st=Instance.new("UIStroke",f); st.Color=Color3.fromRGB(195,50,135); st.Thickness=1.5
+    local tt=Instance.new("TextLabel",f)
+    tt.Size=UDim2.new(1,-28,0,22); tt.Position=UDim2.new(0,8,0,4); tt.BackgroundTransparency=1
+    tt.TextColor3=Color3.fromRGB(255,150,255); tt.Text="Evidence Panel"
+    tt.Font=Enum.Font.GothamBold; tt.TextSize=12; tt.TextXAlignment=Enum.TextXAlignment.Left
+    local cb=Instance.new("TextButton",f)
+    cb.Size=UDim2.new(0,18,0,18); cb.Position=UDim2.new(1,-22,0,4)
+    cb.BackgroundColor3=Color3.fromRGB(60,18,36); cb.Text="X"; cb.TextColor3=Color3.new(1,1,1)
+    cb.Font=Enum.Font.GothamBold; cb.TextSize=10; cb.ZIndex=5; cb.Active=true
+    Instance.new("UICorner",cb).CornerRadius=UDim.new(0,4)
     cb.MouseButton1Click:Connect(function()
-        evidenceOn = false; EvidenceBtn.Text = "Evidence Panel: OFF"
-        EvidenceBtn.BackgroundColor3 = Color3.fromRGB(55,18,85)
+        evidenceOn=false; EvidenceBtn.Text="Evidence Panel: OFF"
+        EvidenceBtn.BackgroundColor3=Color3.fromRGB(55,18,85)
         if EvGui then EvGui:Destroy(); EvGui=nil end
     end)
     for i=1,7 do
-        local l = Instance.new("TextLabel",f)
-        l.Name = "Line"..i; l.Size = UDim2.new(1,-12,0,18); l.Position = UDim2.new(0,6,0,26+(i-1)*19)
-        l.BackgroundTransparency = 1; l.TextColor3 = Color3.fromRGB(215,195,235)
-        l.TextXAlignment = Enum.TextXAlignment.Left; l.Font = Enum.Font.Gotham; l.TextSize = 10
+        local l=Instance.new("TextLabel",f)
+        l.Name="Line"..i; l.Size=UDim2.new(1,-12,0,18); l.Position=UDim2.new(0,6,0,26+(i-1)*19)
+        l.BackgroundTransparency=1; l.TextColor3=Color3.fromRGB(215,195,235)
+        l.TextXAlignment=Enum.TextXAlignment.Left; l.Font=Enum.Font.Gotham; l.TextSize=10
     end
 end
 
 -- ==================== 11. TABS SWITCH ====================
-local pages = {H=HomeP,M=MainP,E=EspP,V=EvP,More=MoreP}
+local pages={H=HomeP,M=MainP,E=EspP,V=EvP,More=MoreP}
 local function show(p)
     for k,page in pairs(pages) do
-        page.Visible = (k==p)
-        if k==p then page.CanvasPosition = Vector2.new(0,0) end
+        page.Visible=(k==p)
+        if k==p then page.CanvasPosition=Vector2.new(0,0) end
     end
-    local tabs = {H={HomeTab,HomeInd},M={MainTab,MainInd},E={EspTab,EspInd},V={EvTab,EvInd},More={MoreTab,MoreInd}}
+    local tabs={H={HomeTab,HomeInd},M={MainTab,MainInd},E={EspTab,EspInd},V={EvTab,EvInd},More={MoreTab,MoreInd}}
     for k,pair in pairs(tabs) do
-        local active = (k==p)
-        pair[2].Visible = active
-        pair[1].BackgroundColor3 = active and Color3.fromRGB(60,24,86) or Color3.fromRGB(30,15,46)
+        local active=(k==p)
+        pair[2].Visible=active
+        pair[1].BackgroundColor3=active and Color3.fromRGB(60,24,86) or Color3.fromRGB(30,15,46)
     end
 end
 HomeTab.MouseButton1Click:Connect(function() show("H") end)
@@ -951,41 +1003,41 @@ show("H")
 
 task.spawn(function()
     task.wait(8)
-    Main.Visible = true; Toggle.Visible = true
-    Main.Position = MAIN_DEFAULT_POS
-    Main.Size = UDim2.new(0,0,0,0)
+    Main.Visible=true; Toggle.Visible=true
+    Main.Position=MAIN_DEFAULT_POS
+    Main.Size=UDim2.new(0,0,0,0)
     TweenService:Create(Main,TweenInfo.new(0.3,Enum.EasingStyle.Back),{Size=UDim2.new(0,392,0,296)}):Play()
 end)
 
 MinBtn.MouseButton1Click:Connect(function() Main.Visible=false; Toggle.Visible=true end)
 CloseBtn.MouseButton1Click:Connect(function() Main.Visible=false; Toggle.Visible=true end)
 Toggle.MouseButton1Click:Connect(function()
-    Main.Visible = not Main.Visible
+    Main.Visible=not Main.Visible
     if Main.Visible then
-        Main.Size = UDim2.new(0,360,0,270)
+        Main.Size=UDim2.new(0,360,0,270)
         TweenService:Create(Main,TweenInfo.new(0.18,Enum.EasingStyle.Back),{Size=UDim2.new(0,392,0,296)}):Play()
     end
 end)
 ResetUIBtn.MouseButton1Click:Connect(function()
-    Main.Position = MAIN_DEFAULT_POS; Main.Visible = true
+    Main.Position=MAIN_DEFAULT_POS; Main.Visible=true
     if EvGui then
-        local f = EvGui:FindFirstChild("Panel")
-        if f then f.Position = EV_DEFAULT_POS end
+        local f=EvGui:FindFirstChild("Panel")
+        if f then f.Position=EV_DEFAULT_POS end
     end
 end)
 
 -- ==================== 12. ESP ====================
 local function addESP(part,label,kind,fullModel)
     if not part or not part:IsDescendantOf(workspace) then return end
-    if isPlayerOrTarot(part) or part.Name=="TarotInvisibleWall" then return end
-    local target = fullModel or part
-    local key = tostring(target)
+    if isPlayerOrTarot(part) or part.Name=="TarotInvisibleWall" or part.Name=="TarotWallPlatform" then return end
+    local target=fullModel or part
+    local key=tostring(target)
     if tracked[key] then
-        if tracked[key].label and tracked[key].label.Text~=label then tracked[key].label.Text = label end
+        if tracked[key].label and tracked[key].label.Text~=label then tracked[key].label.Text=label end
         return
     end
-    local hl = Instance.new("Highlight")
-    hl.Adornee = target
+    local hl=Instance.new("Highlight")
+    hl.Adornee=target
     if kind=="ghost" then hl.FillColor=Color3.fromRGB(255,0,0); hl.OutlineColor=Color3.fromRGB(255,60,60)
     elseif kind=="room" then hl.FillColor=Color3.fromRGB(0,200,255); hl.OutlineColor=Color3.fromRGB(150,240,255)
     elseif kind=="orb" then hl.FillColor=Color3.fromRGB(0,255,150); hl.OutlineColor=Color3.new(1,1,1)
@@ -993,52 +1045,82 @@ local function addESP(part,label,kind,fullModel)
     elseif kind=="sls" then hl.FillColor=Color3.fromRGB(180,0,255); hl.OutlineColor=Color3.fromRGB(230,150,255)
     elseif kind=="uv" then hl.FillColor=Color3.fromRGB(0,180,255); hl.OutlineColor=Color3.fromRGB(180,240,255)
     else hl.FillColor=Color3.fromRGB(255,30,80); hl.OutlineColor=Color3.fromRGB(200,60,255) end
-    hl.FillTransparency = 0.55; hl.Parent = part
-    local bb = Instance.new("BillboardGui")
-    bb.Adornee = part; bb.Size = UDim2.new(0,170,0,22); bb.StudsOffset = Vector3.new(0,2.5,0)
-    bb.AlwaysOnTop = true; bb.Parent = part
-    local t = Instance.new("TextLabel",bb)
-    t.Size = UDim2.new(1,0,1,0); t.BackgroundTransparency = 1
-    t.TextColor3 = kind=="ghost" and Color3.fromRGB(255,70,70) or kind=="room" and Color3.fromRGB(100,230,255) or kind=="orb" and Color3.fromRGB(100,255,180) or kind=="emf" and Color3.fromRGB(255,220,80) or kind=="sls" and Color3.fromRGB(220,130,255) or Color3.fromRGB(120,220,255)
-    t.TextStrokeTransparency = 0; t.Text = label
-    t.Font = Enum.Font.GothamBold; t.TextSize = 10
-    local mName = kind=="ghost" and getGhostName(fullModel or part) or ((fullModel and fullModel.Name) or part.Name)
-    tracked[key] = {hl=hl,bb=bb,part=part,label=t,modelName=mName,isGhostKind=(kind=="ghost"),kind=kind}
+    hl.FillTransparency=0.55; hl.Parent=part
+    local bb=Instance.new("BillboardGui")
+    bb.Adornee=part; bb.Size=UDim2.new(0,170,0,22); bb.StudsOffset=Vector3.new(0,2.5,0)
+    bb.AlwaysOnTop=true; bb.Parent=part
+    local t=Instance.new("TextLabel",bb)
+    t.Size=UDim2.new(1,0,1,0); t.BackgroundTransparency=1
+    t.TextColor3=kind=="ghost" and Color3.fromRGB(255,70,70) or kind=="room" and Color3.fromRGB(100,230,255) or kind=="orb" and Color3.fromRGB(100,255,180) or kind=="emf" and Color3.fromRGB(255,220,80) or kind=="sls" and Color3.fromRGB(220,130,255) or Color3.fromRGB(120,220,255)
+    t.TextStrokeTransparency=0; t.Text=label
+    t.Font=Enum.Font.GothamBold; t.TextSize=10
+    local mName=kind=="ghost" and getGhostName(fullModel or part) or ((fullModel and fullModel.Name) or part.Name)
+    tracked[key]={hl=hl,bb=bb,part=part,label=t,modelName=mName,isGhostKind=(kind=="ghost"),kind=kind}
 end
 
-clearRoomESP = function()
+clearRoomESP=function()
     if roomTrackedKey and tracked[roomTrackedKey] then
         pcall(function()
             if tracked[roomTrackedKey].hl then tracked[roomTrackedKey].hl:Destroy() end
             if tracked[roomTrackedKey].bb then tracked[roomTrackedKey].bb:Destroy() end
         end)
-        tracked[roomTrackedKey] = nil; roomTrackedKey = nil
+        tracked[roomTrackedKey]=nil; roomTrackedKey=nil
     end
 end
 
-applyCoolestRoomESP = function()
+local function getRoomAtPosition(pos)
+    if not pos then return nil,"Ghost Room" end
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Exclude
+    local ex={}
+    if player.Character then table.insert(ex,player.Character) end
+    if wallPart then table.insert(ex,wallPart) end
+    if wallPlatformPart then table.insert(ex,wallPlatformPart) end
+    params.FilterDescendantsInstances=ex
+    local ray=workspace:Raycast(pos+Vector3.new(0,5,0),Vector3.new(0,-35,0),params)
+    if ray and ray.Instance then
+        local inst=ray.Instance
+        if inst.Name~="TarotInvisibleWall" and inst.Name~="TarotWallPlatform" then
+            local model=inst:FindFirstAncestorOfClass("Model")
+            if model and not isPlayerOrTarot(model) and not isGhostModelFast(model) and not isBlacklistedName(model.Name) and #model.Name>0 then
+                return model,model.Name
+            end
+            if #inst.Name>0 then return inst,inst.Name end
+        end
+    end
+    return nil,"Ghost Room"
+end
+
+applyCoolestRoomESP=function()
     if not roomOn then return end
-    local target = lockedRoomPart
-    if target and (not target:IsDescendantOf(workspace) or isPlayerOrTarot(target)) then target = nil end
+    local target=lockedRoomPart
+    if target and (not target:IsDescendantOf(workspace) or isPlayerOrTarot(target) or isBlacklistedName(target.Name)) then target=nil end
+    if not target and lockedRoomPos then
+        local rp=getRoomAtPosition(lockedRoomPos)
+        target=rp; lockedRoomPart=rp
+    end
     if target then
-        local p = getPart(target) or target
-        local key = tostring(target)
-        local label = string.format("Coolest: %s (%.1f C)",coldestRoomName,coldestRoomTemp)
-        if roomTrackedKey~=key then clearRoomESP(); addESP(p,label,"room",target); roomTrackedKey = key
-        elseif tracked[key] and tracked[key].label then tracked[key].label.Text = label end
+        local p=getPart(target) or target
+        local key=tostring(target)
+        local label=string.format("Coolest: %s (%.1f C)",coldestRoomName,coldestRoomTemp)
+        if roomTrackedKey~=key then
+            clearRoomESP(); addESP(p,label,"room",target); roomTrackedKey=key
+        elseif tracked[key] and tracked[key].label then
+            tracked[key].label.Text=label
+        end
     else
         clearRoomESP()
     end
 end
 
-syncESP = function()
-    local alive = {}
-    local function keep(k) alive[k] = true end
+syncESP=function()
+    local alive={}
+    local function keep(k) alive[k]=true end
     if espOn then
         for _,v in ipairs(cachedCursed) do
-            local p = getPart(v)
+            local p=getPart(v)
             if p then
-                local nm = norm(v.Name); local nl = string.lower(tostring(v.Name))
+                local nm=norm(v.Name); local nl=string.lower(tostring(v.Name))
                 addESP(p,CURSED_MAP[nm] or CURSED_MAP[nl] or v.Name,"cursed",v)
                 keep(tostring(v))
             end
@@ -1046,52 +1128,51 @@ syncESP = function()
     end
     if genEspOn then
         for _,v in ipairs(cachedGenerators) do
-            local p = getPart(v)
+            local p=getPart(v)
             if p then addESP(p,"GENERATOR","emf",v); keep(tostring(v)) end
         end
     end
     if ghostOn then
         for _,v in ipairs(cachedGhosts) do
-            local p = getPart(v)
+            local p=getPart(v)
             if p then addESP(p,getGhostName(v),"ghost",v); keep(tostring(v)) end
         end
     end
     if orbOn then
         for _,v in ipairs(cachedOrbs) do
-            local p = getPart(v)
+            local p=getPart(v)
             if p then addESP(p,"GHOST ORB","orb",v); keep(tostring(v)) end
         end
     end
     if slsEspOn then
         for _,v in ipairs(cachedSLS) do
-            local p = getPart(v)
+            local p=getPart(v)
             if p then addESP(p,"SLS / Anomaly","sls",v); keep(tostring(v)) end
         end
     end
     if emfEspOn then
         for _,item in ipairs(cachedEMFParts) do
-            local p = getPart(item.obj)
+            local p=getPart(item.obj)
             if p then addESP(p,item.tag,"emf",item.obj); keep(tostring(item.obj)) end
         end
     end
-    -- Remove dead tracked
     for key,d in pairs(tracked) do
         if not alive[key] and d.kind~="room" then
             pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end)
-            tracked[key] = nil
+            tracked[key]=nil
         end
     end
 end
 
--- ==================== 13. FAST EVIDENCE SCAN ====================
+-- ==================== 13. EVIDENCE SCAN ====================
 local function readThermoQuick()
-    local char = player.Character
+    local char=player.Character
     if not char then return nil end
     for _,tool in ipairs(char:GetChildren()) do
         if tool:IsA("Tool") and string.lower(tool.Name):find("thermo",1,true) then
             for _,d in ipairs(tool:GetChildren()) do
                 if d:IsA("TextLabel") then
-                    local num = tonumber(d.Text:match("[-+]?%d+%.?%d*"))
+                    local num=tonumber(d.Text:match("[-+]?%d+%.?%d*"))
                     if num then return num end
                 end
             end
@@ -1100,25 +1181,25 @@ local function readThermoQuick()
     return nil
 end
 
-local SPIRIT_KW = {"right here","here","yes","no","far","behind","left","right","outside","hunt","goodbye","how old","how many","are you","hello","respond"}
+local SPIRIT_KW={"right here","here","yes","no","far","behind","left","right","outside","hunt","goodbye","how old","how many","are you","hello","respond"}
 local function isSpiritTxt(t)
-    local s = string.lower(tostring(t))
+    local s=string.lower(tostring(t))
     if #s<1 then return false end
     if s:find("spirit box") or s:find("ask") or s:find("off") or s:find("scan") or s:find("channel") or s:find("frequency") or s=="0" or s:find("static") or s:find("ready") then return false end
     for _,kw in ipairs(SPIRIT_KW) do if s==kw or s:find(kw,1,true) then return true end end
     return false
 end
 
-local lastSpiritCheck = 0
+local lastSpiritCheck=0
 local function checkSpiritBox()
     if tick()-lastSpiritCheck<0.7 then return spiritBoxLatched end
-    lastSpiritCheck = tick()
-    local char = player.Character
+    lastSpiritCheck=tick()
+    local char=player.Character
     if char then
         for _,tool in ipairs(char:GetChildren()) do
             if tool:IsA("Tool") and string.lower(tool.Name):find("spirit",1,true) then
                 for _,d in ipairs(tool:GetChildren()) do
-                    if d:IsA("TextLabel") and d.Visible and isSpiritTxt(d.Text) then spiritBoxLatched = true; return true end
+                    if d:IsA("TextLabel") and d.Visible and isSpiritTxt(d.Text) then spiritBoxLatched=true; return true end
                 end
             end
         end
@@ -1127,20 +1208,20 @@ local function checkSpiritBox()
 end
 
 local function scanEverything()
-    local roots = getScanRoots()
-    local ghosts,orbs,gens,cursed,slsList,emfParts = {},{},{},{},{},{}
-    local seenCursed,seenSLS,seenWriting = {},{},{}
-    local writingFound = checkSpiritBox()
-    local slsFound,uvFound,emfFound,orbFound = false,false,false,false
-    local bestEMF,bestEMFRoom,bestEMFPart = 0,"N/A",nil
-    local bestSLSName = "N/A"
-    local bestT,bestRoomPart,bestRoomName = nil,nil,""
-    local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
+    local roots=getScanRoots()
+    local ghosts,orbs,gens,cursed,slsList,emfParts={},{},{},{},{},{}
+    local seenCursed,seenSLS,seenWriting={},{},{}
+    local writingFound=checkSpiritBox()
+    local slsFound,uvFound,emfFound,orbFound=false,false,false,false
+    local bestEMF,bestEMFRoom,bestEMFPart=0,"N/A",nil
+    local bestSLSName="N/A"
+    local bestT,bestRoomPart,bestRoomName=nil,nil,""
+    local myPos=player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
 
     local function visit(v)
-        if isPlayerOrTarot(v) or v.Name=="TarotInvisibleWall" then return end
-        local nl = string.lower(tostring(v.Name))
-        local nm = norm(v.Name)
+        if isPlayerOrTarot(v) or v.Name=="TarotInvisibleWall" or v.Name=="TarotWallPlatform" then return end
+        local nl=string.lower(tostring(v.Name))
+        local nm=norm(v.Name)
 
         if v:IsA("Model") and isGhostModelFast(v) then table.insert(ghosts,v) end
 
@@ -1148,70 +1229,61 @@ local function scanEverything()
             if CURSED_MAP[nm] or CURSED_MAP[nl] or nl:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("tarot",1,true) or nl:find("spiritboard",1,true) or nl:find("musicbox",1,true) then
                 if not seenCursed[v] then seenCursed[v]=true; table.insert(cursed,v) end
             end
-            if nl:find("generator",1,true) or nl:find("breaker",1,true) or nl:find("fusebox",1,true) then
-                table.insert(gens,v)
-            end
-            if nl=="ghostorb" or nl=="ghost orb" or nl=="orb" then table.insert(orbs,v); orbFound = true end
+            if nl:find("generator",1,true) or nl:find("breaker",1,true) or nl:find("fusebox",1,true) then table.insert(gens,v) end
+            if nl=="ghostorb" or nl=="ghost orb" or nl=="orb" then table.insert(orbs,v); orbFound=true end
             if nl:find("anomaly",1,true) or nl=="sls" then
-                slsFound = true; bestSLSName = v.Name
+                slsFound=true; bestSLSName=v.Name
                 if not seenSLS[v] then seenSLS[v]=true; table.insert(slsList,v) end
             end
-            if nl:find("uvprint",1,true) or nl:find("handprint",1,true) or nl:find("footprint",1,true) or nl:find("fingerprint",1,true) then
-                uvFound = true
-            end
+            if nl:find("uvprint",1,true) or nl:find("handprint",1,true) or nl:find("footprint",1,true) or nl:find("fingerprint",1,true) then uvFound=true end
             if nl:find("writingbook",1,true) or nl:find("writing book",1,true) or nl:find("ghostwriting",1,true) then
                 if not seenWriting[v] then
                     seenWriting[v]=true
-                    local ok,attrs = pcall(function() return v:GetAttributes() end)
+                    local ok,attrs=pcall(function() return v:GetAttributes() end)
                     if ok and attrs then
                         for k,a in pairs(attrs) do
-                            local kl = string.lower(tostring(k))
-                            if (kl:find("written",1,true) or kl:find("ink",1,true)) and (a==true or (type(a)=="string" and #a>0)) then writingFound = true end
+                            local kl=string.lower(tostring(k))
+                            if (kl:find("written",1,true) or kl:find("ink",1,true)) and (a==true or (type(a)=="string" and #a>0)) then writingFound=true end
                         end
                     end
                     for _,c in ipairs(v:GetChildren()) do
                         if c:IsA("BoolValue") and c.Value then
-                            local cn = string.lower(c.Name)
-                            if cn:find("written",1,true) or cn:find("ink",1,true) then writingFound = true end
+                            local cn=string.lower(c.Name)
+                            if cn:find("written",1,true) or cn:find("ink",1,true) then writingFound=true end
                         elseif (c:IsA("Decal") or c:IsA("Texture")) and c.Transparency<0.95 then
-                            local cn = string.lower(c.Name)
-                            if cn:find("ink",1,true) or cn:find("scribble",1,true) or cn:find("written",1,true) then writingFound = true end
+                            local cn=string.lower(c.Name)
+                            if cn:find("ink",1,true) or cn:find("scribble",1,true) or cn:find("written",1,true) then writingFound=true end
                         end
                     end
                 end
             end
         elseif v:IsA("NumberValue") or v:IsA("IntValue") or v:IsA("StringValue") then
             if nl:find("emf",1,true) then
-                local val = tonumber(v.Value) or tonumber(tostring(v.Value):match("[-+]?%d+%.?%d*")) or 0
-                if val>=5 and val<=5.5 then
-                    bestEMF = val; bestEMFRoom = v.Parent and v.Parent.Name or "EMF"; bestEMFPart = v.Parent
-                end
+                local val=tonumber(v.Value) or tonumber(tostring(v.Value):match("[-+]?%d+%.?%d*")) or 0
+                if val>=5 and val<=5.5 then bestEMF=val; bestEMFRoom=v.Parent and v.Parent.Name or "EMF"; bestEMFPart=v.Parent end
             elseif nl:find("temp",1,true) or nl:find("cold",1,true) or nl:find("freez",1,true) then
-                local val = tonumber(v.Value) or tonumber(tostring(v.Value):match("[-+]?%d+%.?%d*"))
+                local val=tonumber(v.Value) or tonumber(tostring(v.Value):match("[-+]?%d+%.?%d*"))
                 if val and val<100 and val>=-30 and (bestT==nil or val<bestT) then
-                    bestT = val; bestRoomPart = v.Parent; bestRoomName = v.Parent and v.Parent.Name or ""
+                    bestT=val; bestRoomPart=v.Parent; bestRoomName=v.Parent and v.Parent.Name or ""
                 end
             end
         elseif v:IsA("Sound") and v.IsPlaying then
-            if nl:find("flicker",1,true) then flickerCount = flickerCount+1
-            elseif nl:find("sing",1,true) or nl:find("lullaby",1,true) then singingDetected = true end
+            if nl:find("flicker",1,true) then flickerCount=flickerCount+1
+            elseif nl:find("sing",1,true) or nl:find("lullaby",1,true) then singingDetected=true end
         end
     end
 
     for _,root in ipairs(roots) do
-        local ok = pcall(function()
-            for _,v in ipairs(root:GetDescendants()) do visit(v) end
-        end)
+        pcall(function() for _,v in ipairs(root:GetDescendants()) do visit(v) end end)
     end
 
-    -- Held EMF
-    local char = player.Character
+    local char=player.Character
     if char then
         for _,tool in ipairs(char:GetChildren()) do
             if tool:IsA("Tool") and string.lower(tool.Name):find("emf",1,true) then
                 for _,d in ipairs(tool:GetChildren()) do
                     if d:IsA("TextLabel") then
-                        local val = tonumber(d.Text:match("%d+%.?%d*"))
+                        local val=tonumber(d.Text:match("%d+%.?%d*"))
                         if val and val>=5 and val<=5.5 then bestEMF=val; bestEMFRoom="Held EMF"; bestEMFPart=tool end
                     end
                 end
@@ -1220,66 +1292,72 @@ local function scanEverything()
     end
 
     if bestEMF>=5 then
-        emfFound = true; emfPartName = bestEMFRoom
+        emfFound=true; emfPartName=bestEMFRoom
         if bestEMFPart then
-            local p = getPart(bestEMFPart)
-            local distStr = (myPos and p) and string.format("(%d studs)",math.floor((p.Position-myPos).Magnitude)) or ""
+            local p=getPart(bestEMFPart)
+            local distStr=(myPos and p) and string.format("(%d studs)",math.floor((p.Position-myPos).Magnitude)) or ""
             table.insert(emfParts,{obj=bestEMFPart,tag="EMF 5 | "..emfPartName.." "..distStr})
         end
     end
 
-    local thermo = readThermoQuick(); thermoTemp = thermo
+    local thermo=readThermoQuick(); thermoTemp=thermo
     if thermo and thermo<=0 then
         if not roomLocked or thermo<lockedRoomTemp-0.3 then
-            roomLocked = true; lockedRoomTemp = thermo
-            lockedRoomPos = myPos
-            lockedRoomPart = bestRoomPart or nil
-            lockedRoomName = (bestRoomName~="" and bestRoomName) or "Ghost Room"
+            roomLocked=true; lockedRoomTemp=thermo
+            lockedRoomPos=myPos
+            local rp,rn=getRoomAtPosition(myPos)
+            lockedRoomPart=bestRoomPart or rp
+            lockedRoomName=(bestRoomName~="" and bestRoomName) or rn or "Ghost Room"
         end
     elseif bestT and bestT<=0 then
         if not roomLocked or bestT<lockedRoomTemp-0.3 then
-            roomLocked = true; lockedRoomTemp = bestT
-            lockedRoomPart = bestRoomPart
-            lockedRoomName = bestRoomName~="" and bestRoomName or "Ghost Room"
+            roomLocked=true; lockedRoomTemp=bestT
+            lockedRoomPart=bestRoomPart
+            lockedRoomName=bestRoomName~="" and bestRoomName or "Ghost Room"
         end
     end
 
-    if roomLocked then coldestRoomName = lockedRoomName; coldestRoomTemp = lockedRoomTemp
-    elseif bestRoomPart and bestT then coldestRoomTemp = bestT; coldestRoomName = bestRoomName; lockedRoomPart = bestRoomPart
-    elseif thermo then coldestRoomTemp = thermo; coldestRoomName = "Thermometer"
-    else coldestRoomTemp = 10; coldestRoomName = "N/A" end
+    if roomLocked then coldestRoomName=lockedRoomName; coldestRoomTemp=lockedRoomTemp
+    elseif bestRoomPart and bestT then coldestRoomTemp=bestT; coldestRoomName=bestRoomName; lockedRoomPart=bestRoomPart
+    elseif thermo then coldestRoomTemp=thermo; coldestRoomName="Thermometer"
+    else coldestRoomTemp=10; coldestRoomName="N/A" end
 
-    cachedGhosts = ghosts; cachedOrbs = orbs; cachedGenerators = gens; cachedCursed = cursed
-    cachedSLS = slsList; cachedEMFParts = emfParts
-    slsPartName = bestSLSName
+    cachedGhosts=ghosts; cachedOrbs=orbs; cachedGenerators=gens; cachedCursed=cursed
+    cachedSLS=slsList; cachedEMFParts=emfParts
+    slsPartName=bestSLSName
 
     local function autoSet(key,detected)
         if detected and manualEv[key]~=false then
-            local count = 0
+            local count=0
             for k,v in pairs(evidenceState) do if v and k~="Salt" and k~=key then count=count+1 end end
-            if count<3 then evidenceState[key] = true end
+            if count<3 then evidenceState[key]=true end
         end
     end
     autoSet("EMF5",emfFound); autoSet("Writing",writingFound); autoSet("SLS",slsFound)
     autoSet("UV",uvFound); autoSet("GhostOrbs",orbFound); autoSet("SpiritBox",checkSpiritBox())
-    local realFreezing = (roomLocked and lockedRoomTemp<=0) or (thermoTemp~=nil and thermoTemp<=0) or (coldestRoomTemp and coldestRoomTemp<=0)
-    if manualEv.Freezing~=false then evidenceState.Freezing = realFreezing end
+    local realFreezing=(roomLocked and lockedRoomTemp<=0) or (thermoTemp~=nil and thermoTemp<=0) or (coldestRoomTemp and coldestRoomTemp<=0)
+    if manualEv.Freezing~=false then evidenceState.Freezing=realFreezing end
 end
 
-updateColdestRoom = function() end
+updateColdestRoom=function()
+    local thermo=readThermoQuick(); thermoTemp=thermo
+    local rp,rn=getRoomAtPosition(player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position)
+    if rp then lockedRoomPart=rp; if coldestRoomName=="N/A" then coldestRoomName=rn end end
+    if thermo then coldestRoomTemp=thermo; if coldestRoomName=="N/A" then coldestRoomName="Thermometer" end end
+end
 
 -- ==================== 14. UI UPDATE ====================
 local function updateUI()
-    playerSanity = readSanityReal(player)
-    local confirmed = {}
+    playerSanity=readSanityReal(player)
+    local confirmed={}
     for _,k in ipairs({"EMF5","Freezing","Writing","UV","GhostOrbs","SpiritBox","SLS","Water"}) do
         if evidenceState[k] then table.insert(confirmed,k) end
     end
-    if #confirmed>3 then confirmed = {confirmed[1],confirmed[2],confirmed[3]} end
+    if #confirmed>3 then confirmed={confirmed[1],confirmed[2],confirmed[3]} end
 
-    local scores = {}
+    local scores={}
     for g,evs in pairs(GHOST_DATA) do
-        local m,mm = 0,0
+        local m,mm=0,0
         for _,ev in ipairs(evs) do if evidenceState[ev] then m=m+1 else mm=mm+1 end end
         for ev,on in pairs(evidenceState) do
             if on and ev~="Salt" then
@@ -1292,24 +1370,28 @@ local function updateUI()
     end
     table.sort(scores,function(a,b) if a.match~=b.match then return a.match>b.match end return a.mismatch<b.mismatch end)
 
-    local topName,topConf,topTrait = "Scanning...",0,""
+    local topName,topConf="Scanning...",0
     if #confirmed>0 and scores[1] then
-        topName = scores[1].name.." ("..scores[1].match.."/"..scores[1].total..")"
-        topConf = math.floor((scores[1].match/math.max(1,scores[1].total))*100)
-        topTrait = GHOST_TRAITS[scores[1].name] or ""
+        topName=scores[1].name.." ("..scores[1].match.."/"..scores[1].total..")"
+        topConf=math.floor((scores[1].match/math.max(1,scores[1].total))*100)
     end
-    topPredLbl.Text = "Top Predicted: "..topName
-    huntStatLbl.Text = huntActive and "Hunting Status: HUNTING!" or "Hunting Status: Calm (Safe)"
-    huntStatLbl.TextColor3 = huntActive and Color3.fromRGB(255,90,110) or Color3.fromRGB(190,235,210)
+    topPredLbl.Text="Top Predicted: "..topName
+    if not isPlayerInsideHouse() then
+        huntStatLbl.Text="Hunting Status: OUTSIDE HOUSE"
+        huntStatLbl.TextColor3=Color3.fromRGB(180,220,255)
+    else
+        huntStatLbl.Text=huntActive and "Hunting Status: HUNTING!" or "Hunting Status: Calm (Safe)"
+        huntStatLbl.TextColor3=huntActive and Color3.fromRGB(255,90,110) or Color3.fromRGB(190,235,210)
+    end
 
     for key,data in pairs(evButtons) do
-        local on = evidenceState[key] or false
-        data.btn.Text = data.label..": "..(on and "YES" or "NO")
-        data.btn.BackgroundColor3 = on and Color3.fromRGB(35,140,100) or Color3.fromRGB(28,15,44)
+        local on=evidenceState[key] or false
+        data.btn.Text=data.label..": "..(on and "YES" or "NO")
+        data.btn.BackgroundColor3=on and Color3.fromRGB(35,140,100) or Color3.fromRGB(28,15,44)
     end
 
-    local displayTemp = (roomLocked and lockedRoomTemp) or thermoTemp or coldestRoomTemp or 0
-    local lines = {
+    local displayTemp=(roomLocked and lockedRoomTemp) or thermoTemp or coldestRoomTemp or 0
+    local lines={
         "Freezing: "..(evidenceState.Freezing and "YES" or "NO")..string.format(" (%.1f C)",displayTemp),
         "EMF 5: "..(evidenceState.EMF5 and "YES" or "NO").." | "..emfPartName,
         "Writing: "..(evidenceState.Writing and "YES" or "NO"),
@@ -1318,72 +1400,65 @@ local function updateUI()
         "Orbs: "..(evidenceState.GhostOrbs and "YES" or "NO"),
         "Spirit Box: "..(evidenceState.SpiritBox and "YES" or "NO"),
     }
-    EvReadLbl.Text = table.concat(lines,"\n")
+    EvReadLbl.Text=table.concat(lines,"\n")
     if evidenceOn and EvGui then
-        local f = EvGui:FindFirstChild("Panel")
+        local f=EvGui:FindFirstChild("Panel")
         if f then for i,txt in ipairs(lines) do local l=f:FindFirstChild("Line"..i); if l then l.Text=txt end end end
     end
 
-    local special = ""
-    if singingDetected then special = special.."Trait: Singing (Banshee)\n" end
-    if flickerCount>=3 then special = special.."Trait: Light Flickers (Yama)\n" end
-    if objectThrowCount>=2 then special = special.."Trait: Throws Objects (Poltergeist)\n" end
-    if huntCount>=3 then special = special.."Trait: Aggressive Hunts (Demon)\n" end
+    local special=""
+    if singingDetected then special=special.."Trait: Singing (Banshee)\n" end
+    if flickerCount>=3 then special=special.."Trait: Light Flickers (Yama)\n" end
+    if objectThrowCount>=2 then special=special.."Trait: Throws Objects (Poltergeist)\n" end
+    if huntCount>=3 then special=special.."Trait: Aggressive Hunts (Demon)\n" end
 
-    local top = {}
+    local top={}
     for i=1,math.min(5,#scores) do
         if #confirmed==0 or scores[i].match>=1 then
-            local tr = GHOST_TRAITS[scores[i].name] or ""
-            if #tr>22 then tr = tr:sub(1,22).."..." end
             table.insert(top,string.format("%d. %s (%d/%d)",i,scores[i].name,scores[i].match,scores[i].total))
         end
     end
-    GuessLbl.Text = "Top: "..topName.."\nSanity: "..playerSanity.." | Hunts: "..huntCount.."\n"..#confirmed.."/3 Evidence\n"..(#top>0 and table.concat(top,"\n") or "Waiting...").."\n"..special
+    GuessLbl.Text="Top: "..topName.."\nSanity: "..playerSanity.." | Hunts: "..huntCount.."\n"..#confirmed.."/3 Evidence\n"..(#top>0 and table.concat(top,"\n") or "Waiting...").."\n"..special
 end
 
 EvidenceBtn.MouseButton1Click:Connect(function()
-    evidenceOn = not evidenceOn
-    EvidenceBtn.Text = evidenceOn and "Evidence Panel: ON" or "Evidence Panel: OFF"
-    EvidenceBtn.BackgroundColor3 = evidenceOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(55,18,85)
+    evidenceOn=not evidenceOn
+    EvidenceBtn.Text=evidenceOn and "Evidence Panel: ON" or "Evidence Panel: OFF"
+    EvidenceBtn.BackgroundColor3=evidenceOn and Color3.fromRGB(35,140,100) or Color3.fromRGB(55,18,85)
     if evidenceOn then openEvidencePanel()
     else if EvGui then EvGui:Destroy(); EvGui=nil end end
 end)
 
--- ==================== 15. LIGHTWEIGHT LOOPS ====================
--- Loop 1: Wall & Movement (fast, but very cheap)
+-- ==================== 15. LOOPS ====================
+-- Movement / Wall loop
 task.spawn(function()
     while true do
-        local char = player.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart")
-        local h = char and char:FindFirstChildOfClass("Humanoid")
+        local char=player.Character
+        local hrp=char and char:FindFirstChild("HumanoidRootPart")
+        local h=char and char:FindFirstChildOfClass("Humanoid")
         if h then
             if isPlatformLifted and wallPart and wallTopY and wallCenterXZ then
                 if hrp then
-                    if hrp.Anchored then hrp.Anchored = false end
-                    local pos = hrp.Position
-                    local half = (wallSize/2)-3
-                    local cx = math.clamp(pos.X,wallCenterXZ.X-half,wallCenterXZ.X+half)
-                    local cz = math.clamp(pos.Z,wallCenterXZ.Z-half,wallCenterXZ.Z+half)
+                    if hrp.Anchored then hrp.Anchored=false end
+                    local pos=hrp.Position
                     if pos.Y<wallTopY+2.6 then
-                        hrp.CFrame = CFrame.new(cx,wallTopY+3.2,cz)*hrp.CFrame.Rotation
-                        hrp.AssemblyLinearVelocity = Vector3.new(0,0,0)
-                    elseif cx~=pos.X or cz~=pos.Z then
-                        hrp.CFrame = CFrame.new(cx,pos.Y,cz)*hrp.CFrame.Rotation
+                        hrp.CFrame=CFrame.new(pos.X,wallTopY+4,pos.Z)*hrp.CFrame.Rotation
+                        hrp.AssemblyLinearVelocity=Vector3.new(0,0,0)
                     end
                 end
-                if h.PlatformStand then h.PlatformStand = false end
+                if h.PlatformStand then h.PlatformStand=false end
                 if h.MaxHealth<1000000000 then h.MaxHealth=1000000000 end
                 if h.Health<999000000 then h.Health=1000000000 end
                 if h.WalkSpeed~=curSpeed then h.WalkSpeed=curSpeed end
             else
                 if curSpeed and h.WalkSpeed~=curSpeed then h.WalkSpeed=curSpeed end
                 if infiniteStaminaOn then
-                    local stam = char:FindFirstChild("Stamina",true)
-                    if stam and stam:IsA("NumberValue") then stam.Value = 100 end
+                    local stam=char:FindFirstChild("Stamina",true)
+                    if stam and stam:IsA("NumberValue") then stam.Value=100 end
                 end
                 if doubleStaminaOn then
-                    local stam = char:FindFirstChild("Stamina",true)
-                    if stam and stam:IsA("NumberValue") then stam.Value = math.max(stam.Value,200) end
+                    local stam=char:FindFirstChild("Stamina",true)
+                    if stam and stam:IsA("NumberValue") then stam.Value=math.max(stam.Value,200) end
                 end
             end
         end
@@ -1391,53 +1466,55 @@ task.spawn(function()
     end
 end)
 
--- Loop 2: Hunt + Unkillable AI (0.35s)
+-- Hunt + Unkillable AI loop
 task.spawn(function()
     while true do
         if huntOn or (unkillableEnabled and aiAutoTrigger) then
-            local state = nil
+            local state=nil
             for _,name in ipairs({"Hunting","IsHunting","HuntActive","Hunt"}) do
-                local v = workspace:FindFirstChild(name,true)
-                if v and v:IsA("BoolValue") then state = v.Value break end
+                local v=workspace:FindFirstChild(name,true)
+                if v and v:IsA("BoolValue") then state=v.Value break end
             end
-            if state==nil then state = workspace:GetAttribute("Hunting") end
-            local hunting = state==true
-            local ghostNear = false
-            local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
+            if state==nil then state=workspace:GetAttribute("Hunting") end
+            local inside=isPlayerInsideHouse()
+            local hunting=(state==true) and inside
+            local ghostNear=false
+            local myPos=player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
             if myPos then
                 for _,v in ipairs(cachedGhosts) do
-                    local p = getPart(v)
+                    local p=getPart(v)
                     if p then
-                        local dist = (p.Position-myPos).Magnitude
-                        local vel = p.AssemblyLinearVelocity
-                        local speed = vel.Magnitude
-                        local dir = myPos-p.Position
+                        local dist=(p.Position-myPos).Magnitude
+                        local vel=p.AssemblyLinearVelocity
+                        local speed=vel.Magnitude
+                        local dir=myPos-p.Position
                         if dir.Magnitude>0.1 then dir=dir.Unit else dir=Vector3.new(0,0,0) end
-                        if dist<=75 and speed>6 and vel:Dot(dir)>3 then hunting = true end
-                        if dist<=triggerDistance and (speed>4 or state==true) then ghostNear = true end
+                        if inside and dist<=75 and speed>6 and vel:Dot(dir)>3 then hunting=true end
+                        if dist<=triggerDistance and (speed>4 or state==true) then ghostNear=true end
                     end
                 end
             end
             if huntOn then
                 if hunting then
-                    lastSeenHunt = tick()
+                    lastSeenHunt=tick()
                     if not huntActive then
                         huntActive=true; huntStart=tick(); huntCount=huntCount+1
-                        Banner.BackgroundColor3 = Color3.fromRGB(155,15,35)
-                        BText.Text = "GHOST IS HUNTING"; BText.TextColor3 = Color3.new(1,1,1); TimerLbl.Visible = true
+                        Banner.BackgroundColor3=Color3.fromRGB(155,15,35)
+                        BText.Text="GHOST IS HUNTING"; BText.TextColor3=Color3.new(1,1,1); TimerLbl.Visible=true
                     end
-                elseif huntActive and tick()-lastSeenHunt>3 then
-                    huntActive = false
-                    Banner.BackgroundColor3 = Color3.fromRGB(28,18,38)
-                    BText.Text = "No Hunt Detected"; BText.TextColor3 = Color3.fromRGB(210,200,225)
-                    TimerLbl.Visible = false; TimerLbl.Text = ""
+                elseif huntActive and (tick()-lastSeenHunt>3 or not inside) then
+                    huntActive=false
+                    Banner.BackgroundColor3=Color3.fromRGB(28,18,38)
+                    BText.Text=inside and "No Hunt Detected" or "No Hunt (Outside)"
+                    BText.TextColor3=Color3.fromRGB(210,200,225)
+                    TimerLbl.Visible=false; TimerLbl.Text=""
                 end
-                if huntActive then TimerLbl.Text = string.format("Hunting: %.0fs",tick()-huntStart) end
+                if huntActive then TimerLbl.Text=string.format("Hunting: %.0fs",tick()-huntStart) end
             end
             if unkillableEnabled and aiAutoTrigger then
                 if hunting or ghostNear then
-                    lastSeenHunt = tick()
-                    if not autoLifted and not isPlatformLifted then autoLifted = true; liftInstant() end
+                    lastSeenHunt=tick()
+                    if not autoLifted and not isPlatformLifted then autoLifted=true; liftInstant() end
                 elseif autoLifted and not hunting and not ghostNear and tick()-lastSeenHunt>2.5 then
                     lowerSmooth()
                 end
@@ -1447,7 +1524,7 @@ task.spawn(function()
     end
 end)
 
--- Loop 3: Evidence + ESP scan (every 3.2s)
+-- Evidence + ESP scan loop
 task.spawn(function()
     collectHouseContainers()
     task.wait(1)
@@ -1456,20 +1533,20 @@ task.spawn(function()
         if roomOn then pcall(applyCoolestRoomESP) end
         if espOn or ghostOn or genEspOn or orbOn or slsEspOn or emfEspOn then pcall(syncESP) end
         if next(tracked) then
-            local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
+            local myPos=player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
             if myPos then
                 for key,d in pairs(tracked) do
                     if not d.part or not d.part.Parent then
                         pcall(function() if d.hl then d.hl:Destroy() end if d.bb then d.bb:Destroy() end end)
-                        tracked[key] = nil
+                        tracked[key]=nil
                     else
-                        local p = getPart(d.part)
+                        local p=getPart(d.part)
                         if p then
-                            local dist = math.floor((p.Position-myPos).Magnitude)
+                            local dist=math.floor((p.Position-myPos).Magnitude)
                             if d.isGhostKind then
-                                d.label.Text = string.format("%s | %d studs | Spd:%d",d.modelName,dist,math.floor(p.AssemblyLinearVelocity.Magnitude))
+                                d.label.Text=string.format("%s | %d studs | Spd:%d",d.modelName,dist,math.floor(p.AssemblyLinearVelocity.Magnitude))
                             elseif d.kind=="sls" or d.kind=="emf" then
-                                d.label.Text = d.label.Text:gsub("%d+ studs",dist.." studs")
+                                d.label.Text=d.label.Text:gsub("%d+ studs",dist.." studs")
                             end
                         end
                     end
@@ -1481,7 +1558,7 @@ task.spawn(function()
     end
 end)
 
--- Loop 4: UI update (every 1.2s)
+-- UI loop
 task.spawn(function()
     task.wait(2)
     while true do
@@ -1499,4 +1576,4 @@ RemoveBtn.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
-print("TAROT UI v64 Loaded Successfully!")
+print("TAROT UI v66 Loaded Successfully!")
