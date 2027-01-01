@@ -1,4 +1,4 @@
-print("TAROT UI v66 Loading...")
+print("TAROT UI v67 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -68,10 +68,22 @@ local GHOST_MODELS = {
 
 local CURSED_MAP = {
     booboo="Boo Boo Doll",booboodoll="Boo Boo Doll",booboo_doll="Boo Boo Doll",
-    fusebox="Fuse Box",fuse_box="Fuse Box",generator="Generator",breaker="Breaker",
+    fusebox="Fuse Box",fuse_box="Fuse Box",breaker="Breaker",
     electricalbox="Fuse Box",spiritboard="Spirit Board",ouijaboard="Spirit Board",
     tarotcard="Tarot Card",tarotcards="Tarot Card",summoningcircle="Summoning Circle",
     altar="Summoning Circle",musicbox="Music Box"
+}
+
+-- ESP colors
+local ESP_COLORS = {
+    ghost = {fill=Color3.fromRGB(255,40,40), outline=Color3.fromRGB(255,90,90), text=Color3.fromRGB(255,80,80)},
+    room = {fill=Color3.fromRGB(0,180,255), outline=Color3.fromRGB(120,220,255), text=Color3.fromRGB(120,225,255)},
+    orb = {fill=Color3.fromRGB(0,255,140), outline=Color3.fromRGB(200,255,200), text=Color3.fromRGB(120,255,180)},
+    emf = {fill=Color3.fromRGB(255,210,0), outline=Color3.fromRGB(255,240,160), text=Color3.fromRGB(255,225,90)},
+    sls = {fill=Color3.fromRGB(200,0,255), outline=Color3.fromRGB(230,150,255), text=Color3.fromRGB(220,130,255)},
+    cursed = {fill=Color3.fromRGB(255,40,170), outline=Color3.fromRGB(255,160,220), text=Color3.fromRGB(255,120,200)},
+    gen = {fill=Color3.fromRGB(255,140,0), outline=Color3.fromRGB(255,200,120), text=Color3.fromRGB(255,170,80)},
+    uv = {fill=Color3.fromRGB(0,220,255), outline=Color3.fromRGB(180,240,255), text=Color3.fromRGB(140,235,255)},
 }
 
 -- ==================== 2. STATE ====================
@@ -124,7 +136,7 @@ local function getPart(v)
     return nil
 end
 
-local OUTSIDE_BLACKLIST={"r15","r6","rig","dummy","npc","character","player","van","vehicle","car","truck","bus","tree","pine","bush","grass","leaf","leaves","plant","branch","trunk","fence","gate","porch","yard","garden","snow","snowman","snowball","sky","cloud","sun","moon","star","truss","scaffold","gift","present","christmas","sleigh","reindeer","santa","lobby","outside","exterior","border","boundary","baseplate","terrain","monitor","tarotinvisiblewall","tarotwallplatform"}
+local OUTSIDE_BLACKLIST={"r15","r6","rig","dummy","npc","character","player","van","vehicle","car","truck","bus","tree","pine","bush","grass","leaf","leaves","plant","branch","trunk","fence","gate","porch","yard","garden","snow","snowman","snowball","sky","cloud","sun","moon","star","truss","scaffold","gift","present","christmas","sleigh","reindeer","santa","lobby","outside","exterior","border","boundary","baseplate","terrain","monitor","tarotinvisiblewall","tarotwallplatform","spawn","location","point","trigger","anchor","marker","teleport"}
 local function isBlacklistedName(n)
     local nl=string.lower(tostring(n))
     for _,bad in ipairs(OUTSIDE_BLACKLIST) do
@@ -138,7 +150,7 @@ local function isGhostModelFast(v)
     if not (v:IsA("Model") or v:IsA("BasePart")) then return false end
     local nl=string.lower(tostring(v.Name))
     if isBlacklistedName(v.Name) then return false end
-    if nl:find("monitor") or nl:find("snowman") or nl:find("camera") or nl:find("writing") or nl:find("book") or nl:find("door") or nl:find("table") or nl:find("chair") or nl:find("prop") or nl:find("item") or nl:find("boo") or nl:find("doll") or nl:find("music") or nl:find("tarot") or nl:find("board") or nl:find("anomaly") or nl:find("sls") or nl:find("orb") or nl:find("salt") or nl:find("generator") or nl:find("breaker") or nl:find("fuse") or nl:find("circle") or nl:find("altar") or nl:find("hunting") or nl:find("barrier") or nl:find("node") or nl:find("mesh") or nl:find("porcelain") or nl:find("trigger") or nl:find("sensor") then return false end
+    if nl:find("monitor") or nl:find("snowman") or nl:find("camera") or nl:find("writing") or nl:find("book") or nl:find("door") or nl:find("table") or nl:find("chair") or nl:find("prop") or nl:find("item") or nl:find("boo") or nl:find("doll") or nl:find("music") or nl:find("tarot") or nl:find("board") or nl:find("anomaly") or nl:find("sls") or nl:find("orb") or nl:find("salt") or nl:find("generator") or nl:find("breaker") or nl:find("fuse") or nl:find("circle") or nl:find("altar") or nl:find("hunting") or nl:find("barrier") or nl:find("node") or nl:find("mesh") or nl:find("porcelain") then return false end
     if nl=="ghost" or nl=="ghostmodel" or nl=="ghostentity" or nl=="blairghost" then return v:IsA("Model") end
     for _,gn in ipairs(GHOST_MODELS) do
         local gl=string.lower(gn)
@@ -204,7 +216,6 @@ local function getScanRoots()
     return roots
 end
 
--- Player inside house check (for hunt gate stop)
 local function isPlayerInsideHouse()
     local char=player.Character
     local hrp=char and char:FindFirstChild("HumanoidRootPart")
@@ -236,7 +247,7 @@ Instance.new("UICorner",LF).CornerRadius=UDim.new(0,14)
 local LSt=Instance.new("UIStroke",LF); LSt.Color=Color3.fromRGB(215,55,145); LSt.Thickness=2
 local LTitle=Instance.new("TextLabel",LF)
 LTitle.Size=UDim2.new(1,0,0,26); LTitle.Position=UDim2.new(0,0,0,8); LTitle.BackgroundTransparency=1
-LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v66 Loading..."
+LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v67 Loading..."
 LTitle.Font=Enum.Font.GothamBold; LTitle.TextSize=16
 local LSub=Instance.new("TextLabel",LF)
 LSub.Size=UDim2.new(1,-20,0,16); LSub.Position=UDim2.new(0,10,0,33); LSub.BackgroundTransparency=1
@@ -299,7 +310,7 @@ Header.Size=UDim2.new(1,0,0,38); Header.BackgroundColor3=Color3.fromRGB(20,10,32
 Instance.new("UICorner",Header).CornerRadius=UDim.new(0,12)
 local Title=Instance.new("TextLabel",Header)
 Title.Size=UDim2.new(0,185,1,0); Title.Position=UDim2.new(0,10,0,0); Title.BackgroundTransparency=1
-Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v66"
+Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v67"
 Title.Font=Enum.Font.GothamBold; Title.TextSize=13; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.ZIndex=12
 
 local MinBtn=Instance.new("TextButton",Header)
@@ -408,7 +419,7 @@ local function makeToggleRow(parent,txt,y,cb,init)
     return row,y+40
 end
 
--- ==================== 7. UNKILLABLE WALL (ANCHOR-FREE) ====================
+-- ==================== 7. WALL ====================
 local function destroyWall()
     if wallBillboard then pcall(function() wallBillboard:Destroy() end); wallBillboard=nil end
     if wallHighlight then pcall(function() wallHighlight:Destroy() end); wallHighlight=nil end
@@ -459,7 +470,6 @@ local function createWall(cf)
     tl.TextStrokeTransparency=0.3; tl.Text=string.format("Unkillable Wall | %d studs",wallSize)
     tl.Font=Enum.Font.GothamBold; tl.TextSize=11
     wallBillboard=bb
-    -- Walkable platform on top
     local plat=Instance.new("Part")
     plat.Name="TarotWallPlatform"
     plat.Size=Vector3.new(wallSize,1,wallSize)
@@ -708,7 +718,7 @@ execCard.BackgroundColor3=Color3.fromRGB(22,12,34); execCard.ZIndex=14
 Instance.new("UICorner",execCard).CornerRadius=UDim.new(0,8)
 local execLbl=Instance.new("TextLabel",execCard)
 execLbl.Size=UDim2.new(1,-14,1,0); execLbl.Position=UDim2.new(0,8,0,0); execLbl.BackgroundTransparency=1
-execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v66 | ANCHOR-FREE WALL"
+execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v67 | COLOR ESP"
 execLbl.Font=Enum.Font.GothamBold; execLbl.TextSize=10; execLbl.TextXAlignment=Enum.TextXAlignment.Left; execLbl.ZIndex=15
 hy=hy+36
 
@@ -871,18 +881,18 @@ _,ey=makeToggleRow(EspP,"Evidences UI Overlay",ey,function(v)
     evidenceOn=v
     if v then openEvidencePanel() else if EvGui then EvGui:Destroy(); EvGui=nil end end
 end)
-ey=makeSection(EspP,"Entity & Object ESPs",ey)
-_,ey=makeToggleRow(EspP,"ESP Ghost (Name + Studs + Speed)",ey,function(v) ghostOn=v; syncESP() end)
-_,ey=makeToggleRow(EspP,"ESP Coolest Room (Blue Box)",ey,function(v)
+ey=makeSection(EspP,"Entity & Object ESPs (Color Coded)",ey)
+_,ey=makeToggleRow(EspP,"ESP Ghost (RED)",ey,function(v) ghostOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Coolest Room (BLUE)",ey,function(v)
     roomOn=v
     if not v then clearRoomESP(); roomLocked=false; lockedRoomPart=nil
     else updateColdestRoom(); applyCoolestRoomESP() end
 end)
-_,ey=makeToggleRow(EspP,"ESP Cursed Items",ey,function(v) espOn=v; syncESP() end)
-_,ey=makeToggleRow(EspP,"ESP Generator / Breaker",ey,function(v) genEspOn=v; syncESP() end)
-_,ey=makeToggleRow(EspP,"ESP Ghost Orbs",ey,function(v) orbOn=v; syncESP() end)
-_,ey=makeToggleRow(EspP,"ESP SLS / Anomaly",ey,function(v) slsEspOn=v; syncESP() end)
-_,ey=makeToggleRow(EspP,"ESP EMF 5 Part",ey,function(v) emfEspOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Cursed Items (PINK)",ey,function(v) espOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Generator / Breaker (ORANGE)",ey,function(v) genEspOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP Ghost Orbs (GREEN)",ey,function(v) orbOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP SLS / Anomaly (PURPLE)",ey,function(v) slsEspOn=v; syncESP() end)
+_,ey=makeToggleRow(EspP,"ESP EMF 5 Part (YELLOW)",ey,function(v) emfEspOn=v; syncESP() end)
 
 -- EVIDENCE TAB
 local EvP=makeScrollPage(250)
@@ -1026,34 +1036,45 @@ ResetUIBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- ==================== 12. ESP ====================
-local function addESP(part,label,kind,fullModel)
+-- ==================== 12. COLOR-CODED ESP ====================
+local function addESP(part,label,kind,fullModel,offsetY)
     if not part or not part:IsDescendantOf(workspace) then return end
     if isPlayerOrTarot(part) or part.Name=="TarotInvisibleWall" or part.Name=="TarotWallPlatform" then return end
     local target=fullModel or part
     local key=tostring(target)
+    local col=ESP_COLORS[kind] or ESP_COLORS.cursed
+    local offY=offsetY or 2.5
     if tracked[key] then
-        if tracked[key].label and tracked[key].label.Text~=label then tracked[key].label.Text=label end
+        local d=tracked[key]
+        if d.label and d.label.Text~=label then d.label.Text=label end
+        if d.label then d.label.TextColor3=col.text end
+        if d.hl then
+            d.hl.FillColor=col.fill
+            d.hl.OutlineColor=col.outline
+        end
         return
     end
     local hl=Instance.new("Highlight")
     hl.Adornee=target
-    if kind=="ghost" then hl.FillColor=Color3.fromRGB(255,0,0); hl.OutlineColor=Color3.fromRGB(255,60,60)
-    elseif kind=="room" then hl.FillColor=Color3.fromRGB(0,200,255); hl.OutlineColor=Color3.fromRGB(150,240,255)
-    elseif kind=="orb" then hl.FillColor=Color3.fromRGB(0,255,150); hl.OutlineColor=Color3.new(1,1,1)
-    elseif kind=="emf" then hl.FillColor=Color3.fromRGB(255,200,0); hl.OutlineColor=Color3.new(1,1,1)
-    elseif kind=="sls" then hl.FillColor=Color3.fromRGB(180,0,255); hl.OutlineColor=Color3.fromRGB(230,150,255)
-    elseif kind=="uv" then hl.FillColor=Color3.fromRGB(0,180,255); hl.OutlineColor=Color3.fromRGB(180,240,255)
-    else hl.FillColor=Color3.fromRGB(255,30,80); hl.OutlineColor=Color3.fromRGB(200,60,255) end
-    hl.FillTransparency=0.55; hl.Parent=part
+    hl.FillColor=col.fill
+    hl.OutlineColor=col.outline
+    hl.FillTransparency=0.55
+    hl.OutlineTransparency=0
+    hl.Parent=part
     local bb=Instance.new("BillboardGui")
-    bb.Adornee=part; bb.Size=UDim2.new(0,170,0,22); bb.StudsOffset=Vector3.new(0,2.5,0)
-    bb.AlwaysOnTop=true; bb.Parent=part
+    bb.Adornee=part
+    bb.Size=UDim2.new(0,140,0,20)
+    bb.StudsOffset=Vector3.new(0,offY,0)
+    bb.AlwaysOnTop=true
+    bb.Parent=part
     local t=Instance.new("TextLabel",bb)
-    t.Size=UDim2.new(1,0,1,0); t.BackgroundTransparency=1
-    t.TextColor3=kind=="ghost" and Color3.fromRGB(255,70,70) or kind=="room" and Color3.fromRGB(100,230,255) or kind=="orb" and Color3.fromRGB(100,255,180) or kind=="emf" and Color3.fromRGB(255,220,80) or kind=="sls" and Color3.fromRGB(220,130,255) or Color3.fromRGB(120,220,255)
-    t.TextStrokeTransparency=0; t.Text=label
-    t.Font=Enum.Font.GothamBold; t.TextSize=10
+    t.Size=UDim2.new(1,0,1,0)
+    t.BackgroundTransparency=1
+    t.TextColor3=col.text
+    t.TextStrokeTransparency=0.1
+    t.Text=label
+    t.Font=Enum.Font.GothamBold
+    t.TextSize=10
     local mName=kind=="ghost" and getGhostName(fullModel or part) or ((fullModel and fullModel.Name) or part.Name)
     tracked[key]={hl=hl,bb=bb,part=part,label=t,modelName=mName,isGhostKind=(kind=="ghost"),kind=kind}
 end
@@ -1104,7 +1125,7 @@ applyCoolestRoomESP=function()
         local key=tostring(target)
         local label=string.format("Coolest: %s (%.1f C)",coldestRoomName,coldestRoomTemp)
         if roomTrackedKey~=key then
-            clearRoomESP(); addESP(p,label,"room",target); roomTrackedKey=key
+            clearRoomESP(); addESP(p,label,"room",target,4.5); roomTrackedKey=key
         elseif tracked[key] and tracked[key].label then
             tracked[key].label.Text=label
         end
@@ -1121,7 +1142,7 @@ syncESP=function()
             local p=getPart(v)
             if p then
                 local nm=norm(v.Name); local nl=string.lower(tostring(v.Name))
-                addESP(p,CURSED_MAP[nm] or CURSED_MAP[nl] or v.Name,"cursed",v)
+                addESP(p,CURSED_MAP[nm] or CURSED_MAP[nl] or v.Name,"cursed",v,2.5)
                 keep(tostring(v))
             end
         end
@@ -1129,31 +1150,31 @@ syncESP=function()
     if genEspOn then
         for _,v in ipairs(cachedGenerators) do
             local p=getPart(v)
-            if p then addESP(p,"GENERATOR","emf",v); keep(tostring(v)) end
+            if p then addESP(p,"GENERATOR","gen",v,3.5); keep(tostring(v)) end
         end
     end
     if ghostOn then
         for _,v in ipairs(cachedGhosts) do
             local p=getPart(v)
-            if p then addESP(p,getGhostName(v),"ghost",v); keep(tostring(v)) end
+            if p then addESP(p,getGhostName(v),"ghost",v,4.0); keep(tostring(v)) end
         end
     end
     if orbOn then
         for _,v in ipairs(cachedOrbs) do
             local p=getPart(v)
-            if p then addESP(p,"GHOST ORB","orb",v); keep(tostring(v)) end
+            if p then addESP(p,"GHOST ORB","orb",v,2.0); keep(tostring(v)) end
         end
     end
     if slsEspOn then
         for _,v in ipairs(cachedSLS) do
             local p=getPart(v)
-            if p then addESP(p,"SLS / Anomaly","sls",v); keep(tostring(v)) end
+            if p then addESP(p,"SLS / Anomaly","sls",v,3.0); keep(tostring(v)) end
         end
     end
     if emfEspOn then
         for _,item in ipairs(cachedEMFParts) do
             local p=getPart(item.obj)
-            if p then addESP(p,item.tag,"emf",item.obj); keep(tostring(item.obj)) end
+            if p then addESP(p,item.tag,"emf",item.obj,3.0); keep(tostring(item.obj)) end
         end
     end
     for key,d in pairs(tracked) do
@@ -1220,18 +1241,21 @@ local function scanEverything()
 
     local function visit(v)
         if isPlayerOrTarot(v) or v.Name=="TarotInvisibleWall" or v.Name=="TarotWallPlatform" then return end
+        if isBlacklistedName(v.Name) then return end
         local nl=string.lower(tostring(v.Name))
         local nm=norm(v.Name)
 
         if v:IsA("Model") and isGhostModelFast(v) then table.insert(ghosts,v) end
 
         if v:IsA("Model") or v:IsA("BasePart") then
-            if CURSED_MAP[nm] or CURSED_MAP[nl] or nl:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("tarot",1,true) or nl:find("spiritboard",1,true) or nl:find("musicbox",1,true) then
+            -- Cursed (skip spawn markers)
+            if (CURSED_MAP[nm] or CURSED_MAP[nl] or nl:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("tarot",1,true) or nl:find("spiritboard",1,true) or nl:find("musicbox",1,true))
+               and not nl:find("spawn",1,true) and not nl:find("marker",1,true) then
                 if not seenCursed[v] then seenCursed[v]=true; table.insert(cursed,v) end
             end
             if nl:find("generator",1,true) or nl:find("breaker",1,true) or nl:find("fusebox",1,true) then table.insert(gens,v) end
             if nl=="ghostorb" or nl=="ghost orb" or nl=="orb" then table.insert(orbs,v); orbFound=true end
-            if nl:find("anomaly",1,true) or nl=="sls" then
+            if (nl:find("anomaly",1,true) or nl=="sls") and not nl:find("camera",1,true) then
                 slsFound=true; bestSLSName=v.Name
                 if not seenSLS[v] then seenSLS[v]=true; table.insert(slsList,v) end
             end
@@ -1370,10 +1394,9 @@ local function updateUI()
     end
     table.sort(scores,function(a,b) if a.match~=b.match then return a.match>b.match end return a.mismatch<b.mismatch end)
 
-    local topName,topConf="Scanning...",0
+    local topName="Scanning..."
     if #confirmed>0 and scores[1] then
         topName=scores[1].name.." ("..scores[1].match.."/"..scores[1].total..")"
-        topConf=math.floor((scores[1].match/math.max(1,scores[1].total))*100)
     end
     topPredLbl.Text="Top Predicted: "..topName
     if not isPlayerInsideHouse() then
@@ -1430,7 +1453,6 @@ EvidenceBtn.MouseButton1Click:Connect(function()
 end)
 
 -- ==================== 15. LOOPS ====================
--- Movement / Wall loop
 task.spawn(function()
     while true do
         local char=player.Character
@@ -1466,7 +1488,6 @@ task.spawn(function()
     end
 end)
 
--- Hunt + Unkillable AI loop
 task.spawn(function()
     while true do
         if huntOn or (unkillableEnabled and aiAutoTrigger) then
@@ -1524,7 +1545,6 @@ task.spawn(function()
     end
 end)
 
--- Evidence + ESP scan loop
 task.spawn(function()
     collectHouseContainers()
     task.wait(1)
@@ -1558,7 +1578,6 @@ task.spawn(function()
     end
 end)
 
--- UI loop
 task.spawn(function()
     task.wait(2)
     while true do
@@ -1576,4 +1595,4 @@ RemoveBtn.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
-print("TAROT UI v66 Loaded Successfully!")
+print("TAROT UI v67 Loaded Successfully!")
