@@ -1,4 +1,4 @@
-print("TAROT UI v71 Loading...")
+print("TAROT UI v73 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -110,7 +110,11 @@ local cachedGhosts,cachedOrbs,cachedGenerators,cachedCursed,cachedSLS,cachedEMFP
 local scanRoots={workspace}
 local updateColdestRoom,clearRoomESP,applyCoolestRoomESP,syncESP,openEvidencePanel,createUnkPanel
 
-for _,n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence","TarotSanityPanel","TarotUnkPanel"}) do
+-- Auto sanity/camera UI
+local SanityGui,SanityLbl,CamBtn
+local autoGamepassOn = true
+
+for _,n in ipairs({"TarotHubUI","TarotHubLoader","TarotHuntBanner","TarotEvidence","TarotSanityPanel","TarotUnkPanel","TarotSanityLive"}) do
     local o=game.CoreGui:FindFirstChild(n); if o then o:Destroy() end
 end
 for _,o in ipairs(workspace:GetChildren()) do
@@ -251,7 +255,7 @@ Instance.new("UICorner",LF).CornerRadius=UDim.new(0,14)
 local LSt=Instance.new("UIStroke",LF); LSt.Color=Color3.fromRGB(215,55,145); LSt.Thickness=2
 local LTitle=Instance.new("TextLabel",LF)
 LTitle.Size=UDim2.new(1,0,0,26); LTitle.Position=UDim2.new(0,0,0,8); LTitle.BackgroundTransparency=1
-LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v71 Loading..."
+LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v73 Loading..."
 LTitle.Font=Enum.Font.GothamBold; LTitle.TextSize=16
 local LSub=Instance.new("TextLabel",LF)
 LSub.Size=UDim2.new(1,-20,0,16); LSub.Position=UDim2.new(0,10,0,33); LSub.BackgroundTransparency=1
@@ -314,7 +318,7 @@ Header.Size=UDim2.new(1,0,0,38); Header.BackgroundColor3=Color3.fromRGB(20,10,32
 Instance.new("UICorner",Header).CornerRadius=UDim.new(0,12)
 local Title=Instance.new("TextLabel",Header)
 Title.Size=UDim2.new(0,185,1,0); Title.Position=UDim2.new(0,10,0,0); Title.BackgroundTransparency=1
-Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v71"
+Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v73"
 Title.Font=Enum.Font.GothamBold; Title.TextSize=13; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.ZIndex=12
 
 local MinBtn=Instance.new("TextButton",Header)
@@ -423,7 +427,7 @@ local function makeToggleRow(parent,txt,y,cb,init)
     return row,y+40
 end
 
--- ==================== 7. WALL (STABLE, NO TELEPORT LOOP) ====================
+-- ==================== 7. WALL (STABLE NO TELEPORT) ====================
 local function destroyWall()
     if wallBillboard then pcall(function() wallBillboard:Destroy() end); wallBillboard=nil end
     if wallHighlight then pcall(function() wallHighlight:Destroy() end); wallHighlight=nil end
@@ -637,7 +641,7 @@ createUnkPanel=function()
     end)
 end
 
--- ==================== 8. SANITY ====================
+-- ==================== 8. SANITY / CAMERA AUTO UNLOCK ====================
 local function readSanityReal(pl)
     local okA,attrs=pcall(function() return pl:GetAttributes() end)
     if okA and attrs then
@@ -649,9 +653,12 @@ local function readSanityReal(pl)
             end
         end
     end
-    if huntActive then simulatedSanity=math.max(10,simulatedSanity-0.5)
-    elseif simulatedSanity<100 then simulatedSanity=math.min(100,simulatedSanity+0.2) end
-    return math.floor(simulatedSanity).."%"
+    if pl==player then
+        if huntActive then simulatedSanity=math.max(10,simulatedSanity-0.5)
+        elseif simulatedSanity<100 then simulatedSanity=math.min(100,simulatedSanity+0.2) end
+        return math.floor(simulatedSanity).."%"
+    end
+    return "100%"
 end
 
 local function switchCam()
@@ -667,19 +674,69 @@ local function switchCam()
     end
 end
 
+-- Live Sanity UI (auto, no click needed)
+local function buildSanityPanel()
+    if SanityGui then SanityGui:Destroy() end
+    SanityGui=Instance.new("ScreenGui",game.CoreGui)
+    SanityGui.Name="TarotSanityLive"; SanityGui.ResetOnSpawn=false; SanityGui.DisplayOrder=45
+    local f=Instance.new("Frame",SanityGui)
+    f.Name="SanFrame"
+    f.Size=UDim2.new(0,200,0,120)
+    f.Position=UDim2.new(1,-210,0.55,0)
+    f.BackgroundColor3=Color3.fromRGB(18,9,28); f.BackgroundTransparency=0.12
+    f.Active=true; f.Draggable=true
+    Instance.new("UICorner",f).CornerRadius=UDim.new(0,10)
+    local st=Instance.new("UIStroke",f); st.Color=Color3.fromRGB(190,50,130); st.Thickness=1.5
+    local hdr=Instance.new("TextLabel",f)
+    hdr.Size=UDim2.new(1,-10,0,20); hdr.Position=UDim2.new(0,6,0,4)
+    hdr.BackgroundTransparency=1; hdr.Text="TEAM SANITY"
+    hdr.TextColor3=Color3.fromRGB(255,170,230); hdr.Font=Enum.Font.GothamBold; hdr.TextSize=11
+    hdr.TextXAlignment=Enum.TextXAlignment.Left
+    SanityLbl=Instance.new("TextLabel",f)
+    SanityLbl.Size=UDim2.new(1,-12,1,-28); SanityLbl.Position=UDim2.new(0,6,0,26)
+    SanityLbl.BackgroundTransparency=1; SanityLbl.TextColor3=Color3.fromRGB(200,240,220)
+    SanityLbl.Font=Enum.Font.GothamBold; SanityLbl.TextSize=10
+    SanityLbl.TextXAlignment=Enum.TextXAlignment.Left
+    SanityLbl.TextYAlignment=Enum.TextYAlignment.Top
+    SanityLbl.Text="Loading..."
+    -- Camera button
+    CamBtn=Instance.new("TextButton",f)
+    CamBtn.Size=UDim2.new(1,-12,0,20); CamBtn.Position=UDim2.new(0,6,0,92)
+    CamBtn.BackgroundColor3=Color3.fromRGB(35,140,100); CamBtn.TextColor3=Color3.new(1,1,1)
+    CamBtn.Text="SWITCH CAMERA (UNLOCKED)"
+    CamBtn.Font=Enum.Font.GothamBold; CamBtn.TextSize=10
+    CamBtn.Active=true
+    Instance.new("UICorner",CamBtn).CornerRadius=UDim.new(0,5)
+    CamBtn.MouseButton1Click:Connect(switchCam)
+end
+
 local function unlockGamepasses()
     if not freePassOn then return end
+    pcall(function()
+        for _,attr in ipairs({"HasCameras","OwnsCameras","CamerasUnlocked","CameraAccess","HasSanityTracker","HasSanity","SanityUnlocked","SanityAccess","JournalCameras","JournalSanity"}) do
+            player:SetAttribute(attr,true)
+        end
+    end)
     local pg=player:FindFirstChild("PlayerGui")
     if not pg then return end
     for _,d in ipairs(pg:GetDescendants()) do
         if d:IsA("TextButton") then
             local t=string.lower(d.Text)
-            if t:find("purchase",1,true) then
-                d.Text="OPEN"; d.BackgroundColor3=Color3.fromRGB(35,140,100); d.Active=true
+            if t:find("purchase",1,true) or t:find("buy",1,true) or t:find("robux",1,true) then
+                d.Text="UNLOCKED"
+                d.BackgroundColor3=Color3.fromRGB(35,140,100)
+                d.Visible=true
+                d.Active=true
                 if not d:GetAttribute("TarotCamBound") then
                     d:SetAttribute("TarotCamBound",true)
                     d.MouseButton1Click:Connect(switchCam)
                 end
+            end
+        elseif d:IsA("TextLabel") then
+            local t=string.lower(d.Text)
+            if t:find("see your whole team's sanity",1,true) or t:find("watch every video camera",1,true) then
+                d.Text="UNLOCKED"
+                d.TextColor3=Color3.fromRGB(160,255,210)
             end
         end
     end
@@ -694,7 +751,7 @@ execCard.BackgroundColor3=Color3.fromRGB(22,12,34); execCard.ZIndex=14
 Instance.new("UICorner",execCard).CornerRadius=UDim.new(0,8)
 local execLbl=Instance.new("TextLabel",execCard)
 execLbl.Size=UDim2.new(1,-14,1,0); execLbl.Position=UDim2.new(0,8,0,0); execLbl.BackgroundTransparency=1
-execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v71 | FIXED ALL"
+execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v73 | AUTO SANITY/CAM"
 execLbl.Font=Enum.Font.GothamBold; execLbl.TextSize=10; execLbl.TextXAlignment=Enum.TextXAlignment.Left; execLbl.ZIndex=15
 hy=hy+36
 
@@ -1160,6 +1217,12 @@ local function checkSpiritBox()
             end
         end
     end
+    local pg=player:FindFirstChild("PlayerGui")
+    if pg then
+        for _,d in ipairs(pg:GetDescendants()) do
+            if d:IsA("TextLabel") and d.Visible and isSpiritTxt(d.Text) then spiritBoxLatched=true; return true end
+        end
+    end
     return spiritBoxLatched
 end
 
@@ -1502,7 +1565,7 @@ task.spawn(function()
                 end
             end
         end
-        if freePassOn then pcall(unlockGamepasses) end
+        if autoGamepassOn then pcall(unlockGamepasses) end
         task.wait(5)
     end
 end)
@@ -1511,8 +1574,23 @@ task.spawn(function()
     task.wait(2)
     while true do
         pcall(updateUI)
+        -- Live sanity update
+        if SanityLbl then
+            local lines={}
+            for _,pl in ipairs(Players:GetPlayers()) do
+                table.insert(lines, pl.DisplayName..": "..readSanityReal(pl))
+            end
+            SanityLbl.Text=table.concat(lines,"\n")
+        end
         task.wait(1.2)
     end
+end)
+
+-- Build Sanity Panel & auto unlock gamepass
+task.spawn(function()
+    task.wait(1)
+    buildSanityPanel()
+    unlockGamepasses()
 end)
 
 RemoveBtn.MouseButton1Click:Connect(function()
@@ -1521,7 +1599,8 @@ RemoveBtn.MouseButton1Click:Connect(function()
     BG:Destroy()
     if EvGui then EvGui:Destroy() end
     if UnkGui then UnkGui:Destroy() end
+    if SanityGui then SanityGui:Destroy() end
     Gui:Destroy()
 end)
 
-print("TAROT UI v71 Loaded Successfully!")
+print("TAROT UI v73 Loaded Successfully!")
