@@ -1,4 +1,4 @@
-print("TAROT UI v70 Loading...")
+print("TAROT UI v71 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -212,14 +212,9 @@ end
 local function isCursedCandidate(name)
     local nl=string.lower(tostring(name))
     local nm=norm(name)
-    if CURSED_MAP[nm] or CURSED_MAP[nl] then
-        if nl:find("spawn",1,true) or nl:find("marker",1,true) then return false end
-        return true
-    end
-    if nl:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("boo_boo",1,true) then
-        if nl:find("spawn",1,true) then return false end
-        return true
-    end
+    if nl:find("spawn",1,true) or nl:find("marker",1,true) or nl:find("point",1,true) then return false end
+    if CURSED_MAP[nm] or CURSED_MAP[nl] then return true end
+    if nl:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("boo_boo",1,true) then return true end
     if nl:find("tarotcard",1,true) or nl:find("tarot_card",1,true) or nl:find("tarot card",1,true) or nl:find("tarotdeck",1,true) then return true end
     if nl:find("spiritboard",1,true) or nl:find("ouijaboard",1,true) or nl:find("musicbox",1,true) then return true end
     return false
@@ -256,7 +251,7 @@ Instance.new("UICorner",LF).CornerRadius=UDim.new(0,14)
 local LSt=Instance.new("UIStroke",LF); LSt.Color=Color3.fromRGB(215,55,145); LSt.Thickness=2
 local LTitle=Instance.new("TextLabel",LF)
 LTitle.Size=UDim2.new(1,0,0,26); LTitle.Position=UDim2.new(0,0,0,8); LTitle.BackgroundTransparency=1
-LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v70 Loading..."
+LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v71 Loading..."
 LTitle.Font=Enum.Font.GothamBold; LTitle.TextSize=16
 local LSub=Instance.new("TextLabel",LF)
 LSub.Size=UDim2.new(1,-20,0,16); LSub.Position=UDim2.new(0,10,0,33); LSub.BackgroundTransparency=1
@@ -319,7 +314,7 @@ Header.Size=UDim2.new(1,0,0,38); Header.BackgroundColor3=Color3.fromRGB(20,10,32
 Instance.new("UICorner",Header).CornerRadius=UDim.new(0,12)
 local Title=Instance.new("TextLabel",Header)
 Title.Size=UDim2.new(0,185,1,0); Title.Position=UDim2.new(0,10,0,0); Title.BackgroundTransparency=1
-Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v70"
+Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v71"
 Title.Font=Enum.Font.GothamBold; Title.TextSize=13; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.ZIndex=12
 
 local MinBtn=Instance.new("TextButton",Header)
@@ -428,7 +423,7 @@ local function makeToggleRow(parent,txt,y,cb,init)
     return row,y+40
 end
 
--- ==================== 7. WALL (HUNT-PERSISTENT) ====================
+-- ==================== 7. WALL (STABLE, NO TELEPORT LOOP) ====================
 local function destroyWall()
     if wallBillboard then pcall(function() wallBillboard:Destroy() end); wallBillboard=nil end
     if wallHighlight then pcall(function() wallHighlight:Destroy() end); wallHighlight=nil end
@@ -699,7 +694,7 @@ execCard.BackgroundColor3=Color3.fromRGB(22,12,34); execCard.ZIndex=14
 Instance.new("UICorner",execCard).CornerRadius=UDim.new(0,8)
 local execLbl=Instance.new("TextLabel",execCard)
 execLbl.Size=UDim2.new(1,-14,1,0); execLbl.Position=UDim2.new(0,8,0,0); execLbl.BackgroundTransparency=1
-execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v70 | FIXED ALL"
+execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v71 | FIXED ALL"
 execLbl.Font=Enum.Font.GothamBold; execLbl.TextSize=10; execLbl.TextXAlignment=Enum.TextXAlignment.Left; execLbl.ZIndex=15
 hy=hy+36
 
@@ -1529,4 +1524,4 @@ RemoveBtn.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
-print("TAROT UI v70 Loaded Successfully!")
+print("TAROT UI v71 Loaded Successfully!")
