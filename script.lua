@@ -1,4 +1,4 @@
-print("TAROT UI v67 Loading...")
+print("TAROT UI v68 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -145,6 +145,28 @@ local function isBlacklistedName(n)
     return false
 end
 
+-- BooBoo/Tarot should not be blocked by spawn marker
+local function isCursedCandidate(name)
+    local nl=string.lower(tostring(name))
+    local nm=norm(name)
+    if CURSED_MAP[nm] or CURSED_MAP[nl] then
+        if nl:find("spawn",1,true) or nl:find("marker",1,true) then return false end
+        return true
+    end
+    if nl:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("boo_boo",1,true) then
+        if nl:find("spawn",1,true) then return false end
+        return true
+    end
+    if nl:find("tarotcard",1,true) or nl:find("tarot_card",1,true) or nl:find("tarot card",1,true)
+       or nl:find("tarotdeck",1,true) then
+        return true
+    end
+    if nl:find("spiritboard",1,true) or nl:find("ouijaboard",1,true) or nl:find("musicbox",1,true) then
+        return true
+    end
+    return false
+end
+
 local function isGhostModelFast(v)
     if not v then return false end
     if not (v:IsA("Model") or v:IsA("BasePart")) then return false end
@@ -247,7 +269,7 @@ Instance.new("UICorner",LF).CornerRadius=UDim.new(0,14)
 local LSt=Instance.new("UIStroke",LF); LSt.Color=Color3.fromRGB(215,55,145); LSt.Thickness=2
 local LTitle=Instance.new("TextLabel",LF)
 LTitle.Size=UDim2.new(1,0,0,26); LTitle.Position=UDim2.new(0,0,0,8); LTitle.BackgroundTransparency=1
-LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v67 Loading..."
+LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v68 Loading..."
 LTitle.Font=Enum.Font.GothamBold; LTitle.TextSize=16
 local LSub=Instance.new("TextLabel",LF)
 LSub.Size=UDim2.new(1,-20,0,16); LSub.Position=UDim2.new(0,10,0,33); LSub.BackgroundTransparency=1
@@ -310,7 +332,7 @@ Header.Size=UDim2.new(1,0,0,38); Header.BackgroundColor3=Color3.fromRGB(20,10,32
 Instance.new("UICorner",Header).CornerRadius=UDim.new(0,12)
 local Title=Instance.new("TextLabel",Header)
 Title.Size=UDim2.new(0,185,1,0); Title.Position=UDim2.new(0,10,0,0); Title.BackgroundTransparency=1
-Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v67"
+Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v68"
 Title.Font=Enum.Font.GothamBold; Title.TextSize=13; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.ZIndex=12
 
 local MinBtn=Instance.new("TextButton",Header)
@@ -718,7 +740,7 @@ execCard.BackgroundColor3=Color3.fromRGB(22,12,34); execCard.ZIndex=14
 Instance.new("UICorner",execCard).CornerRadius=UDim.new(0,8)
 local execLbl=Instance.new("TextLabel",execCard)
 execLbl.Size=UDim2.new(1,-14,1,0); execLbl.Position=UDim2.new(0,8,0,0); execLbl.BackgroundTransparency=1
-execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v67 | COLOR ESP"
+execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v68 | AUTO SCAN"
 execLbl.Font=Enum.Font.GothamBold; execLbl.TextSize=10; execLbl.TextXAlignment=Enum.TextXAlignment.Left; execLbl.ZIndex=15
 hy=hy+36
 
@@ -898,7 +920,7 @@ _,ey=makeToggleRow(EspP,"ESP EMF 5 Part (YELLOW)",ey,function(v) emfEspOn=v; syn
 local EvP=makeScrollPage(250)
 local evTitle=Instance.new("TextLabel",EvP)
 evTitle.Size=UDim2.new(1,-8,0,20); evTitle.Position=UDim2.new(0,4,0,4); evTitle.BackgroundTransparency=1
-evTitle.TextColor3=Color3.fromRGB(255,150,220); evTitle.Text="EVIDENCE SCANNER (HOUSE ONLY)"
+evTitle.TextColor3=Color3.fromRGB(255,150,220); evTitle.Text="EVIDENCE SCANNER (AUTO HOUSE SCAN)"
 evTitle.Font=Enum.Font.GothamBold; evTitle.TextSize=11; evTitle.TextXAlignment=Enum.TextXAlignment.Left; evTitle.ZIndex=14
 
 local EvidenceBtn=Instance.new("TextButton",EvP)
@@ -1142,7 +1164,10 @@ syncESP=function()
             local p=getPart(v)
             if p then
                 local nm=norm(v.Name); local nl=string.lower(tostring(v.Name))
-                addESP(p,CURSED_MAP[nm] or CURSED_MAP[nl] or v.Name,"cursed",v,2.5)
+                local clean=CURSED_MAP[nm] or CURSED_MAP[nl] or v.Name
+                if nl:find("booboo",1,true) or nl:find("boo boo",1,true) then clean="Boo Boo Doll" end
+                if nl:find("tarot",1,true) then clean="Tarot Card" end
+                addESP(p,clean,"cursed",v,2.5)
                 keep(tostring(v))
             end
         end
@@ -1248,14 +1273,12 @@ local function scanEverything()
         if v:IsA("Model") and isGhostModelFast(v) then table.insert(ghosts,v) end
 
         if v:IsA("Model") or v:IsA("BasePart") then
-            -- Cursed (skip spawn markers)
-            if (CURSED_MAP[nm] or CURSED_MAP[nl] or nl:find("booboo",1,true) or nl:find("boo boo",1,true) or nl:find("tarot",1,true) or nl:find("spiritboard",1,true) or nl:find("musicbox",1,true))
-               and not nl:find("spawn",1,true) and not nl:find("marker",1,true) then
+            if isCursedCandidate(v.Name) then
                 if not seenCursed[v] then seenCursed[v]=true; table.insert(cursed,v) end
             end
             if nl:find("generator",1,true) or nl:find("breaker",1,true) or nl:find("fusebox",1,true) then table.insert(gens,v) end
-            if nl=="ghostorb" or nl=="ghost orb" or nl=="orb" then table.insert(orbs,v); orbFound=true end
-            if (nl:find("anomaly",1,true) or nl=="sls") and not nl:find("camera",1,true) then
+            if nl=="ghostorb" or nl=="ghost orb" or nl=="orb" or nl=="ghostorbmodel" then table.insert(orbs,v); orbFound=true end
+            if (nl:find("anomaly",1,true) or nl=="sls" or nl:find("slsanomaly",1,true) or nl:find("stickfigure",1,true) or nl:find("slsfigure",1,true)) and not nl:find("camera",1,true) and not nl:find("tool",1,true) then
                 slsFound=true; bestSLSName=v.Name
                 if not seenSLS[v] then seenSLS[v]=true; table.insert(slsList,v) end
             end
@@ -1545,6 +1568,7 @@ task.spawn(function()
     end
 end)
 
+-- MAIN EVIDENCE HOUSE SCAN (EVERY 5 SECONDS)
 task.spawn(function()
     collectHouseContainers()
     task.wait(1)
@@ -1574,7 +1598,7 @@ task.spawn(function()
             end
         end
         if freePassOn then pcall(unlockGamepasses) end
-        task.wait(3.2)
+        task.wait(5)
     end
 end)
 
@@ -1595,4 +1619,4 @@ RemoveBtn.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
-print("TAROT UI v67 Loaded Successfully!")
+print("TAROT UI v68 Loaded Successfully!")
