@@ -1,4 +1,4 @@
-print("TAROT UI v69 Loading...")
+print("TAROT UI v70 Loading...")
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -256,7 +256,7 @@ Instance.new("UICorner",LF).CornerRadius=UDim.new(0,14)
 local LSt=Instance.new("UIStroke",LF); LSt.Color=Color3.fromRGB(215,55,145); LSt.Thickness=2
 local LTitle=Instance.new("TextLabel",LF)
 LTitle.Size=UDim2.new(1,0,0,26); LTitle.Position=UDim2.new(0,0,0,8); LTitle.BackgroundTransparency=1
-LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v69 Loading..."
+LTitle.TextColor3=Color3.fromRGB(255,190,235); LTitle.Text="TAROT UI v70 Loading..."
 LTitle.Font=Enum.Font.GothamBold; LTitle.TextSize=16
 local LSub=Instance.new("TextLabel",LF)
 LSub.Size=UDim2.new(1,-20,0,16); LSub.Position=UDim2.new(0,10,0,33); LSub.BackgroundTransparency=1
@@ -319,7 +319,7 @@ Header.Size=UDim2.new(1,0,0,38); Header.BackgroundColor3=Color3.fromRGB(20,10,32
 Instance.new("UICorner",Header).CornerRadius=UDim.new(0,12)
 local Title=Instance.new("TextLabel",Header)
 Title.Size=UDim2.new(0,185,1,0); Title.Position=UDim2.new(0,10,0,0); Title.BackgroundTransparency=1
-Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v69"
+Title.TextColor3=Color3.fromRGB(248,238,255); Title.Text="TAROT UI  v70"
 Title.Font=Enum.Font.GothamBold; Title.TextSize=13; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.ZIndex=12
 
 local MinBtn=Instance.new("TextButton",Header)
@@ -428,7 +428,7 @@ local function makeToggleRow(parent,txt,y,cb,init)
     return row,y+40
 end
 
--- ==================== 7. WALL (FIXED) ====================
+-- ==================== 7. WALL (HUNT-PERSISTENT) ====================
 local function destroyWall()
     if wallBillboard then pcall(function() wallBillboard:Destroy() end); wallBillboard=nil end
     if wallHighlight then pcall(function() wallHighlight:Destroy() end); wallHighlight=nil end
@@ -497,8 +497,9 @@ local function liftInstant()
     if not hrp or not h then return end
     if not isPlatformLifted then savedGroundCFrame=hrp.CFrame; isPlatformLifted=true end
     createWall(savedGroundCFrame)
-    -- Do NOT force teleport/CFrame lock; just let player stand on platform
+    local tp=Vector3.new(savedGroundCFrame.Position.X,wallTopY+5,savedGroundCFrame.Position.Z)
     hrp.Anchored=false
+    hrp.CFrame=CFrame.new(tp,tp+savedGroundCFrame.LookVector*5)
     hrp.AssemblyLinearVelocity=Vector3.new(0,0,0)
     h.PlatformStand=false
     pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead,false) end)
@@ -514,6 +515,7 @@ local function lowerInstant()
     isPlatformLifted=false; autoLifted=false; wallTopY=nil; wallCenterXZ=nil
     if hrp then
         hrp.Anchored=false
+        if savedGroundCFrame then hrp.CFrame=savedGroundCFrame end
         hrp.AssemblyLinearVelocity=Vector3.new(0,0,0)
     end
     if h then
@@ -697,7 +699,7 @@ execCard.BackgroundColor3=Color3.fromRGB(22,12,34); execCard.ZIndex=14
 Instance.new("UICorner",execCard).CornerRadius=UDim.new(0,8)
 local execLbl=Instance.new("TextLabel",execCard)
 execLbl.Size=UDim2.new(1,-14,1,0); execLbl.Position=UDim2.new(0,8,0,0); execLbl.BackgroundTransparency=1
-execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v69 | FIXED SCAN"
+execLbl.TextColor3=Color3.fromRGB(225,210,245); execLbl.Text="Executor: Delta | Mobile | v70 | FIXED ALL"
 execLbl.Font=Enum.Font.GothamBold; execLbl.TextSize=10; execLbl.TextXAlignment=Enum.TextXAlignment.Left; execLbl.ZIndex=15
 hy=hy+36
 
@@ -1431,7 +1433,7 @@ task.spawn(function()
             end
             if state==nil then state=workspace:GetAttribute("Hunting") end
             local inside=isPlayerInsideHouse()
-            local hunting=(state==true) and inside
+            local hunting=(state==true)
             local ghostNear=false
             local myPos=player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
             if myPos then
@@ -1443,7 +1445,7 @@ task.spawn(function()
                         local speed=vel.Magnitude
                         local dir=myPos-p.Position
                         if dir.Magnitude>0.1 then dir=dir.Unit else dir=Vector3.new(0,0,0) end
-                        if inside and dist<=75 and speed>6 and vel:Dot(dir)>3 then hunting=true end
+                        if dist<=75 and speed>6 and vel:Dot(dir)>3 then hunting=true end
                         if dist<=triggerDistance and (speed>4 or state==true) then ghostNear=true end
                     end
                 end
@@ -1456,11 +1458,10 @@ task.spawn(function()
                         Banner.BackgroundColor3=Color3.fromRGB(155,15,35)
                         BText.Text="GHOST IS HUNTING"; BText.TextColor3=Color3.new(1,1,1); TimerLbl.Visible=true
                     end
-                elseif huntActive and (tick()-lastSeenHunt>3 or not inside) then
+                elseif huntActive and tick()-lastSeenHunt>5 then
                     huntActive=false
                     Banner.BackgroundColor3=Color3.fromRGB(28,18,38)
-                    BText.Text=inside and "No Hunt Detected" or "No Hunt (Outside)"
-                    BText.TextColor3=Color3.fromRGB(210,200,225)
+                    BText.Text="No Hunt Detected"; BText.TextColor3=Color3.fromRGB(210,200,225)
                     TimerLbl.Visible=false; TimerLbl.Text=""
                 end
                 if huntActive then TimerLbl.Text=string.format("Hunting: %.0fs",tick()-huntStart) end
@@ -1469,7 +1470,7 @@ task.spawn(function()
                 if hunting or ghostNear then
                     lastSeenHunt=tick()
                     if not autoLifted and not isPlatformLifted then autoLifted=true; liftInstant() end
-                elseif autoLifted and not hunting and not ghostNear and tick()-lastSeenHunt>2.5 then
+                elseif autoLifted and not hunting and not ghostNear and tick()-lastSeenHunt>6 then
                     lowerSmooth()
                 end
             end
@@ -1507,7 +1508,7 @@ task.spawn(function()
             end
         end
         if freePassOn then pcall(unlockGamepasses) end
-        task.wait(4.5)
+        task.wait(5)
     end
 end)
 
@@ -1528,4 +1529,4 @@ RemoveBtn.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
-print("TAROT UI v69 Loaded Successfully!")
+print("TAROT UI v70 Loaded Successfully!")
